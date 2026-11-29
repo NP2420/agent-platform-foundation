@@ -24,21 +24,25 @@ A Python modular monolith with explicit adapter boundaries. The boxes below are 
 
 **Run manager.** Creates runs, binds each to an agent configuration version, enforces lifecycle transitions, and coordinates persistence. A thread (conversation) can contain many runs.
 
-**Agent runtime.** The bounded model ↔ tool loop. See [runtime.md](runtime.md).
+**Agent runtime.** The bounded model ↔ tool loop: the model proposes each next step and the runtime carries it out. See [runtime.md](runtime.md).
 
 **Context manager.** Builds each model request from stored history under a token budget: selects, summarises, retrieves, or drops messages. It is not the store of record. Compaction keeps provenance and never silently drops hard constraints.
 
-**Model gateway.** Maps a logical profile to a provider adapter. Owns capability checks, timeouts, safe retries, and usage accounting. No automatic fallback between models or providers. See [models.md](models.md).
+**Model gateway.** Maps a logical profile to a provider adapter. Owns capability checks, timeouts, safe retries, and usage accounting. A retry is a new attempt with its own `attempt_id` and its own intent and outcome events in the run's log, so retries are never hidden from run history. The gateway never writes to the database: it reports each attempt through a recorder port that the application layer provides. No automatic fallback between models or providers. See [models.md](models.md).
 
-**Orchestrator.** Validates plans (as data), schedules ready nodes under concurrency and budget limits, and handles failure and cancellation. Executes registered operations only. See [runtime.md](runtime.md#orchestration).
+**Orchestrator.** Validates plans (as data), schedules ready nodes under concurrency and budget limits, and handles failure and cancellation. Executes registered operations only. The runtime owns the model-driven loop; the orchestrator runs only explicitly structured multi-step plans and never asks the model what to do next. See [runtime.md](runtime.md#orchestration).
 
-**Tool registry and dispatcher.** The registry holds trusted definitions; the dispatcher validates arguments, checks policy, executes with timeouts, normalises output, and records the invocation. Native and MCP tools share this path. See [tools.md](tools.md).
+**Tool registry and dispatcher.** The registry holds trusted definitions; the dispatcher validates arguments, executes with timeouts, normalises output, and records the invocation. Native and MCP tools share this path. See [tools.md](tools.md).
+
+**Authorisation can't be bypassed.** The runtime asks the policy engine for each proposed call, but the dispatcher enforces the result: it executes a call only when it carries an authorisation for exactly that call (an allow decision, or an approved approval), and refuses otherwise. No other path reaches a tool. Mechanics are in [tools.md](tools.md) and [security.md](security.md).
 
 **Policy engine.** Decides allow, deny, or require-approval from identity, granted scopes, tool risk, and resource limits. A model's claim that something is safe counts for nothing.
 
 **Execution broker.** A separate process boundary for filesystem, shell, browser, and code. Accepts structured, policy-checked requests and runs them in restricted workers. The sandbox backend is open. Before M5.1, code and shell execution don't exist, with no in-process fallback. From M5.1, execution requires a healthy, approved sandbox; otherwise it fails closed. See [security.md](security.md).
 
-**Persistence.** PostgreSQL holds agent versions, threads, messages, runs, steps, tool invocations, approvals, and an append-only run event history. That history supports audit and replay to clients; it does not make the system event-sourced. See [data-model.md](data-model.md).
+**Persistence.** PostgreSQL holds agent versions, threads, messages, runs, and each run's append-only event log. The log is the authority for a run: run state, steps, tool invocations, and approvals are views of it, and content (prompts, outputs, tool arguments and results) lives in separate content records that events refer to. Only runs are logged this way; it does not make the system event-sourced. See [ADR 0024](../adr/0024-run-history.md) and [data-model.md](data-model.md).
+
+**Event projector.** Turns a run's internal events into the public event stream: drops internal-only types and fields, never includes content, and keeps each event's ID and sequence number for cursors. SSE serves only projected events ([ADR 0024](../adr/0024-run-history.md#public-stream)).
 
 **Observability.** See [below](#observability).
 
@@ -62,7 +66,8 @@ flowchart TB
     RM --> DB[(PostgreSQL)]
     Runtime --> DB
     Dispatcher --> DB
-    DB --> Events[SSE event stream]
+    DB --> Projector[Event projector]
+    Projector --> Events[SSE event stream]
     API --> Events
 ```
 
@@ -86,43 +91,58 @@ sequenceDiagram
     participant C as Client
     participant A as API and run manager
     participant R as Runtime
-    participant M as Model adapter
+    participant M as Model gateway
     participant P as Policy
     participant D as Dispatcher
-    participant DB as PostgreSQL
+    participant DB as Run log (in memory in M1, PostgreSQL from M2)
 
     C->>A: POST /v1/runs (input, idempotency key)
     A->>A: validate and admit
     A->>DB: run + run.accepted
     A->>R: start run
+    R->>DB: model.requested (attempt intent)
     R->>M: generate(context, tools)
     M-->>R: tool-call proposal
+    R->>DB: model.completed (attempt outcome)
+    R->>DB: tool.requested (proposal, before policy)
     R->>P: authorise(tool, args, scope)
+    P-->>R: allow, deny, or require approval
     alt allowed
-        R->>D: execute
-        D->>DB: invocation intent
-        D-->>R: normalised result
-        D->>DB: invocation outcome
+        R->>DB: tool.authorized
+        R->>D: execute(call, authorisation)
+        D->>D: check the authorisation matches this call
+        D->>DB: tool.started (intent, before dispatch)
+        D->>D: run the tool
+        D->>DB: tool.completed or tool.failed (outcome)
+        D-->>R: normalised result, after the outcome is stored
         R->>M: generate(context + result)
         M-->>R: final answer
-        R->>DB: message + run.completed (answered)
+        R-->>A: final answer
+        A->>DB: message + run.completed (answered)
     else needs approval
-        R->>DB: approval requested, run WAITING_APPROVAL
+        R->>DB: approval.required, run WAITING_APPROVAL
         R-->>C: approval.required (interaction ID)
         C->>A: decision for that interaction ID
+        A->>DB: approval.decided, run RUNNING (compare-and-set)
         A->>R: resume with the decision
         alt approved
-            R->>D: execute, as above
+            R->>D: execute(call, approval), as above
         else denied by the user
-            R->>DB: denial recorded, run RUNNING
             R->>M: generate(context + denial)
         end
     else denied by policy
+        R->>DB: tool.denied
         R->>M: generate(context + policy denial)
     end
 ```
 
-Requests enter through the API and run manager, which validates and admits them before a run exists ([lifecycle rules](runtime.md#lifecycle-rules)); in milestone 1 the CLI plays both roles in-process. A user's denial returns the run to `RUNNING` and goes back to the model as information. A policy denial the model can recover from does the same without a wait; only a terminal policy block ends the run, as `COMPLETED` with outcome `policy_blocked` ([run lifecycle](runtime.md#run-lifecycle)).
+Requests enter through the API and run manager, which validates and admits them before a run exists ([lifecycle rules](runtime.md#lifecycle-rules)); in milestone 1 the CLI plays both roles in-process. Later model calls record their attempts the same way; the diagram shows it once.
+
+- **Every proposal is recorded before policy runs,** so denied calls stay visible in run history. Proposed, authorised, and executed calls are distinct events, matching [ADR 0024](../adr/0024-run-history.md#limits).
+- **Each attempt records its intent before dispatch and its outcome after,** model retries included. The runtime records model attempts (`model.requested`, then `model.completed` or `model.failed`); retries inside the gateway are reported through the recorder port. The dispatcher returns a result only after its outcome is stored. If storing the outcome fails after the tool has run, no result is returned: the attempt has an intent and no outcome, which is treated as unknown, never as not done, and settled as [ADR 0024](../adr/0024-run-history.md#appending) and the [data model](data-model.md#idempotency) describe.
+- **The run manager writes lifecycle transitions:** `run.accepted`, `approval.decided`, and the final `message` + `run.completed`, which is one atomic append after the runtime returns its answer.
+- **A decision is stored before the run resumes.** `approval.decided` and the move back to `RUNNING` are one atomic append. A decision and a cancellation that arrive together are both compare-and-set transitions from `WAITING_APPROVAL`, so exactly one wins and the other is returned as moot ([concurrency and conflicts](runtime.md#concurrency-and-conflicts)).
+- A user's denial returns the run to `RUNNING` and goes back to the model as information. A policy denial the model can recover from does the same without a wait; only a terminal policy block ends the run, as `COMPLETED` with outcome `policy_blocked` ([run lifecycle](runtime.md#run-lifecycle)).
 
 ## Dependency rules
 
@@ -168,7 +188,7 @@ Directories are modules in one package, not separate services or distributions.
 
 ## Deployment
 
-Portable by design ([ADR 0012](../adr/0012-portable-deployment.md)): containers, configuration from the environment, no state in app processes, health and readiness endpoints, logs to stdout. The same stack runs on the laptop or any Linux host; only configuration differs.
+Portable by design ([ADR 0012](../adr/0012-portable-deployment.md)): containers, configuration from the environment, no state in app processes, health and readiness endpoints, logs to stdout. "No state in app processes" applies from milestone 2, when PostgreSQL arrives; milestone 1 deliberately keeps the run log, views, and content records in memory. The same stack runs on the laptop or any Linux host; only configuration differs.
 
 - **Milestone 1:** the CLI calls the runtime in-process. Ollama, or an optional hosted API, is reached at a configured endpoint.
 - **Milestone 2 onward:** one Python service (API and runtime), PostgreSQL, and an optional telemetry profile, started with Docker Compose. The CLI becomes an API client.
@@ -177,7 +197,7 @@ Portable by design ([ADR 0012](../adr/0012-portable-deployment.md)): containers,
 
 ## Observability
 
-Four separate records: run events and step records (the truth about runs), audit events (hash-chained security facts), traces (OpenTelemetry, with GenAI conventions), and structured logs and metrics. Metadata and digests by default, never raw content. An LLM trace viewer arrives in M2.3. Details, including retention, are in [observability.md](observability.md).
+Four separate records: the run event log (the truth about runs; step records are views of it), audit events (hash-chained security facts), traces (OpenTelemetry, with GenAI conventions), and structured logs and metrics. Metadata and digests by default, never raw content. An LLM trace viewer arrives in M2.3. Details, including retention, are in [observability.md](observability.md).
 
 ## Open choices
 

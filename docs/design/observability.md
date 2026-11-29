@@ -76,6 +76,7 @@ Defaults; every value is configurable.
 | Audit events | At least 12 months, the latest 3 months searchable; not deletable by the application role | PCI DSS v4.0.1 10.5.1, a common baseline outside payments too |
 | Run events and step records | Kept with the run; deleting a run keeps its audit facts | [Data model](data-model.md#retention) |
 | Messages | 90 days | Owner decision, 2026-11-27 |
+| Content records | Bytes follow the owning message or run (90 days to start), kept until the last retained reference expires; explicit deletion removes them at once. Minimal metadata and the digest are kept | [ADR 0024](../adr/0024-run-history.md#content-records) |
 | Debug payload capture | Off; 7 days when on | Owner decision, 2026-11-27 |
 | Traces | 30 days | Owner decision, 2026-11-27 |
 | Application logs | 14 days | Owner decision, 2026-11-27 |

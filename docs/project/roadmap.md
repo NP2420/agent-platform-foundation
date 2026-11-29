@@ -13,11 +13,11 @@ This table is the single place that tracks project status.
 | Phase 0: local model screening | Done for now | T1–T4 pass for both 4B models. To 32K context, Nemotron stays fully on GPU; Qwen3 4B only to 8K. See [benchmarks](../research/2026-11-25-ollama-model-benchmarks.md). Quality comparison continues in the milestone 1 eval set. |
 | Phase 0: goal and scope | Done | Agreed 2026-11-26: [charter](charter.md), ADRs [0011](../adr/0011-file-agent-reference-use-case.md)–[0013](../adr/0013-pull-request-workflow.md) |
 | Repository setup | Done | Public on GitHub, Apache-2.0, noreply authorship, `master` protected by a ruleset, secret scanning with push protection. Supply chain and releases ([ADR 0021](../adr/0021-supply-chain-and-releases.md)), licence and code scanning ([ADR 0022](../adr/0022-licences-code-scanning-coverage.md)), and link checks ([ADR 0023](../adr/0023-docs-layout-and-link-checks.md)) are live. |
-| **Milestone 1** | In progress | M1.1 done. Agreed decisions recorded (2026-11-27), as amended by the [decision audit](../research/2026-11-27-decision-audit.md). M1.2 design agreed 2026-11-28 and being recorded in docs PRs D1–D3 before any code. |
+| **Milestone 1** | In progress | M1.1 done. Agreed decisions recorded (2026-11-27), as amended by the [decision audit](../research/2026-11-27-decision-audit.md). M1.2 design agreed 2026-11-28 and being recorded in docs PRs D1 to D3b before any code. |
 
 **Next steps**
 
-1. M1.2: merge the design docs D2 (run lifecycle) and D3 (run history).
+1. M1.2: merge the design docs D3a (run history) and D3b (observability).
 2. M1.2: code PRs C1 to C8, then the mutation-testing learning note.
 
 Carried over from model screening, for M1.3 and M1.4: rerun the thinking-on context test with `--num-predict 512`; record Ollama's flash-attention and KV-cache settings; rerun the one stalled Nemotron row.
@@ -46,22 +46,23 @@ Python 3.15, uv, Ruff, Pyright, pytest, CI, pre-commit ([ADR 0014](../adr/0014-p
 
 Pydantic domain types under the rules in the [ADR 0016 amendment](../adr/0016-pydantic-domain-types.md#amendment-2026-11-28), with typed IDs ([architecture](../design/architecture.md#identifiers)). The eight-state run state machine with typed endings and the transition table as data. An append-only per-run event log, with content in separate records; step records are views of it, the unit of later recovery ([ADR 0018](../adr/0018-durable-execution-decided-in-m2.md)). A minimal run service: create a run, apply transitions, record interactions, append events atomically under a per-run lock, and log and trace through a safe facade ([observability spec](../design/observability.md)). No model calls, tools, MCP, or database.
 
-Built in this order, each PR about 300 lines. D1 to D3 merge before any code; D4 merges before M1.3.
+Built in this order, each PR about 300 lines. D1 to D3b merge before any code; D4 merges before M1.3.
 
 | PR | Contents |
 |---|---|
 | D1 | Domain types and IDs: ADR 0016 and 0022 amendments, identifiers, test strategy, this plan |
 | D2 | Run lifecycle: states, endings, transitions, deadlines, cancellation, interactions, races (runtime spec); approval denial returning to `RUNNING` in the architecture's run diagram |
-| D3 | Run history: the event log ADR, data-model and observability specs; in the architecture spec, the event log as the authority, content records, and a public-event projector before SSE |
+| D3a | Run history, [ADR 0024](../adr/0024-run-history.md): the event log as the authority, appends and interactions, envelope, content records and HMAC key lifecycle, versioning, budget-derived limits, the public-event projector before SSE; content cleanup and storage (data model); proposal, intent, and outcome recording and approval flows (architecture); limit settling, approval binding and batches, steps versus attempts, and recovery (runtime); API alignment |
+| D3b | Observability spec: the safe facade, the processing order, span exception settings, the six leak tests, and exact stored bytes for audit records |
 | D4 | Eval methodology, ADR 0017 amendment: an exact one-sided McNemar gate on 100 public dev cases plus every regression case, with power recalculated for that size; Tango and Fay–Lumbard intervals; 60 private held-out cases with access controls, an access log, and a keyed digest manifest in the public repo; the held-out independence rules; the Inspect AI and promptfoo study and ADR 0019's arm selection on dev cases only |
 | C1 | Foundations: dependencies, `DomainModel`, UTC and bounded types, IDs and parsers, `Clock` and `IdFactory`, structural and AST tests, Hypothesis profiles |
 | C2 | State machine: enums, lifecycle union, transition table, generated tests, domain coverage gate |
-| C3 | Event log: envelope, event types, append, limits, projections, golden fixtures, round-trip tests |
-| C4 | Interactions and the Hypothesis state machine, with the weekly exploration job |
-| C5 | Content records: digests, HMAC, integrity, orphan cleanup |
+| C3 | Event log: envelope, the event-type inventory (internal unless marked public), all-or-nothing batch append, budget-derived limits and the reserve, projections, the public projector with a per-type field allowlist (tested to omit an unlisted field, including one added in a later payload version), golden fixtures and rollback tests, round-trip tests |
+| C4 | Interactions, including approvals bound to the exact proposed call, and the Hypothesis state machine, with the weekly exploration job |
+| C5 | Content records: digests, HMAC with the key file and check value, six-field integrity check, size limit, orphan cleanup under the per-run lock |
 | C6 | Remaining domain types: messages, tool calls, model results, errors, principal |
 | C7 | Observability: structlog, OpenTelemetry, facade, pipeline, leak tests |
-| C8 | Run service, with service-level concurrency, staleness, isolation, and leak tests |
+| C8 | Run service: settling when a deadline or hard budget is reached with work in flight, the deadline check serialised with cancel, and service-level concurrency, staleness, isolation, and leak tests |
 
 Then a learning note on a one-off mutation-testing run against the state machine.
 **Exit:** every rule in the design has a passing test, including generated tests for every legal and illegal transition, the stateful invariants, and the six leak tests; the `domain` package has 100% branch coverage; terminal states never change.
@@ -115,7 +116,7 @@ A time-boxed learning project. Baseline an open detector (licence checked first)
 
 ### M2.1: PostgreSQL persistence
 
-Schema, migrations, repositories, transaction boundaries, run, step, and event persistence, idempotency records, document index tables, and the `audit_events` table with insert-and-select-only grants, migrated from the M1 JSONL with the chain intact. Review the API and data-model specs first. Then the durability experiment from [ADR 0018](../adr/0018-durable-execution-decided-in-m2.md): our own step log, DBOS, and Temporal, each killed mid model call, mid tool call, and during an approval wait.
+Schema, migrations, repositories, transaction boundaries, run, step, and event persistence, idempotency records, document index tables, and the `audit_events` table with insert-and-select-only grants, migrated from the M1 JSONL with the chain intact. `run_events` gets the same insert-and-select-only grants, and content cleanup gets its PostgreSQL 18 race test ([data model](../design/data-model.md#postgresql-implementation-m21)). Review the API and data-model specs first. Then the durability experiment from [ADR 0018](../adr/0018-durable-execution-decided-in-m2.md): our own step log, DBOS, and Temporal, each killed mid model call, mid tool call, and during an approval wait.
 **Decide:** keep psycopg 3 or switch to asyncpg, by the workload benchmark in the [PostgreSQL note](../research/postgres-18-vs-19.md#workload-benchmark) (the version is already 18).
 **Exit:** tests cover conflicts, restart recovery, uniqueness, and concurrent access; the durability mechanism is chosen and recorded in an ADR, with the experiment's results.
 
