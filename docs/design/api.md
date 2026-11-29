@@ -50,7 +50,7 @@ Runs can also start from a schedule or an event (for example, a file appearing i
 
 Public events are projected from the run's internal log ([ADR 0024](../adr/0024-run-history.md#public-stream)); this example shows the shape. There is no generic `causation_id`: an event that follows from another carries a typed reference in `payload`, such as the `attempt_id` that links an outcome to its intent or the `interaction_id` that links an answer to its question. D3 fixes the list of references.
 
-Payloads are versioned and bounded. A public event keeps its internal `seq`, so a stream may skip numbers where internal-only events were dropped. Raw prompts, credentials, file contents, and private tool output are not copied into events.
+Payloads are versioned and bounded. A public event keeps its internal `seq`, so a stream may skip numbers where internal-only events were dropped. A gap doesn't mean an event was lost. Raw prompts, credentials, file contents, and private tool output are not copied into events.
 
 Initial event types (names are provisional; events describe facts, not UI states):
 
