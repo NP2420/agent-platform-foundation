@@ -17,7 +17,8 @@ Transport: HTTP/JSON for commands and queries, Server-Sent Events for run events
 | `GET /v1/runs/{run_id}/events` | Stream and replay events (SSE) |
 | `GET /v1/runs/{run_id}/steps` | Execution steps |
 | `POST /v1/runs/{run_id}/cancel` | Request cancellation |
-| `POST /v1/runs/{run_id}/approvals/{approval_id}` | Approve or deny |
+| `POST /v1/runs/{run_id}/approvals/{interaction_id}` | Approve or deny the pending approval |
+| `POST /v1/runs/{run_id}/answers/{interaction_id}` | Answer the pending clarifying question |
 | `GET /v1/threads/{thread_id}` | Thread metadata |
 | `GET /v1/threads/{thread_id}/messages` | Paginated messages |
 | `GET /v1/agents` | Configured agents and versions |
@@ -68,7 +69,7 @@ Initial event types (names are provisional; events describe facts, not UI states
 
 ## Idempotency and races
 
-A duplicate `POST /v1/runs` with the same key returns the original run. Key scope and expiry are documented. Cancel and approve are idempotent or return a clear conflict. Tests cover two concurrent approvals, approval racing cancellation, and duplicate cancels.
+A duplicate `POST /v1/runs` with the same key returns the original run. Key scope and expiry are documented. Cancel, approve, and answer follow the [interaction rules](runtime.md#interactions): an exact duplicate is acknowledged without being applied again, and a conflicting, stale, or mismatched one is rejected with a clear conflict. Tests cover two concurrent approvals, approval racing cancellation, and duplicate cancels.
 
 ## Exposure
 

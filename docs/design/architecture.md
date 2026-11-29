@@ -102,14 +102,23 @@ sequenceDiagram
         D->>DB: invocation outcome
         R->>M: generate(context + result)
         M-->>R: final answer
-        R->>DB: message + run.completed
+        R->>DB: message + run.completed (answered)
     else needs approval
-        R->>DB: approval request, run paused
-        R-->>C: approval.required
-    else denied
-        R->>DB: denial, run outcome
+        R->>DB: approval requested, run WAITING_APPROVAL
+        R-->>C: approval.required (interaction ID)
+        C->>R: decision for that interaction ID
+        alt approved
+            R->>D: execute, as above
+        else denied by the user
+            R->>DB: denial recorded, run RUNNING
+            R->>M: generate(context + denial)
+        end
+    else denied by policy
+        R->>M: generate(context + policy denial)
     end
 ```
+
+A user's denial returns the run to `RUNNING` and goes back to the model as information. A policy denial the model can recover from does the same without a wait; only a terminal policy block ends the run, as `COMPLETED` with outcome `policy_blocked` ([run lifecycle](runtime.md#run-lifecycle)).
 
 ## Dependency rules
 

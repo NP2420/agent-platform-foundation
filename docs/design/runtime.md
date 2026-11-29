@@ -1,6 +1,6 @@
 # Runtime and Orchestration
 
-**Status:** Proposed. Internal types and serialisation are designed in M1.2. The durability mechanism is chosen in M2.1 ([ADR 0018](../adr/0018-durable-execution-decided-in-m2.md)). The scheduler and plan schema are finalised in M4.2.
+**Status:** The run lifecycle below (states, endings, transitions, deadlines, cancellation, interactions, and concurrency) was agreed in the M1.2 design review on 2026-11-28. The rest is proposed. Internal types and serialisation follow the [ADR 0016 amendment](../adr/0016-pydantic-domain-types.md#amendment-2026-11-28). The durability mechanism is chosen in M2.1 ([ADR 0018](../adr/0018-durable-execution-decided-in-m2.md)). The scheduler and plan schema are finalised in M4.2.
 
 ## Runtime responsibility
 
@@ -47,7 +47,7 @@ while run is RUNNING and budget remains:
 
     else: handle refusal, provider error, or malformed response explicitly
 
-on budget or deadline exhaustion: end with a budget-exhausted outcome
+on a limit: end FAILED with deadline_exceeded or budget_exhausted
 ```
 
 This is illustrative. The exact ordering and transaction boundaries are designed with the code. The fixed rule: persist intent before any external side effect, then persist the outcome, and reconcile when the outcome is uncertain.
@@ -58,25 +58,113 @@ The provider adapter returns content blocks, zero or more tool-call proposals, a
 
 ## Run lifecycle
 
+Eight states. A state exists only if the system behaves differently in it.
+
 | State | Meaning |
 |---|---|
 | `QUEUED` | Accepted, not started |
-| `RUNNING` | May call the model or dispatch work |
-| `WAITING_APPROVAL` | Blocked on a human or policy decision |
-| `WAITING_INPUT` | Blocked on the user's answer to a clarifying question |
-| `WAITING_EXTERNAL` | Blocked on a defined external signal. Add only when needed. |
-| `COMPLETED` | Terminal success |
-| `FAILED` | Unrecoverable error, or recovery exhausted |
-| `CANCELLING` | Cancellation requested; no new work starts, and in-flight model or tool calls are settling |
-| `CANCELLED` | Cancellation completed. Each in-flight operation is recorded as completed, cancelled, or unknown. |
+| `RUNNING` | The only state that may call the model or dispatch work |
+| `WAITING_APPROVAL` | Blocked on a human decision about one pending tool call |
+| `WAITING_INPUT` | Blocked on the user's answer to one clarifying question |
+| `CANCELLING` | Cancellation requested while work was in flight; no new work starts while it settles |
+| `COMPLETED` | Terminal: the run reached a deliberate conclusion |
+| `FAILED` | Terminal: an execution fault, a limit, or an expired approval |
+| `CANCELLED` | Terminal: orchestration stopped after a cancellation request |
 
-A deadline or budget overrun is a **reason on `FAILED`**, not its own state: `FAILED` carries a terminal reason such as `deadline_exceeded`, `budget_exhausted`, or `error` (decided 2026-11-26). New failure kinds add a reason, not a state.
+`WAITING_EXTERNAL`, for a defined external signal, is added only when something needs it.
 
-Terminal states never change, apart from an explicit administrative correction record. Transitions are validated in application code and covered by tests.
+### Endings
+
+A run's lifecycle is one discriminated union, so its status and the details of how it ended can't disagree, and invalid combinations can't be constructed or stored:
+
+| Variant | Carries |
+|---|---|
+| `Active` | One of the five non-terminal statuses, and nothing else |
+| `Completed` | An `outcome`, required |
+| `Failed` | A `failure`, which is exactly one of `ErrorFailure` (reason `error`, with structured error details: class from the table below, a stable code, a sanitised message) or `LimitFailure` (reason `deadline_exceeded`, `budget_exhausted`, or `wait_expired` for an expired approval, and no error details) |
+| `Cancelled` | `requested_by`: `user`, `admin`, or `system` |
+
+**Completed outcomes.** Completion means a deliberate conclusion, not necessarily that the request was fulfilled:
+
+- `answered`: a substantive answer was produced.
+- `abstained`: the evidence was not enough to support an answer.
+- `refused`: the model deliberately declined.
+- `policy_blocked`: runtime or policy enforcement prevented the response or action. A policy block the model can recover from doesn't end the run, and a user denying an approval is not a policy block.
+
+Evals and dashboards keep the four apart; a correct abstention never counts as an execution failure. `FAILED` is for faults, limits, deadlines, and expired approvals. Code that handles a lifecycle uses `match` with `assert_never`, with a separate inner `match` for `failure`, so Pyright proves every case is handled.
+
+Terminal states never change. An administrative correction is a separate record; the original ending stays visible.
+
+### Transitions
+
+The table is data in the code, and the transition tests are generated from it.
+
+| From | To | Allowed details | Trigger |
+|---|---|---|---|
+| `QUEUED` | `RUNNING` | — | A worker starts the run |
+| | `CANCELLED` | `requested_by` | Cancel |
+| | `FAILED` | `deadline_exceeded`, `error` | The deadline passed before it started, or it couldn't start |
+| `RUNNING` | `WAITING_APPROVAL` | the pending interaction's ID | A tool call needs a human decision |
+| | `WAITING_INPUT` | the pending interaction's ID | The model asks the user a question |
+| | `CANCELLING` | `requested_by` | Cancel |
+| | `COMPLETED` | any of the four outcomes | A deliberate conclusion |
+| | `FAILED` | `error`, `deadline_exceeded`, `budget_exhausted` | A fault or a limit |
+| `WAITING_APPROVAL` | `RUNNING` | a decision for the pending interaction ID | Approved, or denied: a denial is returned to the model as information |
+| | `CANCELLED` | `requested_by` | Cancel; the pending interaction is closed as withdrawn |
+| | `FAILED` | `wait_expired`, `deadline_exceeded`, `error` | The approval wait expired, the run deadline passed, or an internal fault |
+| `WAITING_INPUT` | `RUNNING` | an answer for the pending interaction ID, or the interaction closed as expired | The user answers, or the question expires unanswered and the model is told no answer came |
+| | `CANCELLED` | `requested_by` | Cancel; the pending interaction is closed as withdrawn |
+| | `FAILED` | `deadline_exceeded`, `error` | The run deadline passed, or an internal fault |
+| `CANCELLING` | `CANCELLED` | `requested_by`, kept from the request | In-flight work settled, or the settle timeout passed |
+| | `FAILED` | `error` | An internal fault while settling |
+
+Everything else raises an error, including `budget_exhausted` from a state that spends nothing, `wait_expired` from anywhere but an approval wait, `COMPLETED` from anywhere but `RUNNING`, and any move out of a terminal state. `RUNNING` never goes straight to `CANCELLED`, because only `RUNNING` can have work in flight. A run may enter a waiting state only when every dispatched operation has a recorded outcome, so a cancelled idle run has nothing to settle. A repeated cancel is not a transition: the layer above returns the current state.
+
+After a terminal state, the run's event log accepts only one kind of append: a late outcome for an attempt that already has a recorded intent, marked as late. It never changes the lifecycle. Every other append to a terminal run is rejected. That keeps the ending fixed while preserving what actually happened, which reconciliation needs.
+
+### Deadlines and waits
+
+One clock. Every run stores an absolute UTC `deadline_at`, which keeps counting through queue time, execution, and human waits. Each wait expires at `wait_expires_at = min(now + wait_timeout, deadline_at)`. A human wait never extends a run's lifetime: runs that need long approval windows are configured with longer deadlines. `deadline_at` and every `wait_timeout` are required and finite, with configured maximums, so "no limit" can't be expressed; their provisional values follow the budget defaults below.
+
+**When a wait expires:**
+
+- **Approval:** the run ends `FAILED`, with `wait_expired` if the wait timeout came first, or `deadline_exceeded` if the deadline came first or they tie. An expired approval never continues without a human.
+- **Clarifying question:** if the deadline has also been reached, the run ends `FAILED(deadline_exceeded)`. Otherwise it returns to `RUNNING`, the question is closed as expired, and the model is told that no answer came, so it answers with its assumptions stated or abstains, as when the clarification cap is reached. If the deadline passes before the model is called again, the run ends `FAILED(deadline_exceeded)` before any model call.
+- **Bounded:** an expired question counts against the clarification cap, and after one expired question the run asks no more questions, since the user is evidently not there. Every wait is also bounded by the deadline.
+
+**What fires expiry.** In M1 a timer owned by the runtime's `TaskGroup` performs the expiry transition; from M2.1 a durable timer does, so expiry survives restarts. Correctness never depends on the timer being punctual: a response arriving after `wait_expires_at` is rejected against the clock even if the expiry hasn't been committed yet, and the expiry transition competes with a late response through compare-and-set like any other race.
+
+When limits are detected together, `deadline_exceeded` is reported before `budget_exhausted` and before `wait_expired`. Precedence only resolves simultaneous detection; it never overrides an ending already committed.
+
+### Interactions
+
+Every pending approval or clarifying question has its own `InteractionId` ([identifiers](architecture.md#identifiers)). A response is applied only if it matches the run ID, the pending interaction ID, the interaction type, the current state, and an unexpired wait, and comes from an authorised responder. Until M3.1 the only responder is the run's local principal.
+
+- An unknown, stale, expired, mismatched, or unauthorised response never resumes a run; it is recorded without changing the run's state.
+- **The interaction ID is the idempotency key** for approvals and answers: one decision per interaction, ever. An accepted decision can't be overwritten. An exact duplicate (the same interaction ID, decision content, and responder as the accepted decision) is acknowledged without being applied again; anything else for that interaction is rejected.
+- A run waits on exactly one interaction at a time. A model response that mixes a question with tool calls is resolved by orchestration (designed in M1.8), never by a second concurrent wait.
+
+### Concurrency and conflicts
+
+Every transition names the state it expects, the run version it expects (the run's last event sequence number), and, where relevant, the pending interaction ID. The first atomic commit wins. A losing transition returns a typed `TransitionConflict` rather than raising, and its caller re-reads and re-decides, for at most three attempts before returning the conflict to its own caller, so contention can't loop. It never reapplies the same change blindly, and a stale answer is never applied to a newer interaction.
+
+The state change and its event are appended in one atomic step. In M1 that is one synchronous call, with no `await` inside, behind a per-run lock; in M2.1 it is a database compare-and-set in the same transaction as the event insert.
+
+Rejected attempts are not run events, so they don't advance the run's version. Stale, unknown, or unauthorised interaction responses are security facts and go to the audit trail (from M1.5; logged until then). Benign conflicts from ordinary races are logged as warnings and counted.
+
+### Lifecycle rules
+
+- **Validation before admission.** A request is validated and admitted before a run exists. A rejected request creates no run and no history, so every run represents an accepted request. Validation failures during execution are ordinary failures.
+- **Worker loss is not a state.** There is no `ORPHANED` or `WORKER_LOST`. Ownership, leases, heartbeats, and recovery are execution infrastructure, from M2.1; a run may stay `RUNNING` while its ownership is recovered.
+- **One pending interaction at a time**, as above.
+
+### Retrying a run
+
+A retry is a new run with its own `RunId`, history, budget, and ending, linked to the original by `retry_of`. The original never reopens. The retry keeps the original request and configuration and records any change explicitly. It never blindly repeats external side effects: idempotency keys and reconciliation still apply. Worker recovery is different: it resumes the same run and creates nothing new.
 
 ## Clarification
 
-The model asks the user a question through a reserved `ask_user` action, never as free text that the runtime has to guess at. Questions are limited per run by a configurable cap, default 4. Once the cap is reached, the model has to answer with its assumptions stated, or abstain. The question count goes on the run's trace, and the eval reports how often the agent asks when it didn't need to ([decision audit, A17](../research/2026-11-27-decision-audit.md#a17-clarification-cap--keep-the-cap-measure-over-asking)). A cancelled or expired `WAITING_INPUT` run ends `CANCELLED` or `FAILED` with a reason, like any other wait.
+The model asks the user a question through a reserved `ask_user` action, never as free text that the runtime has to guess at. Questions are limited per run by a configurable cap, default 4. Once the cap is reached, or after a question expires unanswered, the model has to answer with its assumptions stated, or abstain. The question count goes on the run's trace, and the eval reports how often the agent asks when it didn't need to ([decision audit, A17](../research/2026-11-27-decision-audit.md#a17-clarification-cap--keep-the-cap-measure-over-asking)). A cancelled `WAITING_INPUT` run ends `CANCELLED`; an expired question returns the run to `RUNNING`, as described under [Deadlines and waits](#deadlines-and-waits).
 
 ## Step records
 
@@ -88,7 +176,7 @@ Every completed model call, tool call, approval decision, and user answer become
 |---|---|
 | Invalid request, configuration, or schema | Permanent. No retry. |
 | Authorisation denied | No retry without a changed grant |
-| Model refusal or policy block | A normal outcome, not a fault |
+| Model refusal or policy block | A normal outcome, not a fault. When it ends the run: `COMPLETED` with `refused` or `policy_blocked`. |
 | Rate limit or transient provider error | Bounded backoff, where safe |
 | Provider timeout or dropped connection | Outcome may be unknown. Don't assume no work was done. |
 | Tool input or logic error | Usually permanent. Return a sanitised diagnostic to the model when safe. |
@@ -109,7 +197,11 @@ Per run: wall-clock time, model calls, tool calls, tool concurrency, tokens wher
 
 ## Cancellation
 
-Cancellation propagates to pending model and tool tasks where the transport allows it. For side-effecting operations it is best effort: record whether each operation completed, was cancelled, or has an unknown outcome. Cancellation does not prove that a remote effect was rolled back.
+A queued or waiting run has nothing in flight and goes straight to `CANCELLED`. A running one enters `CANCELLING`: no new work is dispatched, and cancellation propagates to pending model and tool tasks where the transport allows it. Each in-flight operation is recorded as completed, cancelled, or unknown.
+
+Settling is bounded by a settle timeout, configured per deployment, with a starting default of **30 seconds**, revisited once the M1.7 baseline measures how long cancellation actually takes to settle. When it passes, the run ends `CANCELLED`; every unsettled operation is recorded with outcome `unknown`, and the timeout itself is recorded. Results that arrive later are appended as late outcomes (see [Transitions](#transitions)) and never change the run. Fencing workers off a terminal run comes with leases in M2.1. Uncertain writes are reconciled first, never blindly retried. An internal fault while settling ends the run `FAILED` with `error`; an unresponsive external operation is not an internal fault.
+
+`CANCELLED` means orchestration stopped after a cancellation request. It does not prove that every remote operation stopped or that every external effect was rolled back.
 
 ## Orchestration
 
@@ -170,5 +262,6 @@ The scheduler exposes application-level operations: start plan, execute ready no
 
 Core runtime and scheduler tests use fake model and tool adapters, with no inference server. Required scenarios:
 
+- **Lifecycle:** generated tests for every legal and illegal transition, and stateful invariants ([evaluation spec](evaluation.md#software-correctness-tests)).
 - **Runtime:** final answer; tool call followed by final answer; multiple tool calls; malformed arguments; refusal; provider timeout; cancellation; budget exhaustion; approval pause and resume; clarification pause and resume, and the cap; retries stay within attempt and time bounds and honour `Retry-After`; no retry on permanent errors; every completed step leaves exactly one step record.
 - **Scheduler:** sequential and parallel DAGs; rejection of cycles, missing dependencies, duplicates, and bad schemas; the concurrency cap is never exceeded; a node never starts before its dependencies; failure propagation follows the policy; cancellation leaves no orphaned tasks; the deadline stops new work; behaviour on duplicate operations is explicit.
