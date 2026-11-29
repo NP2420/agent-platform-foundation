@@ -58,26 +58,31 @@ Each case records:
 
 Each result records the model digest, prompt or agent version, tool registry version, runtime version, and settings.
 
-Cases are versioned and reviewed by the owner. The case schema and the confidence-interval method are designed in M1.3.
+Cases are versioned and reviewed by the owner. The case schema is designed in M1.3; the statistics are set in the [ADR 0017 amendment of 2026-11-29](../adr/0017-eval-first.md#amendment-2026-11-29).
 
 Model screening cases are listed in [models.md](models.md#evaluation-plan).
 
-Cases and results are versioned files under `evals/`, not database tables.
+Public cases and results are versioned files under `evals/`, not database tables. Held-out cases and their detailed results are stored outside the repository (see [Held-out set](#held-out-set)).
 
 ### Public and private sets
 
 - **Public** sets use public documents (public-domain US Army equipment manuals and the PostgreSQL 18 and 19 manuals) and are committed.
-- **Private** sets use the owner's personal folders and live in `evals/private/`, which git ignores. Reports from private sets may be summarised in docs as aggregate numbers only, never with questions, answers, or file names.
+- **Private personal-folder** sets use the owner's personal folders and live in `evals/private/`, which git ignores. Reports from them may be summarised in docs as aggregate numbers only, never with questions, answers, or file names.
+- **Held-out** cases and their detailed results are neither: they are kept outside the repository and every agent-accessible workspace, as described under [Held-out set](#held-out-set).
 
 ### Splits and size
 
 Methodology and reasons are in [ADR 0017](../adr/0017-eval-first.md).
 
-- **Dev:** used freely while building and tuning prompts.
-- **Held-out test:** run only at milestone reviews and for model or prompt decisions.
-- **Regression:** every fixed bug becomes a permanent case.
+- **Dev:** 100 public cases, used freely while building and tuning, for error analysis, for tool and search-arm comparisons, and in the CI gate.
+- **Regression:** every fixed bug becomes a permanent public case, also in the CI gate.
+- **Held-out test:** 60 private cases, used only to confirm, at a milestone, a candidate already chosen on dev cases; never for tuning or choosing among candidates.
 
-About 20 test cases per category, about 160 in total, starting from about 10. Every reported rate carries a Wilson 95% confidence interval and its sample size ([ADR 0017 amendment](../adr/0017-eval-first.md#amendment-2026-11-27)).
+The initial corpus is 100 dev and 60 held-out cases, about 20 per category across the two, starting from about 10, plus the growing regression set. Every reported rate carries a Wilson 95% confidence interval and its sample size ([ADR 0017 amendment of 2026-11-29](../adr/0017-eval-first.md#amendment-2026-11-29)).
+
+### Held-out set
+
+The owner alone writes, verifies, and runs the held-out cases. They live outside the repository and outside any workspace an agent can reach, not in `evals/private/`; AI assistants and agents see aggregate results only. Hosted models are used for held-out runs only from providers the owner has approved, under terms that prohibit training on the data. The public repository holds a keyed digest manifest, and an access log kept with the cases records every run without case content. The rules are in the [ADR 0017 amendment](../adr/0017-eval-first.md#amendment-2026-11-29).
 
 ### File-agent cases
 
@@ -127,7 +132,7 @@ Our own harness, with cases as versioned JSONL. A time-boxed study in M1.3 ports
 
 ## Regressions
 
-Prompts, model profiles, tool schemas, the scheduler, and context construction can all change agent quality. Keep a fast smoke suite and a larger manual or scheduled suite. Set thresholds after the first measured baseline, not before. From M2.3 the CI gate compares each change with the baseline on the whole public set, paired case by case (exact McNemar test). On about 160 cases it reliably detects a change of about 10 points, not 5. Critical safety regressions block a release whatever the aggregate score.
+Prompts, model profiles, tool schemas, the scheduler, and context construction can all change agent quality. Keep a fast smoke suite and a larger manual or scheduled suite. Set thresholds after the first measured baseline, not before. From M2.3 the CI gate compares each change with the baseline on the dev and regression cases, paired case by case, with a one-sided exact McNemar test at α = 0.05; it reports "no regression detected", never "no regression". On the 100 dev cases alone it misses a real 10-point regression about one time in three; the power table and the intervals reported with it (Wilson, Tango, and the Fay–Lumbard lower bound) are in the [ADR 0017 amendment](../adr/0017-eval-first.md#amendment-2026-11-29). Critical safety regressions block a release whatever the aggregate score.
 
 ## Failure-injection scenarios
 

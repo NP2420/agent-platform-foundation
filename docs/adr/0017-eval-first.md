@@ -1,6 +1,6 @@
 # ADR 0017: Eval-First Development and Eval Methodology
 
-- **Status:** Accepted; amended 2026-11-27 (see the end)
+- **Status:** Accepted; amended 2026-11-27 and 2026-11-29 (see the end)
 - **Date:** 2026-11-26
 
 ## Context
@@ -68,3 +68,50 @@ Agreed with the owner after the [decision audit](../research/2026-11-27-decision
 
 **Service objectives.** After the M1.7 baseline, `docs/design/service-objectives.md` sets measured targets: a correctness floor, abstention rate, p95 latency and time to first token, cost per question on the hosted model, and later availability (A16).
 
+## Amendment, 2026-11-29
+
+Agreed with the owner in the M1.2 design review. Where this section and the text above disagree, this section wins.
+
+**Sets.** The initial evaluation corpus is 100 public dev cases and 60 private held-out cases, plus a growing public regression set:
+
+| Set | Size | Who sees the cases | Used for |
+|---|---|---|---|
+| Dev | 100 public cases | Anyone, committed | Building, tuning, error analysis, tool and search-arm comparisons, the CI gate |
+| Regression | Every fixed bug, growing | Anyone, committed | The CI gate, with dev |
+| Held-out | 60 private cases | The owner only | Confirming, at a milestone, a candidate already chosen on dev cases |
+
+That is about 12 dev and 7 or 8 held-out cases per category. The Inspect AI and promptfoo study and ADR 0019's search-arm selection use dev cases only, and so does the error analysis after the M1.7 baseline.
+
+**The gate.** From M2.3, CI compares each change with the baseline on the dev and regression cases, paired case by case, with a one-sided exact conditional McNemar test at α = 0.05, run as SciPy's exact binomial test on the discordant pairs. With `b` the cases where the baseline passes and the candidate fails, and `c` the cases where the baseline fails and the candidate passes, it tests whether `b` is significantly greater than `c`. A rejection fails the gate.
+
+The sign convention is the same everywhere (the ADR, the code, reports, and tests): Δ = baseline pass rate − candidate pass rate. Positive means the candidate regressed, zero means equal pass rates, and negative means it improved. Otherwise the report says "no regression detected", never "no regression", and states the gate's power. Critical safety regressions still block a release whatever the test says.
+
+**Intervals.**
+
+- **Wilson 95% intervals** on every rate, from SciPy.
+- **Tango's score interval** (95%, two-sided) for the paired difference in pass rates, computed from the published constrained maximum-likelihood formula with SciPy's bracketed root finder. It is asymptotic, so reports give its coverage as measured for our sample sizes, never as a promise of 95%.
+- **Fay and Lumbard's one-sided 95% lower bound** on Δ, from their published melded confidence-distribution method for matched pairs, which is built to agree with the exact sign test that McNemar's test conditions on, using SciPy's beta distributions, deterministic numerical integration, and root finding; never Monte Carlo. It uses the gate's α and direction, so it is above zero, evidence of a regression, exactly when the gate rejects. It is called a one-sided lower bound, never the lower end of a two-sided interval. Fay and Lumbard give extensive numerical evidence that it covers; its general coverage is a conjecture, not a proof, and the docs say so.
+
+The code is method-specific and built on SciPy, never our own numerical primitives. Tango uses the paired score formulation, never an independent-proportions interval, and Fay–Lumbard is its own construction, never an approximation built from Tango or from two Wilson intervals. It is validated against the published worked examples, boundary cases (no discordant pairs, all discordant pairs one way, the smallest samples), monotonicity in the counts, numerical stability, and, for every possible outcome up to the largest sample the gate runs on (160 now), the agreement between the bound and the gate. Tango's and Fay–Lumbard's coverage are both evaluated numerically the same way: every possible paired outcome is enumerated exactly for each sample size up to 160, and its probability is evaluated over a declared grid of underlying parameters. Agreement with the gate is checked separately; it is not evidence of coverage. This establishes coverage on the grid, not over the whole continuous parameter space, and reports give the grid and the coverage observed, without claiming a universal guarantee. When the gate's sample grows beyond 160, the validation and the power analysis are extended to the new maximum.
+
+**Power.** Illustrative only. It assumes every case has the same disagreement rate between candidate and baseline, discordant cases split 3 to 1 in one direction, and cases independent of each other. Each figure is the probability that the regression gate detects a regression of that size, averaged over the random number of discordant pairs. The gate is one-sided, so it is not meant to reject for an improvement; by symmetry, a separate one-sided test in the opposite direction would have the same power for an equivalent improvement.
+
+| Paired gate cases (dev + regression) | 10% disagree (5-point regression) | 20% (10 points) | 30% (15 points) |
+|---:|---:|---:|---:|
+| 100 | 34.8% | 67.5% | 84.8% |
+| 120 | 42.9% | 75.6% | 90.7% |
+| 140 | 50.4% | 82.0% | 94.3% |
+| 160 | 56.9% | 86.9% | 96.6% |
+
+So on the 100 dev cases alone, a real 10-point regression is missed about one time in three. Regression cases are curated and may not share the dev cases' disagreement rate, so real power can differ. Duplicate or closely dependent cases are not independent evidence and are never counted as if they were.
+
+**Held-out independence.**
+
+- The owner alone writes and verifies the 60 cases. AI assistants and agents see aggregate results only: never case text, prompts, individual outcomes, identifiers, or examples that could reveal a case.
+- The cases live outside the repository and outside every workspace an agent can reach, in an owner-controlled location protected by the operating system and ideally unavailable during agent sessions. A Git ignore rule is not an access boundary, so `evals/private/` is not used for them.
+- The public repository holds a manifest of keyed digests (HMAC-SHA-256 of each case's canonical bytes), so the owner can show the set didn't change between runs without revealing it. The key stays private.
+- Every held-out run is recorded in an access log kept with the cases: when, by whom, why (a milestone review or a named decision), the system version tested, the model and its provider, and a digest of the aggregate result. It never contains case content.
+- **Hosted models.** Running a held-out evaluation sends each case to the model under test. A hosted model may be used only if the provider's applicable terms prohibit training on submitted data, its retention and logging terms are understood and acceptable, and the owner has approved that provider for held-out runs beforehand. No-training doesn't mean no retention or access, so a hosted run is never treated as being as confidential as a local one.
+- **Local versus hosted comparisons** use dev cases routinely; held-out cases only confirm the comparison at a milestone.
+- **Confirmatory use only.** A candidate (a model, prompt, or configuration) is selected on dev cases; at a milestone the preselected candidate is run on the held-out cases once, the result is reported, and it is judged against the acceptance criteria. Held-out results never feed tuning, prompt changes, arm selection, choosing among candidates, or error analysis.
+- **Retirement.** If held-out results are used to tune or select another candidate, or a case is seen by an AI assistant or used in development, the affected cases are retired, replaced, and marked retired in the manifest by their digests.

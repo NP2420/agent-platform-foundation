@@ -66,8 +66,8 @@ One narrow path, end to end, measured:
 - it runs through the real runtime: run state machine, model adapter, tool registry, policy check;
 - a read-only search tool scoped to one approved folder finds the relevant passages;
 - the answer cites file and section, or says the documents don't support an answer;
-- an evaluation set of about 160 cases in eight categories (drafted by the assistant, verified by the owner) reports answer accuracy, citation correctness, abstention, and clarification behaviour ([ADR 0017](../adr/0017-eval-first.md#amendment-2026-11-27));
-- the same set is run on a local model and a hosted model, with cost and latency for each;
+- an evaluation set of about 160 cases in eight categories (100 dev cases drafted by the assistant and verified by the owner; 60 held-out cases written and verified by the owner alone) reports answer accuracy, citation correctness, abstention, and clarification behaviour ([ADR 0017](../adr/0017-eval-first.md#amendment-2026-11-29); categories in its [2026-11-27 amendment](../adr/0017-eval-first.md#amendment-2026-11-27));
+- the same cases are run on a local model and a hosted model, with cost and latency for each: dev cases routinely, held-out cases to confirm the comparison at a milestone;
 - all of it is deterministic-testable with fake adapters.
 
 Later milestones are in the [roadmap](roadmap.md).
