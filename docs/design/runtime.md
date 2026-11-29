@@ -118,9 +118,13 @@ The table is data in the code, and the transition tests are generated from it.
 | `CANCELLING` | `CANCELLED` | `requested_by`, kept from the request | In-flight work settled, or the settle timeout passed |
 | | `FAILED` | `error` | An internal fault while settling |
 
+A queued run that fails or is cancelled moves straight to its terminal variant. It never passes through `RUNNING`, so it has no attempts and nothing to settle.
+
 Everything else raises an error, including `budget_exhausted` from a state that spends nothing, `wait_expired` from anywhere but an approval wait, `COMPLETED` from anywhere but `RUNNING`, and any move out of a terminal state. `RUNNING` never goes straight to `CANCELLED`, because only `RUNNING` can have work in flight. A run may enter a waiting state only when every dispatched operation has a recorded outcome, so a cancelled idle run has nothing to settle. A repeated cancel is not a transition: the layer above returns the current state.
 
 After a terminal state, the run's event log accepts only one kind of append: a late outcome for an attempt that already has a recorded intent, marked as late. It never changes the lifecycle. Every other append to a terminal run is rejected. That keeps the ending fixed while preserving what actually happened, which reconciliation needs.
+
+An attempt has at most one outcome event, keyed by its `AttemptId`. When settling times out, an unsettled attempt gets an "outcome unknown" marker, which is a separate event and not an outcome, so a late outcome can still be recorded exactly once afterwards; a second outcome for the same attempt is a duplicate, acknowledged and not stored again. Nothing is rewritten: the step view derived from the log shows the intent, the marker, and the late outcome together.
 
 ### Deadlines and waits
 
@@ -146,7 +150,13 @@ Every pending approval or clarifying question has its own `InteractionId` ([iden
 
 ### Concurrency and conflicts
 
-Every transition names the state it expects, the run version it expects (the run's last event sequence number), and, where relevant, the pending interaction ID. The first atomic commit wins. A losing transition returns a typed `TransitionConflict` rather than raising, and its caller re-reads and re-decides, for at most three attempts before returning the conflict to its own caller, so contention can't loop. It never reapplies the same change blindly, and a stale answer is never applied to a newer interaction.
+Every transition names the state it expects, the run version it expects (the run's last event sequence number), and, where relevant, the pending interaction ID. The first atomic commit wins. A losing transition returns a typed `TransitionConflict` rather than raising. What happens next depends on why it lost:
+
+- **Only the version moved** (another event was appended while the state still allows the command): the caller re-reads and validates the command again from scratch against the new snapshot, for at most three attempts before returning the conflict to its own caller, so contention can't loop. A cancel re-decided this way may change path, for example from a direct `CANCELLED` to `CANCELLING` because work was dispatched meanwhile.
+- **The command no longer applies** (the run is terminal, isn't waiting on that interaction, or the move is now illegal): it returns at once as moot, with no retry.
+- **The response itself is invalid** (unknown, stale, expired, mismatched, or unauthorised interaction): it returns at once as rejected, with no retry, and is recorded as described below.
+
+A command never reapplies the same change blindly, and a stale answer is never applied to a newer interaction.
 
 The state change and its event are appended in one atomic step. In M1 that is one synchronous call, with no `await` inside, behind a per-run lock; in M2.1 it is a database compare-and-set in the same transaction as the event insert.
 
@@ -164,7 +174,7 @@ A retry is a new run with its own `RunId`, history, budget, and ending, linked t
 
 ## Clarification
 
-The model asks the user a question through a reserved `ask_user` action, never as free text that the runtime has to guess at. Questions are limited per run by a configurable cap, default 4. Once the cap is reached, or after a question expires unanswered, the model has to answer with its assumptions stated, or abstain. The question count goes on the run's trace, and the eval reports how often the agent asks when it didn't need to ([decision audit, A17](../research/2026-11-27-decision-audit.md#a17-clarification-cap--keep-the-cap-measure-over-asking)). A cancelled `WAITING_INPUT` run ends `CANCELLED`; an expired question returns the run to `RUNNING`, as described under [Deadlines and waits](#deadlines-and-waits).
+The model asks the user a question through a reserved `ask_user` action, never as free text that the runtime has to guess at. Questions are limited per run by a configurable cap, default 4. Once the cap is reached, or after a question expires unanswered, the model has to answer with its assumptions stated, or abstain. Every question asked counts against the cap, whether it is answered or expires. A question withdrawn by cancellation ends the run, so it never affects a later question; a retry is a new run with a fresh cap. The question count goes on the run's trace, and the eval reports how often the agent asks when it didn't need to ([decision audit, A17](../research/2026-11-27-decision-audit.md#a17-clarification-cap--keep-the-cap-measure-over-asking)). A cancelled `WAITING_INPUT` run ends `CANCELLED`; an expired question returns the run to `RUNNING`, as described under [Deadlines and waits](#deadlines-and-waits).
 
 ## Step records
 
@@ -187,7 +197,7 @@ Errors shown to the model are sanitised. Logs carry full structured context, sub
 
 ## Retries
 
-Only the transient classes above are retried: rate limits, transient provider errors, and timeouts on calls known to be safe to repeat. Retries use exponential backoff with full jitter, a bounded number of attempts, and a total time cap inside the run's deadline. A `Retry-After` from the provider is honoured when it falls within that cap; otherwise the call fails. Each attempt is recorded. There is no automatic fallback: a failed call never moves to another model or provider on its own ([model spec](models.md#routing)). Writes are never retried automatically.
+Only the transient classes above are retried: rate limits, transient provider errors, and timeouts on calls known to be safe to repeat. Retries use exponential backoff with full jitter, a bounded number of attempts, and a total time cap inside the run's deadline. A `Retry-After` from the provider is honoured when it falls within that cap. When it would run past the retry time cap or the run's deadline, the call fails at once as a provider error (no wait), and the loop or orchestrator decides what happens next. The run ends `deadline_exceeded` only when the deadline has actually passed, so that reason always means time ran out. Each attempt is recorded. There is no automatic fallback: a failed call never moves to another model or provider on its own ([model spec](models.md#routing)). Writes are never retried automatically.
 
 ## Budgets
 
@@ -199,7 +209,7 @@ Per run: wall-clock time, model calls, tool calls, tool concurrency, tokens wher
 
 A queued or waiting run has nothing in flight and goes straight to `CANCELLED`. A running one enters `CANCELLING`: no new work is dispatched, and cancellation propagates to pending model and tool tasks where the transport allows it. Each in-flight operation is recorded as completed, cancelled, or unknown.
 
-Settling is bounded by a settle timeout, configured per deployment, with a starting default of **30 seconds**, revisited once the M1.7 baseline measures how long cancellation actually takes to settle. When it passes, the run ends `CANCELLED`; every unsettled operation is recorded with outcome `unknown`, and the timeout itself is recorded. Results that arrive later are appended as late outcomes (see [Transitions](#transitions)) and never change the run. Fencing workers off a terminal run comes with leases in M2.1. Uncertain writes are reconciled first, never blindly retried. An internal fault while settling ends the run `FAILED` with `error`; an unresponsive external operation is not an internal fault.
+Settling is bounded by a settle timeout, configured per deployment, with a starting default of **30 seconds**, revisited once the M1.7 baseline measures how long cancellation actually takes to settle. When it passes, the run ends `CANCELLED`; every unsettled operation gets an "outcome unknown" marker, and the timeout itself is recorded. Results that arrive later are appended as late outcomes (see [Transitions](#transitions)) and never change the run. Fencing workers off a terminal run comes with leases in M2.1. Uncertain writes are reconciled first, never blindly retried. An internal fault while settling ends the run `FAILED` with `error`; an unresponsive external operation is not an internal fault.
 
 `CANCELLED` means orchestration stopped after a cancellation request. It does not prove that every remote operation stopped or that every external effect was rolled back.
 
@@ -222,6 +232,8 @@ A plan node has: a unique ID, a registered operation, validated input (or typed 
 Validation rejects duplicate IDs, missing or self dependencies, cycles, unknown operations, unauthorised scopes, oversized graphs, and invalid inputs. Values passed between nodes are references to persisted results, never executable expressions.
 
 ### Scheduling
+
+**Scope.** M1.2 executes no tools. From M1.8, the tool calls in one model response run through a simple bounded executor (a `TaskGroup` with a concurrency cap set in M1.8), with no plans or dependency graphs. The plan schema, DAG validation, and scheduler below are designed for M4.2, when plan-then-execute is decided.
 
 A node is ready when all its dependencies have succeeded and the run is still active. The scheduler picks ready nodes within global, per-run, and per-tool concurrency limits, resource quotas, deadlines, and the failure policy.
 
