@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.3](https://github.com/NP2420/agent-platform-foundation/compare/v0.1.2...v0.1.3) (2026-11-29)
+
+
+### Documentation
+
+* record the M1.2 domain types and ID design ([#20](https://github.com/NP2420/agent-platform-foundation/issues/20)) ([a94fb81](https://github.com/NP2420/agent-platform-foundation/commit/a94fb81fe2ce1828e3268504764848d2aa54d733))
+
 ## [0.1.2](https://github.com/NP2420/agent-platform-foundation/compare/v0.1.1...v0.1.2) (2026-11-27)
 
 
