@@ -63,14 +63,36 @@ erDiagram
 
 The design is in [ADR 0024](../adr/0024-run-history.md). In short:
 
-- `run_events` is keyed by `(run_id, seq)`, with `event_id` unique. `seq` has no gaps, and the last `seq` is the run's version for compare-and-set.
+- Each run's events are numbered by `seq`, with no gaps; the last `seq` is the run's version for compare-and-set.
 - Each transition is one atomic append of one or more events. `runs` and the other views are updated in the same transaction.
-- Inserting an existing `event_id` with the same content is acknowledged and not stored again.
+- An append is all or nothing, compared by `event_id` with what is already stored:
+  - no `event_id` exists yet: the whole batch is appended;
+  - every `event_id` exists with identical content: the original append is acknowledged and nothing is duplicated;
+  - a partial overlap, or any existing `event_id` with different content: the whole batch is rejected with a conflict, and nothing is committed.
 - After a terminal state, only late outcomes for attempts with a recorded intent are accepted.
 - Payloads are versioned, upcast when read, bounded at 16 KiB per event, and hold references to content records rather than content. Each run's event count is capped by a limit derived from its budgets.
-- Content records carry a SHA-256 digest (`public`) or a keyed HMAC-SHA-256 digest with its `key_id` (`internal`, `restricted`), verified on every read.
 
 In M1 the log, views, and content records are in memory, behind the same ports M2.1 implements on PostgreSQL.
+
+### Content records
+
+- **Digests.** SHA-256 for `public` content; a keyed HMAC-SHA-256 with its `key_id` for `internal` and `restricted` content.
+- **Integrity on every read.** All six fields of the event's content reference (`content_id`, `size`, `classification`, `digest_alg`, `digest`, `key_id`) must match the stored record, and the digest is recomputed from the bytes. Any mismatch fails closed: the content isn't returned.
+- **Expiry.** The bytes follow the retention of the message or run that owns them, and are kept until the last retained record that references them expires.
+- **Explicit deletion,** such as an erasure request, removes the bytes at once, even while other records still reference them.
+- **What a deleted record keeps.** After its bytes are removed, for either reason, a record keeps only `content_id`, `run_id`, `classification`, `digest_alg`, `digest`, `key_id`, and a deletion marker with its time and reason (`expired` or `deleted`). The bytes, media type, and size are removed. A read reports the content as deleted, and the events that reference it are unchanged.
+- **Orphans.** Content is written before the event that references it, so a crash or a rejected append can leave a record nothing refers to. Cleanup removes only records that no event references after a grace period (provisional default 24 hours) and that aren't being written or attached to an event. Cleanup must never delete content while an append that references it is in progress; the mechanism is below.
+
+### PostgreSQL implementation (M2.1)
+
+- **`run_events`** has primary key `(run_id, seq)` and a unique `event_id`.
+- **Append-only.** The application's database role has `INSERT` and `SELECT` on `run_events` and nothing else, so no code path can update or delete a historical event. Deleting a whole run under retention runs under a separate role, as for [audit events](observability.md#audit-trail).
+- **Content references.** Each event's content references are rows in `run_event_content (run_id, seq, content_id)`, inserted in the append's transaction alongside the payload, with a foreign key to `content_records` that restricts deletion. A deleted record keeps its row, so references to it stay valid.
+- **Orphan cleanup** deletes a `content_records` row only if it is older than the grace period and has no reference row. The foreign key closes the race: inserting a reference locks the content row against deletion until the append commits, and an append whose content row has already been deleted fails the key check and is rolled back. Either way no event references missing content.
+- **Cleanup batches.** Cleanup runs in small batches, one transaction each. It first locks candidate rows with `SELECT … FOR UPDATE SKIP LOCKED`, which skips any row an in-progress append is referencing instead of waiting on it, then deletes the locked rows with the no-reference condition checked again. While cleanup holds a row's lock, no new reference to it can commit. If the foreign key still rejects a delete, that batch's transaction rolls back whole, nothing is lost, and its rows are retried on the next pass; other batches carry on. Skipped rows are retried the same way.
+- **Where the bytes live.** In M2.1 content bytes are stored in the `content_records` row, so deleting the row or clearing its bytes is one transaction and there is no crash window. Each record has an explicit, configurable maximum size (provisional default 10 MiB), and a larger write is rejected. The limit is enforced while content is received or streamed, before a whole record is buffered in memory, and it doesn't replace per-run and per-user storage quotas. PostgreSQL's 1 GB value limit is never the bound. Artifacts stay separate from content records ([artifacts](#artifacts)). Moving content to external object storage is revisited if evidence on size, backup and restore, write amplification, or retention calls for it. If bytes ever move outside PostgreSQL, a crash between the database change and the external delete would leave bytes behind. Then the transaction that deletes the row or clears its bytes also inserts an outbox row naming the external object; a worker deletes the object, treating "already gone" as success, and removes the outbox row only afterwards, so the delete is retried until it happens.
+- **In M1** the in-memory store gets the same guarantee from the per-run lock: an append and the cleanup of that run's content take the same lock.
+- An integration test against PostgreSQL 18 runs the race in both orders and checks that no committed event references missing content. A PostgreSQL 16 run of the same locking already behaves this way ([research log](../research/research-log.md#2026-11-28-run-history-production-practice-and-limits)).
 
 ## Idempotency
 
@@ -91,4 +113,4 @@ PostgreSQL stores the metadata: owner, run, path or object key, media type, size
 
 ## Retention
 
-Retention is defined separately for messages, raw model and tool payloads, audit events, traces, and artifacts; the defaults are in the [observability spec](observability.md#retention). Deletion and redaction keep required audit facts without keeping sensitive content. Raw prompts and tool output are not stored by default when metadata or digests are enough. Deleting content removes a content record's bytes and keeps only its ID, run, classification, digest, key ID, and a deletion marker, so run history stays intact. The bytes follow the retention of the message or run that owns them and are kept until the last retained reference expires ([ADR 0024](../adr/0024-run-history.md#content-records)).
+Retention is defined separately for messages, raw model and tool payloads, audit events, traces, and artifacts; the defaults are in the [observability spec](observability.md#retention). Deletion and redaction keep required audit facts without keeping sensitive content. Raw prompts and tool output are not stored by default when metadata or digests are enough. Content records keep run history intact when their bytes go: expiry and explicit deletion are described under [content records](#content-records).

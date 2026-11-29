@@ -12,7 +12,7 @@ Current-state tables alone can't do this: they keep where a run ended up, not ho
 
 Production practice ([research log](../research/research-log.md#2026-11-28-run-history-production-practice-and-limits)):
 
-- PostgreSQL event stores such as Marten keep one stream per entity with a per-stream version number and a unique constraint on stream and version. That is the shape of our `run_id` and `seq`, with the compare-and-set from the run lifecycle.
+- PostgreSQL event stores such as Marten keep one stream per entity with a per-stream version number and a unique constraint on stream and version. Our `run_id` and `seq` are that stream and version, checked by the compare-and-set from the run lifecycle. Marten also keeps a global sequence across all streams; we don't need one, because nothing orders events across runs.
 - Temporal caps a workflow's history at 51,200 events or 50 MB and warns at 10,240 events or 10 MB. Unbounded histories are a known failure mode.
 - Old event versions are upcast when read, never rewritten.
 - Sensitive payloads go in a separate store and events hold a reference (the "forgettable payloads" pattern), so content can be deleted while the history stays intact.
@@ -28,7 +28,7 @@ Only runs are logged this way. Threads, messages, agent versions, documents, and
 ### Appending
 
 - **Sequence.** `seq` starts at 1 and has no gaps within a run. The run's version is its last `seq`, which is what the [compare-and-set](../design/runtime.md#concurrency-and-conflicts) checks.
-- **One transition, one append.** Every lifecycle transition is a single atomic append of one or more events, under the per-run lock in M1 and in one transaction from M2.1. Each event type has a fixed effect on the state (none, or a target state), held as data, so replaying the log reproduces the state exactly.
+- **One transition, one append.** Every lifecycle transition is a single atomic append of one or more events. In M1 an append is one synchronous call with no `await` inside, behind the per-run lock; from M2.1 it is one transaction. Each event type has a fixed effect on the state (none, or a target state), held as data, so replaying the log reproduces the state exactly.
 - **Interactions open and close with their own events,** in the same append as the transition they cause:
 
   | Transition | Append |
@@ -43,9 +43,40 @@ Only runs are logged this way. Threads, messages, agent versions, documents, and
 
   Replaying an append that closes an interaction clears the pending `interaction_id`.
 - **Intent before outcome.** An attempt's intent (`model.requested`, `tool.started`) is appended before the call is dispatched, and each attempt has at most one outcome event. Whenever a run ends, for any reason, every attempt still unsettled gets an `attempt.outcome_unknown` marker in the terminal append. Its late outcome can still be appended afterwards.
-- **Idempotent.** Appending an `event_id` that already exists with identical content is acknowledged and not stored again; the same `event_id` with different content is an error.
+- **Idempotent, per batch.** An append is compared with what is already stored by `event_id`:
+  - every `event_id` is new: the batch is appended;
+  - every `event_id` already exists with identical content, in the same order: the retry is acknowledged and nothing is stored again;
+  - anything else, including a mix of stored and new `event_id`s, or a stored `event_id` with different content: the whole batch is rejected with a conflict, and none of it is appended.
 - **After a terminal state,** the only accepted append is a late outcome for an attempt that has an intent and no outcome. It is marked late and never changes the lifecycle.
 - **Not in the log:** rejected interaction responses, which go to the audit trail ([runtime](../design/runtime.md#concurrency-and-conflicts)), and streaming token deltas (see the public stream below).
+
+### Event types
+
+This is the authoritative list. A type is internal unless it is explicitly marked public, so a new type or field never reaches the API by default. The API's public event list is exactly the types marked public here.
+
+| Type | Replay effect | Public |
+|---|---|---|
+| `run.accepted` | Creates the run, `QUEUED` | Yes |
+| `run.started` | `QUEUED` to `RUNNING` | Yes |
+| `run.cancel_requested` | `RUNNING` to `CANCELLING` | Yes |
+| `run.completed`, `run.failed`, `run.cancelled` | To the terminal variant, with its outcome, failure, or `requested_by` | Yes |
+| `model.requested` | None: a model attempt's intent | Yes |
+| `model.completed`, `model.failed` | None: that attempt's outcome, marked late if after a terminal state | Yes |
+| `tool.requested` | None: a proposed call, charged to the budget | Yes |
+| `tool.authorized`, `tool.denied` | None: the policy decision. `tool.authorized` is recorded only when policy allows a call outright; for a call that needs approval, an approved `approval.decided` is the authorisation | Yes |
+| `tool.started` | None: a tool attempt's intent | Yes |
+| `tool.completed`, `tool.failed` | None: that attempt's outcome, marked late if after a terminal state | Yes |
+| `attempt.outcome_unknown` | None: an attempt left unsettled when the run ended | Yes |
+| `approval.required` | `RUNNING` to `WAITING_APPROVAL`; opens the interaction | Yes |
+| `approval.decided` | Back to `RUNNING`; closes the interaction | Yes |
+| `approval.expired`, `approval.withdrawn` | Closes the interaction, in the same append as `run.failed` or `run.cancelled` | Yes |
+| `question.asked` | `RUNNING` to `WAITING_INPUT`; opens the interaction | Yes |
+| `question.answered` | Back to `RUNNING`; closes the interaction | Yes |
+| `question.expired` | Closes the interaction; back to `RUNNING`, or in the same append as `run.failed` if the deadline has also passed | Yes |
+| `question.withdrawn` | Closes the interaction, in the same append as `run.cancelled` | Yes |
+| `budget.warning` | None: a budget passed 80% | Yes |
+
+Every type listed today is marked public. New types are added here first, internal by default, with their replay effect, public projection, limit count, fixture, and size test (see Consequences). Plan events arrive with plans in M4.2.
 
 ### Envelope
 
@@ -96,9 +127,9 @@ Lengths are unsigned big-endian integers, so no two different inputs encode to t
 
 **Backup and recovery.** The key file is backed up with the data it protects, in the same backup set, and never committed or copied into logs. To recover: restore the data and the key file from the same backup, then start the service. Each key's `key_id` is stored with a check value, the HMAC of a fixed label under that key, and at start the service refuses to run if the key file doesn't match its check value, so a wrong or mismatched restore is caught before any read. If the key is lost, its records can't be verified and their reads fail closed. The only fixes are restoring the key or explicitly re-digesting the records under a new key, which is audited and records that the content's integrity before re-digesting was unverified. Nothing is re-keyed automatically.
 
-**On every read** the digest is recomputed and compared in constant time (`hmac.compare_digest`), and the record's classification, algorithm, and `key_id` must match the event's reference, so a record relabelled downward fails. A mismatch or a missing key fails closed: the content isn't returned, the read raises an integrity error, and the failure is an audit event (from M1.5; logged until then). This detects corruption and tampering by anyone without the key. Like the audit trail, it doesn't protect against an administrator who holds both the database and the key.
+**On every read** the stored record is checked against the event's content reference: `content_id`, `size`, `classification`, `digest_alg`, `digest`, and `key_id` must all match, and the digest is recomputed from the bytes and compared in constant time (`hmac.compare_digest`). Any mismatch, or a missing key, fails closed: the content isn't returned, the read raises an integrity error, and the failure is an audit event (from M1.5; logged until then). This detects corruption, a record relabelled downward, and tampering by anyone without the key. Like the audit trail, it doesn't protect against an administrator who holds both the database and the key.
 
-**Orphans.** A content record is written before the event that references it. A record that no event references after a grace period (provisional default 24 hours) is an orphan, and a cleanup job deletes it completely, since no history refers to it.
+**Orphans.** A content record is written before the event that references it, and that append claims it in the same atomic step. Cleanup deletes only records that are still unclaimed after a grace period (provisional default 24 hours), and claiming and deleting exclude each other, so an append can never reference content that cleanup has removed ([data model](../design/data-model.md#postgresql-implementation-m21)). An orphan is deleted completely, since no history refers to it.
 
 **Retention.** A content record's bytes inherit the retention of the record that owns them, the message or run, which starts at 90 days. Content can be referenced more than once (a tool result in a run and in a message, for example), so the bytes are kept until the last retained record that references them expires.
 
@@ -115,7 +146,7 @@ Lengths are unsigned big-endian integers, so no two different inputs encode to t
 
 Every run's log has a hard cap on events, derived from the run's budgets instead of a fixed number, so a run that stays within its budgets can never fill its log. The cap catches bugs, such as a loop that emits events without spending any budget.
 
-**Event cap.** With `M` model calls, `T` tool calls, `R` maximum attempts per call, `Q` questions, `B` budget dimensions, and tool concurrency `C`:
+**Event cap.** With `M` model calls, `T` tool calls, `R` the maximum total attempts per call (the first attempt plus its retries, so no retries means `R` is 1), `Q` questions, `B` budget dimensions, and tool concurrency `C`:
 
 | Source | Events |
 |---|---|
@@ -131,7 +162,9 @@ Every run's log has a hard cap on events, derived from the run's budgets instead
 **The reserve belongs to the ending.** Every event the ending path must write is in it: the cancel request, the pending interaction's closing event (at most one, since only one interaction is pending at a time), the outcome or unknown marker of each in-flight attempt, the terminal event, and late outcomes. The store enforces it on append, not the caller:
 
 - Ordinary events may use every slot except the reserve. An ordinary append that would cross into the reserve is rejected, and from then on only ending-path events are accepted.
-- The run then ends `FAILED` with error code `event_log_full`, using the reserve, which always holds enough to close the interaction, settle or mark every attempt, end the run, and record late outcomes.
+- The rejection and the move to `FAILED` with error code `event_log_full` are one atomic append, inside the same lock or transaction as the check, so concurrent appends can't both pass the boundary or slip in between. Any append that loses the race sees the new version, re-validates, and finds the run terminal. The ending append uses the reserve, which always holds enough to close the interaction, mark every unsettled attempt, end the run, and record late outcomes.
+
+**Why `C + 1`.** At most `C` tool attempts (the tool-concurrency budget) and one model call can be in flight in a run at once; child runs have their own logs. The dispatcher enforces this, and the log refuses an intent that would exceed it. Each in-flight attempt needs at most two reserved slots: its outcome while settling, or an unknown marker followed by a late outcome. If a run ever allows parallel model calls, the `+ 1` becomes the model-call concurrency.
 
 The constants live in code next to the event types. A test drives a fake run through every event-producing path (retries, approvals, questions, expiry, cancellation with a settle timeout, late outcomes) at the budget maximums and asserts that the log stays within the cap and the reserve suffices.
 
@@ -143,10 +176,10 @@ Illustration only, since budgets aren't set until the M1.7 baseline: `M` 50, `T`
 
 ### Public stream
 
-A projector turns the log into the public event stream. It is a pure function. Each internal event becomes zero or one public event: internal-only types and fields are dropped, content references keep their IDs and digests but never bytes, and `trace_id` and `actor` aren't published. A public event keeps its internal `event_id` and `seq`, so `seq` in the public stream may have gaps. A gap means internal-only events were dropped, not that an event was lost; clients detect loss only through the cursor errors in the API. The public schema is the [API's](../design/api.md#event-envelope) and is versioned separately from internal payloads.
+A projector turns the log into the public event stream. It is a pure function. Each internal event becomes zero or one public event: an event whose type isn't marked public is dropped. The projector publishes only fields explicitly allowlisted for each public event type. All other fields are omitted by default, including fields added to an event payload in future schema versions. Content references keep their IDs and digests but never bytes, and `trace_id` and `actor` aren't published. A public event keeps its internal `event_id` and `seq`, so `seq` in the public stream may have gaps. A gap means internal-only events were dropped, not that an event was lost; clients detect loss only through the cursor errors in the API. The public schema is the [API's](../design/api.md#event-envelope) and is versioned separately from internal payloads.
 
 - **Cursors** are opaque strings that encode the run ID and `seq`, with a format version. They aren't signed: a cursor is never permission, and every stream request is authorised against the run independently.
-- **Token deltas**, if streaming is added, go to live clients only. They carry no SSE `id`, so they never move a client's cursor and are never replayed; a reconnecting client receives the completed `model.completed` event instead.
+- **Token deltas**, if streaming is added, go to live clients only. They carry no SSE `id`, so they never move a client's cursor and are never replayed; a reconnecting client receives the durable model-attempt outcome event, if one was recorded. Otherwise, it observes the subsequent failure, cancellation, or recovery through the durable event stream.
 - **CloudEvents** was considered for the public envelope. It pays off when other systems consume our events; for SSE to our own clients it only renames fields. It is reconsidered when the first external event consumer appears.
 
 ## Consequences
@@ -154,7 +187,7 @@ A projector turns the log into the public event stream. It is a pure function. E
 - Every question about a run ("why did it end?", "did that tool run?", "what happened after the timeout?") is answered from one ordered record.
 - Views must be kept in step with the log: in the same transaction from M2.1, with a property test in M1 that state from replay equals state from live transitions.
 - Content can be deleted under retention without breaking history or digests.
-- Every new event type needs its count in the limit calculation, a fixture, and a size test. That cost is deliberate.
+- Every new event type must specify its replay effect (which state change it causes, if any) and its public projection (published or internal-only, and which fields), plus its count in the limit calculation, a golden fixture, and a size test. That cost is deliberate.
 - HMAC keys must be kept for as long as records digested under them still have their bytes, so the key file is part of backup and restore.
 
 ## Revisit when

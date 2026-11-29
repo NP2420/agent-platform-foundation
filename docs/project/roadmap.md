@@ -52,17 +52,17 @@ Built in this order, each PR about 300 lines. D1 to D3b merge before any code; D
 |---|---|
 | D1 | Domain types and IDs: ADR 0016 and 0022 amendments, identifiers, test strategy, this plan |
 | D2 | Run lifecycle: states, endings, transitions, deadlines, cancellation, interactions, races (runtime spec); approval denial returning to `RUNNING` in the architecture's run diagram |
-| D3a | Run history, [ADR 0024](../adr/0024-run-history.md): the event log as the authority, appends and interactions, envelope, content records and HMAC key lifecycle, versioning, budget-derived limits, the public-event projector before SSE; data-model, architecture, runtime, and API specs |
+| D3a | Run history, [ADR 0024](../adr/0024-run-history.md): the event log as the authority, appends and interactions, envelope, content records and HMAC key lifecycle, versioning, budget-derived limits, the public-event projector before SSE; content cleanup and storage (data model); proposal, intent, and outcome recording and approval flows (architecture); limit settling, approval binding and batches, steps versus attempts, and recovery (runtime); API alignment |
 | D3b | Observability spec: the safe facade, the processing order, span exception settings, the six leak tests, and exact stored bytes for audit records |
 | D4 | Eval methodology, ADR 0017 amendment: an exact one-sided McNemar gate on 100 public dev cases plus every regression case, with power recalculated for that size; Tango and Fay–Lumbard intervals; 60 private held-out cases with access controls, an access log, and a keyed digest manifest in the public repo; the held-out independence rules; the Inspect AI and promptfoo study and ADR 0019's arm selection on dev cases only |
 | C1 | Foundations: dependencies, `DomainModel`, UTC and bounded types, IDs and parsers, `Clock` and `IdFactory`, structural and AST tests, Hypothesis profiles |
 | C2 | State machine: enums, lifecycle union, transition table, generated tests, domain coverage gate |
-| C3 | Event log: envelope, event types, append, limits, projections, golden fixtures, round-trip tests |
-| C4 | Interactions and the Hypothesis state machine, with the weekly exploration job |
-| C5 | Content records: digests, HMAC, integrity, orphan cleanup |
+| C3 | Event log: envelope, the event-type inventory (internal unless marked public), all-or-nothing batch append, budget-derived limits and the reserve, projections, the public projector with a per-type field allowlist (tested to omit an unlisted field, including one added in a later payload version), golden fixtures and rollback tests, round-trip tests |
+| C4 | Interactions, including approvals bound to the exact proposed call, and the Hypothesis state machine, with the weekly exploration job |
+| C5 | Content records: digests, HMAC with the key file and check value, six-field integrity check, size limit, orphan cleanup under the per-run lock |
 | C6 | Remaining domain types: messages, tool calls, model results, errors, principal |
 | C7 | Observability: structlog, OpenTelemetry, facade, pipeline, leak tests |
-| C8 | Run service, with service-level concurrency, staleness, isolation, and leak tests |
+| C8 | Run service: settling when a deadline or hard budget is reached with work in flight, the deadline check serialised with cancel, and service-level concurrency, staleness, isolation, and leak tests |
 
 Then a learning note on a one-off mutation-testing run against the state machine.
 **Exit:** every rule in the design has a passing test, including generated tests for every legal and illegal transition, the stateful invariants, and the six leak tests; the `domain` package has 100% branch coverage; terminal states never change.
@@ -116,7 +116,7 @@ A time-boxed learning project. Baseline an open detector (licence checked first)
 
 ### M2.1: PostgreSQL persistence
 
-Schema, migrations, repositories, transaction boundaries, run, step, and event persistence, idempotency records, document index tables, and the `audit_events` table with insert-and-select-only grants, migrated from the M1 JSONL with the chain intact. Review the API and data-model specs first. Then the durability experiment from [ADR 0018](../adr/0018-durable-execution-decided-in-m2.md): our own step log, DBOS, and Temporal, each killed mid model call, mid tool call, and during an approval wait.
+Schema, migrations, repositories, transaction boundaries, run, step, and event persistence, idempotency records, document index tables, and the `audit_events` table with insert-and-select-only grants, migrated from the M1 JSONL with the chain intact. `run_events` gets the same insert-and-select-only grants, and content cleanup gets its PostgreSQL 18 race test ([data model](../design/data-model.md#postgresql-implementation-m21)). Review the API and data-model specs first. Then the durability experiment from [ADR 0018](../adr/0018-durable-execution-decided-in-m2.md): our own step log, DBOS, and Temporal, each killed mid model call, mid tool call, and during an approval wait.
 **Decide:** keep psycopg 3 or switch to asyncpg, by the workload benchmark in the [PostgreSQL note](../research/postgres-18-vs-19.md#workload-benchmark) (the version is already 18).
 **Exit:** tests cover conflicts, restart recovery, uniqueness, and concurrent access; the durability mechanism is chosen and recorded in an ADR, with the experiment's results.
 

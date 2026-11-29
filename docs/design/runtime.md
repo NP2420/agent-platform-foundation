@@ -8,7 +8,7 @@ The runtime executes one bounded run. It builds context, calls the model, normal
 
 ## Synchronous domain, asynchronous runtime
 
-The domain layer (types, the run state machine, policy decisions, budget accounting) is synchronous and does no I/O, so it can be tested exhaustively without an event loop. The runtime around it is asynchronous: model calls, tool calls, timers, and cancellation run on `asyncio` under a `TaskGroup` that owns every task it starts. The runtime calls into the domain to decide; the domain never awaits.
+The domain layer (types, the run state machine, policy decisions, budget accounting) is synchronous and does no I/O, so it can be tested exhaustively without an event loop. The runtime around it is asynchronous: model calls, tool calls, timers, and cancellation run on `asyncio` under a `TaskGroup` that owns every task it starts. A `TaskGroup` gives ownership (every task is awaited or cancelled with the run), not a limit: the tool-concurrency cap is a per-run `asyncio.Semaphore` sized to the budget, acquired before a tool attempt's intent is recorded and released after its outcome is recorded, and the event log also refuses an intent that would exceed the cap ([ADR 0024](../adr/0024-run-history.md#limits)). The runtime calls into the domain to decide; the domain never awaits.
 
 ## Run inputs
 
@@ -27,10 +27,12 @@ The loop is ReAct-style: the model reasons, proposes an action (a tool call, a q
 
 ```text
 while run is RUNNING and budget remains:
+    check the deadline (before every model call, dispatch, or resume)
     context  = context_manager.build(run, budget)
     profile  = router.select(task, context, policy)
-    response = gateway.generate(profile, context)
-    record model call metadata
+    record model.requested (attempt intent)
+    response = gateway.generate(profile, context, recorder)
+    record model.completed or model.failed (attempt outcome)
 
     if response is final:
         check output policy, persist message, complete run
@@ -40,10 +42,12 @@ while run is RUNNING and budget remains:
         else: tell the model to answer with stated assumptions, or abstain
 
     elif response has tool calls:
-        for each call: validate name and arguments, ask policy
-        if any call needs approval: persist request, pause run
-        else: dispatch allowed calls under scheduler limits,
-              persist outcomes, append results to history
+        for each call: record tool.requested, validate, ask policy
+        record each denial; denied calls are never dispatched
+        if any call needs approval: dispatch nothing yet;
+              request approvals one at a time, as below
+        then: dispatch the allowed and approved calls under the
+              concurrency cap, persist outcomes, append results
 
     else: handle refusal, provider error, or malformed response explicitly
 
@@ -51,6 +55,10 @@ on a limit: end FAILED with deadline_exceeded or budget_exhausted
 ```
 
 This is illustrative. The exact ordering and transaction boundaries are designed with the code. The fixed rule: persist intent before any external side effect, then persist the outcome, and reconcile when the outcome is uncertain.
+
+**Model attempts.** The runtime records `model.requested` before each provider invocation and `model.completed` or `model.failed` after it, and acts on a response only once its outcome is recorded. If the gateway retries internally, it reports every attempt through the recorder port the runtime passes in, so each retry has its own `attempt_id` and events. The gateway never writes to the database and never hides a retry ([architecture](architecture.md#components)).
+
+**Tool calls in one response.** If any call in a response needs approval, nothing from that response is dispatched until every approval is settled, so nothing runs before a human has reviewed what needs review. Approvals are requested one at a time, preserving the one-pending-interaction rule. Each approval is bound to its exact proposed call (the tool, its version, and a digest of its validated arguments), so the call can't be altered between approval and execution; the dispatcher checks the binding. Each approval also shows the rest of the batch, every item labelled: `pending decision` (the call this approval asks about), `needs approval` (waiting for a later approval), `allowed`, or `denied by policy`; calls already decided show `approved` or `denied by user`. When all are decided, the allowed and approved calls are dispatched; calls denied by policy or by the user are never dispatched, and their denials go back to the model with the results. An approved decision (`approval.decided`) is the call's authorisation; no separate `tool.authorized` is recorded for it. If an approval expires or the run is cancelled while waiting, nothing from the batch is dispatched.
 
 ## Normalised model response
 
@@ -106,7 +114,7 @@ The table is data in the code, and the transition tests are generated from it.
 | | `FAILED` | `deadline_exceeded`, `error` | The deadline passed before it started, or it couldn't start |
 | `RUNNING` | `WAITING_APPROVAL` | the pending interaction's ID | A tool call needs a human decision |
 | | `WAITING_INPUT` | the pending interaction's ID | The model asks the user a question |
-| | `CANCELLING` | `requested_by` | Cancel |
+| | `CANCELLING` | `requested_by` | Cancel, before `deadline_at` (after it, the cancel is acknowledged as settling toward `FAILED(deadline_exceeded)`; see [Deadlines and waits](#deadlines-and-waits)) |
 | | `COMPLETED` | any of the four outcomes | A deliberate conclusion |
 | | `FAILED` | `error`, `deadline_exceeded`, `budget_exhausted` | A fault or a limit |
 | `WAITING_APPROVAL` | `RUNNING` | a decision for the pending interaction ID | Approved, or denied: a denial is returned to the model as information |
@@ -124,11 +132,25 @@ Everything else raises an error, including `budget_exhausted` from a state that 
 
 After a terminal state, the run's event log accepts only one kind of append: a late outcome for an attempt that already has a recorded intent, marked as late. It never changes the lifecycle. Every other append to a terminal run is rejected. That keeps the ending fixed while preserving what actually happened, which reconciliation needs.
 
-An attempt has at most one outcome event, keyed by its `AttemptId`. When settling times out, an unsettled attempt gets an "outcome unknown" marker, which is a separate event and not an outcome, so a late outcome can still be recorded exactly once afterwards; a second outcome for the same attempt is a duplicate, acknowledged and not stored again. Nothing is rewritten: the step view derived from the log shows the intent, the marker, and the late outcome together.
+An attempt has at most one outcome event, keyed by its `AttemptId`. Whenever a run ends with an attempt still unsettled, for any reason (a settle timeout, a deadline, a budget, a fault, or a full event log), that attempt gets an "outcome unknown" marker in the terminal append ([ADR 0024](../adr/0024-run-history.md#appending)). The marker is a separate event and not an outcome, so a late outcome can still be recorded exactly once afterwards; a second outcome for the same attempt is a duplicate, acknowledged and not stored again. Nothing is rewritten: the step view derived from the log shows the intent, the marker, and the late outcome together.
 
 ### Deadlines and waits
 
 One clock. Every run stores an absolute UTC `deadline_at`, which keeps counting through queue time, execution, and human waits. Each wait expires at `wait_expires_at = min(now + wait_timeout, deadline_at)`. A human wait never extends a run's lifetime: runs that need long approval windows are configured with longer deadlines. `deadline_at` and every `wait_timeout` are required and finite, with configured maximums, so "no limit" can't be expressed; their provisional values follow the budget defaults below.
+
+**Checked before new work.** The deadline is checked before every model call, every tool dispatch, and every resumed execution; past it, nothing new starts.
+
+**A limit with work in flight.** `RUNNING` can reach its deadline, or run out of a hard run-level budget, with model or tool attempts still in flight. No new state is needed; both reuse cancellation's settling:
+
+- No new model call or tool dispatch starts.
+- Cancellation is requested for in-flight attempts where the transport supports it. A cancellation request doesn't prove the remote operation stopped.
+- Settling is bounded by the same settle timeout as cancellation.
+- When everything has settled or the timeout passes, one atomic append records an `attempt.outcome_unknown` marker for each unresolved attempt and the transition to `FAILED(deadline_exceeded)` or `FAILED(budget_exhausted)`. If both limits are reached, `deadline_exceeded` takes precedence.
+- Genuine late outcomes are appended afterwards and never reopen the run.
+
+The run stays `RUNNING` while it settles, so a run can end up to one settle timeout after its limit. Concurrency limits are not run limits: a call waiting for a free slot is backpressure, never a failure.
+
+**Deadline versus cancel.** The deadline check and the `RUNNING` to `CANCELLING` transition run under the same per-run lock (the same compare-and-set from M2.1), so they can't race. A cancel that arrives after `deadline_at` is not a successful cancel: it is acknowledged as already settling toward `FAILED(deadline_exceeded)`.
 
 **When a wait expires:**
 
@@ -176,9 +198,15 @@ A retry is a new run with its own `RunId`, history, budget, and ending, linked t
 
 The model asks the user a question through a reserved `ask_user` action, never as free text that the runtime has to guess at. Questions are limited per run by a configurable cap, default 4. Once the cap is reached, or after a question expires unanswered, the model has to answer with its assumptions stated, or abstain. Every question asked counts against the cap, whether it is answered or expires. A question withdrawn by cancellation ends the run, so it never affects a later question; a retry is a new run with a fresh cap. The question count goes on the run's trace, and the eval reports how often the agent asks when it didn't need to ([decision audit, A17](../research/2026-11-27-decision-audit.md#a17-clarification-cap--keep-the-cap-measure-over-asking)). A cancelled `WAITING_INPUT` run ends `CANCELLED`; an expired question returns the run to `RUNNING`, as described under [Deadlines and waits](#deadlines-and-waits).
 
-## Step records
+## Steps, attempts, and events
 
-Every completed model call, tool call, approval decision, and user answer becomes a step record: step ID (UUIDv7), run ID, kind, a digest of its inputs, outcome (succeeded, failed, cancelled, or unknown), timings, and usage where measured. Step records are views computed from the run's event log ([ADR 0024](../adr/0024-run-history.md)), so they never disagree with it. Step records are the unit of recovery: after a restart, a run resumes from its last recorded step, and an operation that started without a recorded outcome is treated as unknown, never as not done. Milestone 1 keeps them in memory; M2.1 persists them using the mechanism [ADR 0018](../adr/0018-durable-execution-decided-in-m2.md) selects.
+- **A step** is a logical unit of work: one model call, one tool call, one approval decision, or one user answer. It keeps its `StepId` across retries.
+- **An attempt** is one execution of a step, with its own `AttemptId`. A model step retried twice has three attempts.
+- **An event** is an immutable record of something that happened, appended to the run's log.
+
+Step and attempt records are views computed from the run's event log ([ADR 0024](../adr/0024-run-history.md)), not separate sources of truth, so they never disagree with it. A step record holds the step ID, run ID, kind, a digest of its inputs, its attempts, an outcome (succeeded, failed, cancelled, or unknown), timings, and usage where measured. Milestone 1 keeps them in memory; M2.1 persists them using the mechanism [ADR 0018](../adr/0018-durable-execution-decided-in-m2.md) selects.
+
+**Recovery.** After a restart, recovery first finds every attempt with a recorded intent and no outcome. Each one is treated as unknown, never as not done, and its side effect is reconciled with the remote side's idempotency key or a status check, and the result recorded. Only then does the run resume, retry the step, or fail. Resuming from the last completed step is never assumed to be safe on its own.
 
 ## Error classes
 
@@ -197,7 +225,7 @@ Errors shown to the model are sanitised. Logs carry full structured context, sub
 
 ## Retries
 
-Only the transient classes above are retried: rate limits, transient provider errors, and timeouts on calls known to be safe to repeat. Retries use exponential backoff with full jitter, a bounded number of attempts, and a total time cap inside the run's deadline. A `Retry-After` from the provider is honoured when it falls within that cap. When it would run past the retry time cap or the run's deadline, the call fails at once as a provider error (no wait), and the loop or orchestrator decides what happens next. The run ends `deadline_exceeded` only when the deadline has actually passed, so that reason always means time ran out. Each attempt is recorded. There is no automatic fallback: a failed call never moves to another model or provider on its own ([model spec](models.md#routing)). Writes are never retried automatically.
+Only the transient classes above are retried: rate limits, transient provider errors, and timeouts on calls known to be safe to repeat. Retries use exponential backoff with full jitter, a bounded number of attempts, and a total time cap inside the run's deadline. A `Retry-After` from the provider is honoured when it falls within that cap. When it would run past the retry time cap or the run's deadline, the call fails at once as a provider error (no wait), and the loop or orchestrator decides what happens next. The run ends `deadline_exceeded` only when the deadline has actually passed, so that reason always means time ran out. Each retry is a separate attempt with its own `attempt_id` and its own intent and outcome events; retries inside the model gateway are reported through the application's recorder port ([architecture](architecture.md#components)). There is no automatic fallback: a failed call never moves to another model or provider on its own ([model spec](models.md#routing)). Writes are never retried automatically.
 
 ## Budgets
 
