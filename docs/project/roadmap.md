@@ -13,11 +13,12 @@ This table is the single place that tracks project status.
 | Phase 0: local model screening | Done for now | T1–T4 pass for both 4B models. To 32K context, Nemotron stays fully on GPU; Qwen3 4B only to 8K. See [benchmarks](../research/2026-11-25-ollama-model-benchmarks.md). Quality comparison continues in the milestone 1 eval set. |
 | Phase 0: goal and scope | Done | Agreed 2026-11-26: [charter](charter.md), ADRs [0011](../adr/0011-file-agent-reference-use-case.md)–[0013](../adr/0013-pull-request-workflow.md) |
 | Repository setup | Done | Public on GitHub, Apache-2.0, noreply authorship, `master` protected by a ruleset, secret scanning with push protection. Supply chain and releases ([ADR 0021](../adr/0021-supply-chain-and-releases.md)), licence and code scanning ([ADR 0022](../adr/0022-licences-code-scanning-coverage.md)), and link checks ([ADR 0023](../adr/0023-docs-layout-and-link-checks.md)) are live. |
-| **Milestone 1** | In progress | M1.1 done. Agreed decisions recorded (2026-11-27), as amended by the [decision audit](../research/2026-11-27-decision-audit.md). Next: M1.2. |
+| **Milestone 1** | In progress | M1.1 done. Agreed decisions recorded (2026-11-27), as amended by the [decision audit](../research/2026-11-27-decision-audit.md). M1.2 design agreed 2026-11-28 and being recorded in docs PRs D1–D3 before any code. |
 
 **Next steps**
 
-1. M1.2: design the domain types and run state machine for approval, after the [phase reading](../learning/learning-path.md#reading-by-phase).
+1. M1.2: merge the design docs D2 (run lifecycle) and D3 (run history).
+2. M1.2: code PRs C1 to C8, then the mutation-testing learning note.
 
 Carried over from model screening, for M1.3 and M1.4: rerun the thinking-on context test with `--num-predict 512`; record Ollama's flash-attention and KV-cache settings; rerun the one stalled Nemotron row.
 
@@ -41,19 +42,38 @@ For each chunk ([CONTRIBUTING.md](../../CONTRIBUTING.md)):
 
 Python 3.15, uv, Ruff, Pyright, pytest, CI, pre-commit ([ADR 0014](../adr/0014-python-toolchain.md), [ADR 0015](../adr/0015-pyright.md)).
 
-### M1.2: Domain types and run state machine
+### M1.2: Domain types, run state machine, and run history
 
-Pydantic domain types ([ADR 0016](../adr/0016-pydantic-domain-types.md)) for runs, steps, messages, tool calls, model results, events, errors, and the principal. The run state machine with `QUEUED`, `RUNNING`, `WAITING_APPROVAL`, `WAITING_INPUT`, `CANCELLING`, `CANCELLED`, `COMPLETED`, and `FAILED` with reasons. Immutable step records, the unit of later recovery ([ADR 0018](../adr/0018-durable-execution-decided-in-m2.md)). UUIDv7 IDs. structlog JSON logs with redaction, and OpenTelemetry spans with no exporter by default, correlated by trace ID ([observability spec](../design/observability.md)). No model, no database.
-**Exit:** example and Hypothesis stateful tests cover every legal and illegal transition; terminal states never change.
+Pydantic domain types under the rules in the [ADR 0016 amendment](../adr/0016-pydantic-domain-types.md#amendment-2026-11-28), with typed IDs ([architecture](../design/architecture.md#identifiers)). The eight-state run state machine with typed endings and the transition table as data. An append-only per-run event log, with content in separate records; step records are views of it, the unit of later recovery ([ADR 0018](../adr/0018-durable-execution-decided-in-m2.md)). A minimal run service: create a run, apply transitions, record interactions, append events atomically under a per-run lock, and log and trace through a safe facade ([observability spec](../design/observability.md)). No model calls, tools, MCP, or database.
+
+Built in this order, each PR about 300 lines. D1 to D3 merge before any code; D4 merges before M1.3.
+
+| PR | Contents |
+|---|---|
+| D1 | Domain types and IDs: ADR 0016 and 0022 amendments, identifiers, test strategy, this plan |
+| D2 | Run lifecycle: states, endings, transitions, deadlines, cancellation, interactions, races (runtime spec); approval denial returning to `RUNNING` in the architecture's run diagram |
+| D3 | Run history: the event log ADR, data-model and observability specs; in the architecture spec, the event log as the authority, content records, and a public-event projector before SSE |
+| D4 | Eval methodology, ADR 0017 amendment: an exact one-sided McNemar gate on 100 public dev cases plus every regression case, with power recalculated for that size; Tango and Fay–Lumbard intervals; 60 private held-out cases with access controls, an access log, and a keyed digest manifest in the public repo; the held-out independence rules; the Inspect AI and promptfoo study and ADR 0019's arm selection on dev cases only |
+| C1 | Foundations: dependencies, `DomainModel`, UTC and bounded types, IDs and parsers, `Clock` and `IdFactory`, structural and AST tests, Hypothesis profiles |
+| C2 | State machine: enums, lifecycle union, transition table, generated tests, domain coverage gate |
+| C3 | Event log: envelope, event types, append, limits, projections, golden fixtures, round-trip tests |
+| C4 | Interactions and the Hypothesis state machine, with the weekly exploration job |
+| C5 | Content records: digests, HMAC, integrity, orphan cleanup |
+| C6 | Remaining domain types: messages, tool calls, model results, errors, principal |
+| C7 | Observability: structlog, OpenTelemetry, facade, pipeline, leak tests |
+| C8 | Run service, with service-level concurrency, staleness, isolation, and leak tests |
+
+Then a learning note on a one-off mutation-testing run against the state machine.
+**Exit:** every rule in the design has a passing test, including generated tests for every legal and illegal transition, the stateful invariants, and the six leak tests; the `domain` package has 100% branch coverage; terminal states never change.
 
 ### M1.3: Eval harness and first cases
 
-Case format, dev / held-out test / regression splits, code-based scoring (citations exist, abstention, retrieval recall), confidence intervals, and a runner tested against a fake agent. The first ~10 cases per category, verified by the owner. Time-boxed study: port ~5 cases to Inspect AI and promptfoo and compare them in a learning note.
+Case format, dev / held-out test / regression splits, code-based scoring (citations exist, abstention, retrieval recall), confidence intervals, and a runner tested against a fake agent. The first ~10 cases per category, verified by the owner. The harness is typed package code in `src/agent_platform/evals/`; the top-level `evals/` holds data only, and the Phase 0 scripts move to `scripts/research/`. Time-boxed study: port ~5 cases to Inspect AI and promptfoo and compare them in a learning note.
 **Exit:** one command runs the eval against the fake agent and writes a reproducible report.
 
 ### M1.4: Model adapters
 
-Provider-neutral contract; Ollama, Anthropic API, and fake adapters; both tool-call methods (native tool calling and schema-constrained JSON); timeouts, bounded retries with jitter, normalised errors, per-call tokens, cost, and latency. Model registry with licences, and profiles pinned by digest. Recorded responses in CI; a live suite run in WSL. Prompts as versioned files. Choose the hosted model and spend limit.
+Provider-neutral contract; Ollama, Anthropic API, and fake adapters; both tool-call methods (native tool calling and schema-constrained JSON); timeouts, bounded retries with jitter, normalised errors, per-call tokens, cost, and latency. Model registry with licences, and profiles pinned by digest. Recorded responses in CI; a live suite run in WSL. Prompts as versioned files. Choose the hosted model and spend limit. The Phase 0 screening tests T1–T4, run by hand in PowerShell, become a scripted suite on the real adapter, and the reruns carried over from model screening run there.
 **Exit:** contract tests pass on recordings and live against both real providers.
 
 ### M1.5: Threat model, tools, policy, and audit

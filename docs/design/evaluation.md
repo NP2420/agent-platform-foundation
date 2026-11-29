@@ -26,6 +26,25 @@ A high task score never compensates for a security flaw or a broken invariant.
 
 Core runtime tests use scripted fake model and tool adapters. A test can replay the same sequence of model responses, tool results, clock values, IDs, and failures. Assert exact states, events, and contracts; don't assert exact model prose where semantic criteria are what matter.
 
+## Software correctness tests
+
+Every rule in the domain and the run service has a test that proves it. The kinds used, from M1.2:
+
+| Kind | Proves |
+|---|---|
+| Structural | Effective configuration of every concrete domain model; field types immutable all the way down ([ADR 0016](../adr/0016-pydantic-domain-types.md)) |
+| AST boundary | No `model_construct`, `model_copy(update=...)`, I/O or observability imports, clock access, randomness, or ID generation in the domain, including import aliases. Parses source with the standard `ast` module, so comments and strings never match. Architectural enforcement, not a security analyser. |
+| Generated | One test per legal and illegal transition, generated from the transition table, so the table, the code, and the tests can't disagree |
+| Property | Hypothesis generates valid instances of every concrete domain model, covering every union variant, and each survives both the Python-mode rebuild and the JSON storage round trip, compared with type-preserving equality. A shared `tests/strategies.py` supplies strategies for our custom types, such as UTC datetimes. |
+| Stateful | A Hypothesis state machine sends random, stale, and duplicate commands, advances a fake clock, and checks every run invariant after every step |
+| Snapshot and golden fixtures | Stored enum values never change; every historical event version still loads |
+| Concurrency | Many asyncio tasks appending to one run produce a contiguous sequence |
+| Leak | Known fake secrets never escape through any observability outlet, tested on the real configured pipeline |
+
+**Hypothesis profiles.** PR checks are deterministic (`derandomize=True`, `deadline=None`, inside the CI job timeout), so a failure always relates to the change. A weekly scheduled job explores with random seeds and many more examples (`print_blob=True`), and on failure opens or updates one issue with the reproduction blob. Hypothesis's local `.hypothesis/` database is never committed.
+
+**Strength.** The `domain` package requires 100% branch coverage ([ADR 0022 amendment](../adr/0022-licences-code-scanning-coverage.md#amendment-2026-11-28)); the rest is reported only. A one-off mutation-testing run on the state machine checks that the tests catch small deliberate bugs, recorded in a learning note.
+
 ## Evaluation cases
 
 Each case records:
