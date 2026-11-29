@@ -178,7 +178,7 @@ The model asks the user a question through a reserved `ask_user` action, never a
 
 ## Step records
 
-Every completed model call, tool call, approval decision, and user answer becomes an immutable step record: step ID (UUIDv7), run ID, kind, a digest of its inputs, outcome (succeeded, failed, cancelled, or unknown), timings, and usage where measured. Step records are the unit of recovery: after a restart, a run resumes from its last recorded step, and an operation that started without a recorded outcome is treated as unknown, never as not done. Milestone 1 keeps them in memory; M2.1 persists them using the mechanism [ADR 0018](../adr/0018-durable-execution-decided-in-m2.md) selects.
+Every completed model call, tool call, approval decision, and user answer becomes a step record: step ID (UUIDv7), run ID, kind, a digest of its inputs, outcome (succeeded, failed, cancelled, or unknown), timings, and usage where measured. Step records are views computed from the run's event log ([ADR 0024](../adr/0024-run-history.md)), so they never disagree with it. Step records are the unit of recovery: after a restart, a run resumes from its last recorded step, and an operation that started without a recorded outcome is treated as unknown, never as not done. Milestone 1 keeps them in memory; M2.1 persists them using the mechanism [ADR 0018](../adr/0018-durable-execution-decided-in-m2.md) selects.
 
 ## Error classes
 

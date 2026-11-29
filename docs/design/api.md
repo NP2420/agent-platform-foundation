@@ -48,9 +48,9 @@ Runs can also start from a schedule or an event (for example, a file appearing i
 }
 ```
 
-The public field list is fixed with the event schema in ADR 0024 (D3); this example shows the shape. There is no generic `causation_id`: an event that follows from another carries a typed reference in `payload`, such as the `attempt_id` that links an outcome to its intent or the `interaction_id` that links an answer to its question. D3 fixes the list of references.
+Public events are projected from the run's internal log ([ADR 0024](../adr/0024-run-history.md#public-stream)); this example shows the shape. There is no generic `causation_id`: an event that follows from another carries a typed reference in `payload`, such as the `attempt_id` that links an outcome to its intent or the `interaction_id` that links an answer to its question. D3 fixes the list of references.
 
-Payloads are versioned and bounded. Raw prompts, credentials, file contents, and private tool output are not copied into events.
+Payloads are versioned and bounded. A public event keeps its internal `seq`, so a stream may skip numbers where internal-only events were dropped. Raw prompts, credentials, file contents, and private tool output are not copied into events.
 
 Initial event types (names are provisional; events describe facts, not UI states):
 
@@ -68,6 +68,7 @@ Initial event types (names are provisional; events describe facts, not UI states
 - A malformed cursor, or one from another run, gets `400 invalid_cursor`. A cursor older than the retained history gets `410 cursor_expired`. Both come back as normal error responses before the stream opens; events are never skipped silently. In M1 nothing is pruned, so `410` can't occur yet.
 - To recover from either, the client reads `GET /v1/runs/{run_id}`, reopens the stream without a cursor, and de-duplicates by `event_id`.
 - Clients use a fetch-based SSE client rather than the browser's `EventSource`, which can't read error bodies or send auth headers.
+- Token deltas, if streaming is added, go to live clients only, without an SSE `id`, so they never move the cursor and are never replayed. A reconnecting client gets the completed `model.completed` event instead.
 - Ordering is guaranteed within a run only, never globally.
 - Delivery is at-least-once, so clients must handle duplicates.
 - Heartbeat and backpressure behaviour are defined.

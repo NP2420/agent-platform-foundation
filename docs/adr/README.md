@@ -27,6 +27,7 @@ One file per material decision. An ADR is never edited to reverse a decision: wr
 | [0021](0021-supply-chain-and-releases.md) | Supply chain and releases: Dependabot, cooldown, audit, zizmor, release-please | Accepted; required checks extended by 0022 |
 | [0022](0022-licences-code-scanning-coverage.md) | Dependency licences, CodeQL, and coverage | Accepted; required checks extended by 0023; amended 2026-11-28 |
 | [0023](0023-docs-layout-and-link-checks.md) | Docs layout, AGENTS.md, and link checks | Accepted |
+| [0024](0024-run-history.md) | Run history: an append-only event log per run, content records, limits | Accepted; refines 0018 |
 
 ## Writing one
 

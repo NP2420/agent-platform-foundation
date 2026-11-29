@@ -7,8 +7,8 @@
 - PostgreSQL holds application truth. Temporal history and telemetry are not substitutes.
 - A thread (conversation) and a run (one execution) are separate entities.
 - Each run references an immutable agent configuration version.
-- Run events are append-only, for audit and replay; current-state tables exist for fast queries. This is not event sourcing, and the docs shouldn't call it that.
-- JSONB for bounded provider and tool payloads; typed columns for anything that is queried or constrained.
+- Each run's append-only event log is the authority for that run; `runs`, `run_steps`, `tool_invocations`, and `approvals` are views of it, written in the same transaction ([ADR 0024](../adr/0024-run-history.md)). Only runs are logged this way, so this is not event sourcing, and the docs shouldn't call it that.
+- JSONB for bounded event payloads; typed columns for anything that is queried or constrained. Content (prompts, outputs, tool arguments and results) goes in content records, never in payloads.
 - A local transaction cannot include a remote side effect. Uncertain outcomes are modelled explicitly.
 - Transactions stay short and never span a model or network call.
 
@@ -21,12 +21,13 @@
 | `model_profiles` | Role and routing policy |
 | `threads` | Conversation container |
 | `messages` | User, assistant, and tool messages with content blocks |
-| `runs` | One execution: current state, budgets, result reference |
-| `run_steps` | A model, tool, planning, or approval step |
-| `run_events` | Append-only lifecycle facts, sequenced per run |
+| `runs` | One execution: current state, budgets, result reference (a view of its events) |
+| `run_steps` | A model, tool, planning, or approval step (a view of its events) |
+| `run_events` | The run's append-only event log, sequenced per run: the authority for the run |
+| `content_records` | Content kept apart from events: classification, size, digest, key ID, and bytes that retention can delete |
 | `tool_definitions` | Versioned tool registrations |
-| `tool_invocations` | Intent, attempt, result, and outcome state |
-| `approvals` | A request and decision tied to one exact action |
+| `tool_invocations` | Intent, attempt, result, and outcome state (a view of run events) |
+| `approvals` | A request and decision tied to one exact action (a view of run events) |
 | `artifacts` | Metadata for files produced by runs (bytes stored elsewhere) |
 | `audit_events` | Hash-chained security facts; the application role can only insert and select ([observability spec](observability.md#audit-trail)) |
 | `users`, `folder_grants` | Accounts (Argon2id password hash with its parameters) and per-user approved folders (milestone 3; a single local principal before that) |
@@ -46,6 +47,8 @@ erDiagram
     THREAD ||--o{ RUN : contains
     RUN ||--o{ RUN_STEP : has
     RUN ||--o{ RUN_EVENT : records
+    RUN ||--o{ CONTENT_RECORD : stores
+    RUN_EVENT }o--o{ CONTENT_RECORD : references
     RUN_STEP ||--o{ TOOL_INVOCATION : requests
     TOOL_DEFINITION ||--o{ TOOL_INVOCATION : defines
     RUN ||--o{ APPROVAL : pauses_for
@@ -58,13 +61,20 @@ erDiagram
 
 ## Runs and events
 
-`runs` holds the current state and the stable fields. `run_events` records facts: accepted, model requested and completed, tool approved, denied, started, and completed, approval requested and decided, cancellation requested, terminal outcome.
+The design is in [ADR 0024](../adr/0024-run-history.md). In short:
 
-Events have a per-run sequence number and idempotent insertion, so a retry cannot duplicate a logical event. Payloads are versioned and bounded; large outputs are stored as artifact references.
+- `run_events` is keyed by `(run_id, seq)`, with `event_id` unique. `seq` has no gaps, and the last `seq` is the run's version for compare-and-set.
+- Each transition is one atomic append of one or more events. `runs` and the other views are updated in the same transaction.
+- Inserting an existing `event_id` with the same content is acknowledged and not stored again.
+- After a terminal state, only late outcomes for attempts with a recorded intent are accepted.
+- Payloads are versioned, upcast when read, bounded at 16 KiB per event, and hold references to content records rather than content. Each run's event count is capped by a limit derived from its budgets.
+- Content records carry a SHA-256 digest (`public`) or a keyed HMAC-SHA-256 digest with its `key_id` (`internal`, `restricted`), verified on every read.
+
+In M1 the log, views, and content records are in memory, behind the same ports M2.1 implements on PostgreSQL.
 
 ## Idempotency
 
-- A client `Idempotency-Key` applies to run creation, scoped to caller and endpoint.
+- A client `Idempotency-Key` applies to run creation, scoped to principal and endpoint ([API](api.md#idempotency-and-races)).
 - Tool invocation idempotency is a separate mechanism.
 - Claims and records are protected by unique constraints and transactions.
 - Persist intent before an external operation; reconcile afterwards.
@@ -81,4 +91,4 @@ PostgreSQL stores the metadata: owner, run, path or object key, media type, size
 
 ## Retention
 
-Retention is defined separately for messages, raw model and tool payloads, audit events, traces, and artifacts; the defaults are in the [observability spec](observability.md#retention). Deletion and redaction keep required audit facts without keeping sensitive content. Raw prompts and tool output are not stored by default when metadata or digests are enough.
+Retention is defined separately for messages, raw model and tool payloads, audit events, traces, and artifacts; the defaults are in the [observability spec](observability.md#retention). Deletion and redaction keep required audit facts without keeping sensitive content. Raw prompts and tool output are not stored by default when metadata or digests are enough. Deleting content removes a content record's bytes and keeps its metadata, digest, and a deletion marker, so run history stays intact.

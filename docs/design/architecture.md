@@ -38,7 +38,9 @@ A Python modular monolith with explicit adapter boundaries. The boxes below are 
 
 **Execution broker.** A separate process boundary for filesystem, shell, browser, and code. Accepts structured, policy-checked requests and runs them in restricted workers. The sandbox backend is open. Before M5.1, code and shell execution don't exist, with no in-process fallback. From M5.1, execution requires a healthy, approved sandbox; otherwise it fails closed. See [security.md](security.md).
 
-**Persistence.** PostgreSQL holds agent versions, threads, messages, runs, steps, tool invocations, approvals, and an append-only run event history. That history supports audit and replay to clients; it does not make the system event-sourced. See [data-model.md](data-model.md).
+**Persistence.** PostgreSQL holds agent versions, threads, messages, runs, and each run's append-only event log. The log is the authority for a run: run state, steps, tool invocations, and approvals are views of it, and content (prompts, outputs, tool arguments and results) lives in separate content records that events refer to. Only runs are logged this way; it does not make the system event-sourced. See [ADR 0024](../adr/0024-run-history.md) and [data-model.md](data-model.md).
+
+**Event projector.** Turns a run's internal events into the public event stream: drops internal-only types and fields, never includes content, and keeps each event's ID and sequence number for cursors. SSE serves only projected events ([ADR 0024](../adr/0024-run-history.md#public-stream)).
 
 **Observability.** See [below](#observability).
 
@@ -62,7 +64,8 @@ flowchart TB
     RM --> DB[(PostgreSQL)]
     Runtime --> DB
     Dispatcher --> DB
-    DB --> Events[SSE event stream]
+    DB --> Projector[Event projector]
+    Projector --> Events[SSE event stream]
     API --> Events
 ```
 
@@ -177,7 +180,7 @@ Portable by design ([ADR 0012](../adr/0012-portable-deployment.md)): containers,
 
 ## Observability
 
-Four separate records: run events and step records (the truth about runs), audit events (hash-chained security facts), traces (OpenTelemetry, with GenAI conventions), and structured logs and metrics. Metadata and digests by default, never raw content. An LLM trace viewer arrives in M2.3. Details, including retention, are in [observability.md](observability.md).
+Four separate records: the run event log (the truth about runs; step records are views of it), audit events (hash-chained security facts), traces (OpenTelemetry, with GenAI conventions), and structured logs and metrics. Metadata and digests by default, never raw content. An LLM trace viewer arrives in M2.3. Details, including retention, are in [observability.md](observability.md).
 
 ## Open choices
 
