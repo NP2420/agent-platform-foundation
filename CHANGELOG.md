@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.4](https://github.com/NP2420/agent-platform-foundation/compare/v0.1.3...v0.1.4) (2026-11-29)
+
+
+### Documentation
+
+* record the M1.2 run lifecycle design ([#22](https://github.com/NP2420/agent-platform-foundation/issues/22)) ([a9e4fc1](https://github.com/NP2420/agent-platform-foundation/commit/a9e4fc1c50aff54bab7c8591d712eadabe65ca5b))
+
 ## [0.1.3](https://github.com/NP2420/agent-platform-foundation/compare/v0.1.2...v0.1.3) (2026-11-29)
 
 
