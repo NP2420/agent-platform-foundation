@@ -73,7 +73,7 @@ flowchart TB
 | API client | Creates runs, streams events, approves, cancels | Authenticated; request content untrusted |
 | Agent runtime | Builds context, calls models, interprets results | Trusted code |
 | Model | Produces text, structured output, tool-call proposals | Untrusted; never an authority |
-| Native tool | In-process application function | Trusted only for its declared capability |
+| Native tool | In-process application function | Its code is trusted only for its declared capability; its output is untrusted data (principle 5). A file it reads can contain injected instructions. |
 | MCP server | External tool provider | Separate trust domain; metadata and output untrusted |
 | Execution worker | Runs powerful operations | Separate boundary, least privilege |
 | PostgreSQL | Application state | Trusted, access-controlled |
@@ -84,14 +84,17 @@ flowchart TB
 ```mermaid
 sequenceDiagram
     participant C as Client
+    participant A as API and run manager
     participant R as Runtime
     participant M as Model adapter
     participant P as Policy
     participant D as Dispatcher
     participant DB as PostgreSQL
 
-    C->>R: POST /v1/runs (input, idempotency key)
-    R->>DB: run + run.accepted
+    C->>A: POST /v1/runs (input, idempotency key)
+    A->>A: validate and admit
+    A->>DB: run + run.accepted
+    A->>R: start run
     R->>M: generate(context, tools)
     M-->>R: tool-call proposal
     R->>P: authorise(tool, args, scope)
@@ -106,7 +109,8 @@ sequenceDiagram
     else needs approval
         R->>DB: approval requested, run WAITING_APPROVAL
         R-->>C: approval.required (interaction ID)
-        C->>R: decision for that interaction ID
+        C->>A: decision for that interaction ID
+        A->>R: resume with the decision
         alt approved
             R->>D: execute, as above
         else denied by the user
@@ -118,7 +122,7 @@ sequenceDiagram
     end
 ```
 
-A user's denial returns the run to `RUNNING` and goes back to the model as information. A policy denial the model can recover from does the same without a wait; only a terminal policy block ends the run, as `COMPLETED` with outcome `policy_blocked` ([run lifecycle](runtime.md#run-lifecycle)).
+Requests enter through the API and run manager, which validates and admits them before a run exists ([lifecycle rules](runtime.md#lifecycle-rules)); in milestone 1 the CLI plays both roles in-process. A user's denial returns the run to `RUNNING` and goes back to the model as information. A policy denial the model can recover from does the same without a wait; only a terminal policy block ends the run, as `COMPLETED` with outcome `policy_blocked` ([run lifecycle](runtime.md#run-lifecycle)).
 
 ## Dependency rules
 
@@ -186,4 +190,4 @@ Four separate records: run events and step records (the truth about runs), audit
 | Sandbox backend | M5.1 ([sandbox options](../research/local-sandbox-options.md)) |
 | Artifact storage beyond local disk | When artifacts outgrow local disk ([data model](data-model.md#artifacts)) |
 
-Already decided: Python 3.15 ([ADR 0014](../adr/0014-python-toolchain.md)); PostgreSQL 18 with psycopg 3 ([ADR 0019](../adr/0019-search-architecture.md)).
+Already decided: Python 3.15 ([ADR 0014](../adr/0014-python-toolchain.md)); PostgreSQL 18 ([ADR 0019](../adr/0019-search-architecture.md)). The driver is psycopg 3 until the M2.1 workload benchmark, which may replace it with asyncpg for async access (the row above).

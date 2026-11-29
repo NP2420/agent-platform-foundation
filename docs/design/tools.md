@@ -32,7 +32,7 @@ Each invocation carries an invocation ID, run and step IDs, caller identity, too
 
 ## Tool kinds
 
-**Native tools.** In-process functions for trusted, bounded capabilities. Small, typed, with explicit side effects. Native does not mean safe: a function can still read secrets or reach the network.
+**Native tools.** In-process functions for trusted, bounded capabilities. Small, typed, with explicit side effects. Native does not mean safe: a function can still read secrets or reach the network. Its output is untrusted data like any tool result, because what it returns (a file's contents, say) can carry injected instructions.
 
 **MCP tools.** Discovered and called through an MCP client adapter. MCP is an interoperability protocol, not our scheduler, database, authorisation system, or isolation boundary. Server metadata and outputs are untrusted. A server's own description of a tool grants it nothing.
 
