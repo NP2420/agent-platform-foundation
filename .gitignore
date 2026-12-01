@@ -54,3 +54,6 @@ tmp/
 evals/private/
 bench_fs_results.jsonl
 bench_fs_scratch/
+
+# Hypothesis example database (never committed)
+.hypothesis/

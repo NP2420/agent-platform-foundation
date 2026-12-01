@@ -66,6 +66,15 @@ uv run coverage run -m pytest && uv run coverage report   # with branch coverage
 
 The pre-commit hook runs only Ruff, to keep commits fast. Pyright and tests run in CI and whenever you run them yourself.
 
+## Comments and docstrings
+
+- Comments say why, or what the code can't say. They never restate the code.
+- One or two lines, in complete sentences. Link to the ADR or spec instead of re-arguing a decision.
+- No history (earlier versions, approaches tried), no commented-out code, and no `TODO` without an issue number.
+- End-of-line comments only to say what a literal value means.
+- Every module under `src/` starts with a one-line docstring, and so do shared test helpers such as `conftest.py` and `fakes.py`. Test modules and test functions get none.
+- A function or class gets a docstring only when its name and types don't make the contract clear.
+
 ## Dependencies
 
 - Add or upgrade with `uv add` / `uv lock --upgrade-package`, and commit `uv.lock` in the same PR.
