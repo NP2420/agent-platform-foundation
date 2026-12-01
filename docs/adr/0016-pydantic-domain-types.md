@@ -65,7 +65,7 @@ A subclass can override any of these, so a structural test checks the effective 
 ### Version
 
 - **`pydantic>=2.14,<3`**, replacing `>=2,<3` above. 2.14 is the first release that supports Python 3.15 and `frozendict` (2.13.5 fails to build a schema for a `frozendict` field), and the version these rules were tested on. Python stays `>=3.15,<3.16` ([ADR 0014](0014-python-toolchain.md)).
-- **The floor rises with the features we rely on,** in the same PR that starts relying on them. `uv.lock` selects the exact version; the floor records the oldest version the code is known to work with. C1 adds a check that the tests also pass at the declared floor, not only at the locked version.
+- **The floor rises with the features we rely on,** in the same PR that starts relying on them. `uv.lock` selects the exact version; the floor records the oldest version the code is known to work with. A CI PR after C1 adds a check that the tests also pass at the declared floor.
 
 ### Types
 
@@ -79,7 +79,7 @@ A subclass can override any of these, so a structural test checks the effective 
 ### Building and changing objects
 
 - **Transitions rebuild from plain data:** `model_dump()` (Python mode), apply the change, then `model_validate()`. This checks every level, whatever the configuration says.
-- **Not allowed in the domain:** `model_copy(update=...)` and `model_construct()`, which both skip validation. An AST-based test fails if either appears.
+- **Not allowed in the domain:** `model_construct()` and `model_copy()`, with or without `update=`. Both skip validation, and an unchanged copy of a frozen model has no use. An AST-based test fails if either appears.
 - **Nothing that changes the dump.** Domain models may not use `@field_serializer`, `@model_serializer`, `PlainSerializer` or `WrapSerializer`, `Field(exclude=...)` or `exclude_if`, `alias`, `validation_alias`, or `serialization_alias`, or `SecretStr` and `SecretBytes`. Each makes `model_dump()` return something the rebuild rejects or, worse, accepts with different values. Secrets are configuration, not domain data, and JSON storage would replace them with asterisks. The structural test reads Pydantic's own field and decorator records, including inherited decorators and `Annotated` metadata nested at any depth.
 - **Round-trip property test.** For every concrete domain model, Hypothesis-generated valid instances must survive both `model_validate(model_dump())` and `model_validate_json(model_dump_json())`. The result is compared with a type-preserving equality, because plain `==` treats a `StrEnum` as equal to its string, a `frozendict` as equal to a `dict`, and `1` as equal to `1.0` and `True`. The generated cases cover every union variant and the important optional-field combinations. This catches what the ban list misses.
 - **No trust in instances:** `model_validate(existing_instance)` returns the same object unchecked by default. `revalidate_instances="always"` covers instances nested in new models, and the rebuild rule covers transitions; neither relies on the other.
