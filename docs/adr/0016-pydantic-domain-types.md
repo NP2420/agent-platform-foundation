@@ -65,7 +65,7 @@ A subclass can override any of these, so a structural test checks the effective 
 ### Version
 
 - **`pydantic>=2.14,<3`**, replacing `>=2,<3` above. 2.14 is the first release that supports Python 3.15 and `frozendict` (2.13.5 fails to build a schema for a `frozendict` field), and the version these rules were tested on. Python stays `>=3.15,<3.16` ([ADR 0014](0014-python-toolchain.md)).
-- **The floor rises with the features we rely on,** in the same PR that starts relying on them. `uv.lock` selects the exact version; the floor records the oldest version the code is known to work with. A CI PR after C1 adds a check that the tests also pass at the declared floor.
+- **The floor rises with the features we rely on,** in the same PR that starts relying on them. `uv.lock` selects the exact version; the floor records the oldest version the code is known to work with. The `dependency floors` CI job checks that the tests also pass at the declared floors: `uv sync --resolution lowest-direct`, then `uv run --no-sync pytest`.
 
 ### Types
 

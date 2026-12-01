@@ -91,3 +91,28 @@ jobs:
           allowed="$(grep -v -e '^#' -e '^$' licenses-allowed.txt | paste -sd ';')"
           uv run --no-sync pip-licenses --from=mixed --allow-only="$allowed"
 
+
+  # ADR 0016: the tests also pass with every direct dependency at its declared
+  # minimum, so a lower bound in pyproject.toml is never a guess.
+  floors:
+    name: dependency floors
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.13.10"
+          enable-cache: true
+          cache-suffix: floors
+
+      # Re-resolves instead of using uv.lock; the 7-day cooldown still applies.
+      - name: Install the lowest declared versions
+        run: uv sync --resolution lowest-direct
+
+      # --no-sync, because a plain `uv run` would sync back to uv.lock first.
+      - name: Tests
+        run: uv run --no-sync pytest

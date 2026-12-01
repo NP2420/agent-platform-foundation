@@ -18,7 +18,6 @@ This table is the single place that tracks project status.
 **Next steps**
 
 1. M1.2: code PRs C2 to C8, then the mutation-testing learning note.
-2. A CI PR that also runs the tests at the declared dependency floors ([ADR 0016](../adr/0016-pydantic-domain-types.md)).
 
 Carried over from model screening, for M1.3 and M1.4: rerun the thinking-on context test with `--num-predict 512`; record Ollama's flash-attention and KV-cache settings; rerun the one stalled Nemotron row.
 
