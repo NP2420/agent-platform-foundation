@@ -1,0 +1,6 @@
+# Sites that answer automated link checkers with 403 Forbidden. Each page was
+# confirmed by hand on 2026-11-30 (issue #29). One regex per line.
+^https://www\.oreilly\.com/library/view/
+^https://developers\.redhat\.com/articles/
+^https://python\.plainenglish\.io/
+^https://www\.splunk\.com/
