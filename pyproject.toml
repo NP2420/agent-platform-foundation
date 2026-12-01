@@ -60,6 +60,7 @@ select = [
 "evals/**" = ["T20", "S603", "S607", "S310"]           # CLI output; subprocess; configured URL
 
 [tool.pyright]
+extraPaths = ["src", "tests"]
 include = ["src", "tests"]
 pythonVersion = "3.15"
 typeCheckingMode = "strict"
@@ -67,6 +68,8 @@ venvPath = "."
 venv = ".venv"
 
 [tool.pytest.ini_options]
+# Lets tests import shared helpers such as fakes.py.
+pythonpath = ["tests"]
 testpaths = ["tests"]
 addopts = ["-ra", "--strict-markers", "--strict-config", "--import-mode=importlib"]
 xfail_strict = true

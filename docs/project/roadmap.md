@@ -13,12 +13,12 @@ This table is the single place that tracks project status.
 | Phase 0: local model screening | Done for now | T1–T4 pass for both 4B models. To 32K context, Nemotron stays fully on GPU; Qwen3 4B only to 8K. See [benchmarks](../research/2026-11-25-ollama-model-benchmarks.md). Quality comparison continues in the milestone 1 eval set. |
 | Phase 0: goal and scope | Done | Agreed 2026-11-26: [charter](charter.md), ADRs [0011](../adr/0011-file-agent-reference-use-case.md)–[0013](../adr/0013-pull-request-workflow.md) |
 | Repository setup | Done | Public on GitHub, Apache-2.0, noreply authorship, `master` protected by a ruleset, secret scanning with push protection. Supply chain and releases ([ADR 0021](../adr/0021-supply-chain-and-releases.md)), licence and code scanning ([ADR 0022](../adr/0022-licences-code-scanning-coverage.md)), and link checks ([ADR 0023](../adr/0023-docs-layout-and-link-checks.md)) are live. |
-| **Milestone 1** | In progress | M1.1 done. Agreed decisions recorded (2026-11-27), as amended by the [decision audit](../research/2026-11-27-decision-audit.md). M1.2 design agreed 2026-11-28 and being recorded in docs PRs D1 to D3b before any code. |
+| **Milestone 1** | In progress | M1.1 done. Agreed decisions recorded (2026-11-27), as amended by the [decision audit](../research/2026-11-27-decision-audit.md). M1.2 design agreed 2026-11-28 and recorded in docs PRs D1 to D4; code PRs under way. |
 
 **Next steps**
 
-1. M1.2: merge the design docs D3a (run history) and D3b (observability).
-2. M1.2: code PRs C1 to C8, then the mutation-testing learning note.
+1. M1.2: code PRs C2 to C8, then the mutation-testing learning note.
+2. A CI PR that also runs the tests at the declared dependency floors ([ADR 0016](../adr/0016-pydantic-domain-types.md)).
 
 Carried over from model screening, for M1.3 and M1.4: rerun the thinking-on context test with `--num-predict 512`; record Ollama's flash-attention and KV-cache settings; rerun the one stalled Nemotron row.
 
@@ -55,8 +55,8 @@ Built in this order, each PR about 300 lines. D1 to D3b merge before any code; D
 | D3a | Run history, [ADR 0024](../adr/0024-run-history.md): the event log as the authority, appends and interactions, envelope, content records and HMAC key lifecycle, versioning, budget-derived limits, the public-event projector before SSE; content cleanup and storage (data model); proposal, intent, and outcome recording and approval flows (architecture); limit settling, approval binding and batches, steps versus attempts, and recovery (runtime); API alignment |
 | D3b | Observability spec: the safe facade, the processing order, span exception settings, the six leak tests, and exact stored bytes for audit records |
 | D4 | Eval methodology, ADR 0017 amendment: an exact one-sided McNemar gate on 100 public dev cases plus every regression case, with power recalculated for that size; Tango and Fay–Lumbard intervals; 60 private held-out cases with access controls, an access log, and a keyed digest manifest in the public repo; the held-out independence rules; the Inspect AI and promptfoo study and ADR 0019's arm selection on dev cases only |
-| C1 | Foundations: dependencies, `DomainModel`, UTC and bounded types, IDs and parsers, `Clock` and `IdFactory`, structural and AST tests, Hypothesis profiles |
-| C2 | State machine: enums, lifecycle union, transition table, generated tests, domain coverage gate |
+| C1 | Foundations, in three PRs. C1a: dependencies, `DomainModel` and its configuration test, UTC datetimes, Hypothesis profiles. C1b: IDs and canonical parsers. C1c: `Clock` and `IdFactory` with fakes, and the AST purity test |
+| C2 | State machine: the field-type structural test, enums, lifecycle union, transition table, generated tests, domain coverage gate |
 | C3 | Event log: envelope, the event-type inventory (internal unless marked public), all-or-nothing batch append, budget-derived limits and the reserve, projections, the public projector with a per-type field allowlist (tested to omit an unlisted field, including one added in a later payload version), golden fixtures and rollback tests, round-trip tests |
 | C4 | Interactions, including approvals bound to the exact proposed call, and the Hypothesis state machine, with the weekly exploration job |
 | C5 | Content records: digests, HMAC with the key file and check value, six-field integrity check, size limit, orphan cleanup under the per-run lock |

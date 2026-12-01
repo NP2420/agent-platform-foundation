@@ -146,8 +146,8 @@ Requests enter through the API and run manager, which validates and admits them 
 
 ## Dependency rules
 
-- `domain` imports only the standard library and Pydantic ([ADR 0016](../adr/0016-pydantic-domain-types.md)): no web framework, ORM, provider SDK, MCP SDK, or Temporal code.
-- `domain` is deterministic. It never reads the clock, generates IDs, uses randomness, logs, traces, or does I/O. It receives time and IDs as inputs and returns the new state plus immutable events. An AST-based test enforces this, including import aliases.
+- `domain` imports only Pydantic and an allowlist of standard-library modules ([ADR 0016](../adr/0016-pydantic-domain-types.md)): no web framework, ORM, provider SDK, MCP SDK, or Temporal code.
+- `domain` is deterministic. It never reads the clock, generates IDs, uses randomness, logs, traces, or does I/O. It receives time and IDs as inputs and returns the new state plus immutable events. An AST-based test enforces this: imports must come from the domain itself or the allowlist, and banned calls are caught through aliases. It guards against mistakes, not deliberate evasion.
 - `application` defines use cases and ports; infrastructure implements the ports. It owns the injected `Clock` and `IdFactory` and passes their values into the domain. Tests use a fake clock and a deterministic ID factory.
 - `runtime` reaches models through model ports and tools through the dispatcher port.
 - `orchestration` is deterministic for a given plan, state, and input. Plan validation never calls a model.
@@ -175,7 +175,7 @@ The target shape. Create directories as their phase starts, not all at once.
 ```text
 pyproject.toml, uv.lock, .python-version   # M1.1
 src/agent_platform/
-    domain/  application/  runtime/  orchestration/  models/
+    domain/  application/  adapters/  runtime/  orchestration/  models/
     tools/  security/  persistence/  api/  observability/  evals/
 tests/{unit,integration,contract,evaluation,security}/
 evals/        # data only: versioned cases and results; the harness is src/agent_platform/evals/
@@ -184,7 +184,7 @@ scripts/      # operational scripts; Phase 0 research scripts move to scripts/re
 docs/
 ```
 
-Directories are modules in one package, not separate services or distributions.
+Directories are modules in one package, not separate services or distributions. `adapters/` holds small port implementations that have no larger module of their own, such as the system clock and the UUIDv7 factory.
 
 ## Deployment
 
