@@ -56,7 +56,7 @@ PRs are squash-merged, so the **PR title becomes the commit on `master`** and mu
 
 ```bash
 uv sync                          # Python 3.15 and dev tools, exactly as locked
-uv run pre-commit install        # once per clone: Ruff runs on every commit
+uv run pre-commit install        # once per clone: Ruff and the final-newline fixer run on every commit
 uv run ruff format --check .
 uv run ruff check .
 uv run pyright
@@ -64,7 +64,7 @@ uv run pytest
 uv run coverage run -m pytest && uv run coverage report   # with branch coverage
 ```
 
-The pre-commit hook runs only Ruff, to keep commits fast. Pyright and tests run in CI and whenever you run them yourself.
+The pre-commit hooks run only Ruff and a final-newline fixer, to keep commits fast. CI runs the same fixer on every tracked text file, so a missed hook is still caught. Line endings are handled by `.gitattributes` (`eol=lf`), not a hook. Pyright and tests run in CI and whenever you run them yourself.
 
 ## Comments and docstrings
 

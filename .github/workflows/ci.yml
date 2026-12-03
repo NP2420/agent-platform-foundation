@@ -37,6 +37,11 @@ jobs:
       - name: Lint
         run: uv run ruff check .
 
+      # The pre-commit hook itself, run on every tracked text file. It has no read-only
+      # mode: it fixes this throwaway checkout, exits 1, and prints the diff.
+      - name: Final newline
+        run: uv run pre-commit run end-of-file-fixer --all-files --show-diff-on-failure
+
       - name: Types
         run: uv run pyright
 
