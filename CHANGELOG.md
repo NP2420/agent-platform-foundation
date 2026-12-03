@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.2.0](https://github.com/NP2420/agent-platform-foundation/compare/v0.1.5...v0.2.0) (2026-12-03)
+
+
+### Features
+
+* add clock and ID ports, adapters, and the domain purity test ([#32](https://github.com/NP2420/agent-platform-foundation/issues/32)) ([69e4516](https://github.com/NP2420/agent-platform-foundation/commit/69e4516f51ddda9665644bfbd44e2e6b40c421ee))
+* add the domain model base, UTC datetimes, and Hypothesis profiles ([#30](https://github.com/NP2420/agent-platform-foundation/issues/30)) ([3616ef0](https://github.com/NP2420/agent-platform-foundation/commit/3616ef0d3e4d65aac79f8ea419ab0d2aa425988c))
+* add typed IDs with canonical parsers ([#31](https://github.com/NP2420/agent-platform-foundation/issues/31)) ([3b4c06e](https://github.com/NP2420/agent-platform-foundation/commit/3b4c06ea70442ed66797c621ef0c33a2813b0aae))
+
+
+### Documentation
+
+* record the M1.2 eval methodology ([#28](https://github.com/NP2420/agent-platform-foundation/issues/28)) ([0dc97fe](https://github.com/NP2420/agent-platform-foundation/commit/0dc97fe77ebcb982115c57441a663e709f6f3b64))
+* record the M1.2 observability design ([#26](https://github.com/NP2420/agent-platform-foundation/issues/26)) ([4953584](https://github.com/NP2420/agent-platform-foundation/commit/4953584f38c61d64a6fbc6837c17f0f6b4dfbb88))
+
 ## [0.1.5](https://github.com/NP2420/agent-platform-foundation/compare/v0.1.4...v0.1.5) (2026-11-29)
 
 
