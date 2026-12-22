@@ -1,9 +1,6 @@
-import importlib
-import pkgutil
-
+from domain_models import domain_models
 from pydantic import ConfigDict
 
-import agent_platform.domain
 from agent_platform.domain.base import DomainModel
 
 REQUIRED_CONFIG: dict[str, object] = {
@@ -14,34 +11,6 @@ REQUIRED_CONFIG: dict[str, object] = {
     "validate_default": True,
     "allow_inf_nan": False,
 }
-
-
-def domain_models() -> list[type[DomainModel]]:
-    # Subclasses only exist once their modules are imported.
-    for module_info in pkgutil.walk_packages(
-        agent_platform.domain.__path__,
-        "agent_platform.domain.",
-    ):
-        importlib.import_module(module_info.name)
-
-    stack: list[type[DomainModel]] = [DomainModel]
-    visited: set[type[DomainModel]] = set()
-    models: list[type[DomainModel]] = []
-
-    while stack:
-        cls = stack.pop()
-
-        if cls not in visited:
-            visited.add(cls)
-            stack.extend(cls.__subclasses__())
-
-            # Test classes subclass DomainModel too; only the package's own models count.
-            module = cls.__module__
-
-            if module == "agent_platform.domain" or module.startswith("agent_platform.domain."):
-                models.append(cls)
-
-    return models
 
 
 def config_violations(cls: type[DomainModel]) -> dict[str, object]:

@@ -20,6 +20,9 @@ BANNED_NAMES = frozenset(
     | {f"uuid{n}" for n in range(1, 9)}  # generating IDs
     | {"getnode"}  # reading the machine's MAC address
     | {"model_construct", "model_copy"}  # skipping validation (ADR 0016)
+    | {"SkipValidation", "PlainValidator", "WrapValidator"}  # replacing a field's validation
+    # Data types the structural tests can't discover, because they aren't DomainModels.
+    | {"BaseModel", "RootModel", "create_model", "dataclass", "NamedTuple", "TypedDict"}
     | {"FilePath", "DirectoryPath", "NewPath", "SocketPath"}  # Pydantic types that check the disk
     | {"ImportString"}  # a Pydantic type that imports code while validating
 )
@@ -83,7 +86,8 @@ def test_domain_code_is_pure() -> None:
             )
         )
     }
-    assert found == {}
+    # DomainModel itself is the one class allowed to build on BaseModel.
+    assert found == {"agent_platform/domain/base.py": ["line 3: import BaseModel"]}
 
 
 IMPURE = {
@@ -115,6 +119,15 @@ IMPURE = {
     "FilePath attribute": "import pydantic as p\nx: p.FilePath",
     "aliased ImportString": "from pydantic import ImportString as Code",
     "ImportString attribute": "import pydantic\nx: pydantic.ImportString",
+    "SkipValidation": "from pydantic import SkipValidation",
+    "PlainValidator attribute": "import pydantic as p\nx = p.PlainValidator(str)",
+    "WrapValidator": "from pydantic import WrapValidator",
+    "plain BaseModel": "from pydantic import BaseModel",
+    "RootModel": "from pydantic import RootModel",
+    "create_model": "from pydantic import create_model",
+    "Pydantic dataclass": "from pydantic.dataclasses import dataclass",
+    "NamedTuple": "from typing import NamedTuple",
+    "TypedDict": "from typing import TypedDict",
     "open": "with open('f') as f:\n    pass",
     "print": "print('x')",
     "print saved": "write = print",
