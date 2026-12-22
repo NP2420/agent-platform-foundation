@@ -101,3 +101,16 @@ Checked with structlog 26.1.0 and OpenTelemetry 1.45.2 (both the latest releases
 ### 2026-11-29: Eval gate power
 
 The owner's power table for the one-sided exact conditional McNemar gate at α = 0.05 (3 to 1 directional split, averaged over the number of discordant pairs) reproduced exactly with SciPy 1.18.1 on CPython 3.15.2, using `binomtest` and the binomial distribution only: 34.8%, 67.5%, and 84.8% at 100 cases for 10%, 20%, and 30% disagreement, rising to 56.9%, 86.9%, and 96.6% at 160. Neither SciPy nor statsmodels implements Tango's paired score interval or Fay and Lumbard's melded lower bound, so both are written as method-specific code on SciPy and validated against the published examples. → [ADR 0017 amendment](../adr/0017-eval-first.md#amendment-2026-11-29)
+
+### 2026-12-19: Agent stack production review
+
+Sources checked 2026-12-19, comparing the whole agent stack with current practice.
+
+- **MCP:** 2026-07-28 is still the latest revision; the next are targeted for 2027-03-30 and 2027-09-28. It deprecates Roots, Sampling, and Logging. The M4.4 re-check stands (R-007). → [changelog](https://modelcontextprotocol.io/specification/2026-07-28/changelog)
+- **OpenTelemetry GenAI conventions:** still at Development status, now in their own repository since v1.42.0 (June 2026). No change to the pinning rule.
+- **Metrics store:** Prometheus 3 receives OTLP metrics natively. The receiver is off by default because Prometheus has no authentication. Named as the M2.3 metrics store. → [guide](https://prometheus.io/docs/guides/opentelemetry/)
+- **Prompt caching:** Ollama reuses its work for an exactly matching prompt prefix while the model is loaded, and a different `num_ctx` reloads the model. Recorded as a context layout rule in the [runtime spec](../design/runtime.md#the-loop). Evidence moderate (one secondary source), so it is measured through time to first token in M1.4 and M1.8.
+- **OWASP:** the Top 10 for LLM Applications 2026 was published on 2026-08-04. M1.5 uses it alongside the Agentic 2026 list. → [list](https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/)
+- **promptfoo:** OpenAI announced its acquisition on 2026-03-09 and said the open-source project continues under its current licence. The M1.3 study still compares it with Inspect AI, and the learning note records the ownership.
+- **Agent Control Standard (OWASP, v0.1.0):** a specification for checking an agent's next action against declarative policy before it runs. Watch, not adopt: it is early, and its reference implementation fails open by default, the opposite of our deny-by-default policy. Our runtime's policy check before dispatch is the same enforcement point.
+- **Frameworks:** AutoGen and Semantic Kernel are in maintenance mode, succeeded by Microsoft Agent Framework 1.0 (April 2026). The post-M1 comparison stays with LangGraph and Pydantic AI (owner decision, 2026-12-19).

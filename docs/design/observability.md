@@ -54,7 +54,7 @@ Application code logs and traces only through one facade module. The `domain` pa
 
 ## Metrics
 
-Run counts and durations, model and tool latency and errors, in-flight work, approval and input waits, retries, and budget exhaustion. Labels stay bounded: never run IDs, prompts, paths, user IDs, or names taken from untrusted input. Metrics are exported over OTLP from M2.3; until then they can be derived from logs.
+Run counts and durations, model and tool latency and errors, in-flight work, approval and input waits, retries, and budget exhaustion. Labels stay bounded: never run IDs, prompts, paths, user IDs, or names taken from untrusted input. Metrics are exported over OTLP from M2.3 to Prometheus 3, which receives OTLP natively. Its receiver is off by default and is enabled only on the Compose network, because Prometheus has no authentication. Until then, metrics can be derived from logs.
 
 ## Trace viewer (M2.3)
 

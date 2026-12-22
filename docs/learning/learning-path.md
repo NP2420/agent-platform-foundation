@@ -45,7 +45,7 @@ Recheck versions when implementing.
 
 **Data and workflow:** [PostgreSQL release notes](https://www.postgresql.org/docs/release/) · [PostgreSQL versioning](https://www.postgresql.org/support/versioning/) · [Temporal durable execution](https://docs.temporal.io/durable-execution) · [Temporal Python SDK](https://github.com/temporalio/sdk-python) · [SQLAlchemy asyncio](https://docs.sqlalchemy.org/en/20/orm/extensions/asyncio.html) · [uv projects](https://docs.astral.sh/uv/guides/projects/)
 
-**Security and observability:** [OWASP Top 10 for Agentic Applications 2026](https://genai.owasp.org/top-10-for-agentic-applications-2026/) · [Landlock](https://www.kernel.org/doc/html/latest/userspace-api/landlock.html) · [Docker rootless](https://docs.docker.com/engine/security/rootless/) · [gVisor](https://gvisor.dev/docs/) · [OpenTelemetry Collector](https://opentelemetry.io/docs/collector/)
+**Security and observability:** [OWASP Top 10 for LLM Applications 2026](https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/) · [OWASP Top 10 for Agentic Applications 2026](https://genai.owasp.org/top-10-for-agentic-applications-2026/) · [Landlock](https://www.kernel.org/doc/html/latest/userspace-api/landlock.html) · [Docker rootless](https://docs.docker.com/engine/security/rootless/) · [gVisor](https://gvisor.dev/docs/) · [OpenTelemetry Collector](https://opentelemetry.io/docs/collector/) · [Prometheus as an OpenTelemetry backend](https://prometheus.io/docs/guides/opentelemetry/)
 
 ## Reading by phase
 
@@ -57,7 +57,7 @@ Read before the phase starts. Chapter numbers are approximate; check them agains
 | M1.2 Domain types, state machine | [*Architecture Patterns with Python*, ch. 1: Domain Modeling](https://www.cosmicpython.com/book/chapter_01_domain_model.html); Pydantic [strict mode](https://pydantic.dev/docs/validation/latest/concepts/strict_mode/) and [models](https://pydantic.dev/docs/validation/latest/concepts/models/) (frozen models); Hypothesis [stateful testing](https://hypothesis.readthedocs.io/en/latest/stateful.html) |
 | M1.3 Evals | AI Engineering 3–4; Inspect AI and promptfoo docs; confidence intervals for proportions |
 | M1.4 Model adapters | AI Engineering 5, 9; Ollama and Anthropic API docs on tool use and structured output |
-| M1.5 Threat model, tools, policy | OWASP Top 10 for LLM Applications; STRIDE threat modelling; Anthropic tools article |
+| M1.5 Threat model, tools, policy | OWASP Top 10 for LLM Applications 2026 and for Agentic Applications 2026; STRIDE threat modelling; Anthropic tools article |
 | M1.6 Corpus and search | BEIR paper (Thakur et al., 2021); pg_textsearch and pgvector docs; *A Systematic Analysis of Chunking Strategies* (arXiv 2601.14123) |
 | M1.7–M1.8 Pipeline, agent loop | AI Engineering 6; Anthropic *Building effective agents* |
 | M1.9 Comparison, feedback | AI Engineering 8, 10; published model and system cards |
