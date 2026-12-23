@@ -65,7 +65,9 @@ ContentIdField = Annotated[ContentId, UuidVersion(7), BeforeValidator(_validate_
 MessageIdField = Annotated[MessageId, UuidVersion(7), BeforeValidator(_validate_uuid_field)]
 ThreadIdField = Annotated[ThreadId, UuidVersion(7), BeforeValidator(_validate_uuid_field)]
 
-PrincipalIdField = Annotated[PrincipalId, StringConstraints(pattern=_PRINCIPAL_ID_PATTERN)]
+PrincipalIdField = Annotated[
+    PrincipalId, StringConstraints(pattern=_PRINCIPAL_ID_PATTERN, min_length=1, max_length=255)
+]
 
 
 def parse_run_id(value: str | UUID) -> RunId:
