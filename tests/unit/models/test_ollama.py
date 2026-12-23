@@ -1,0 +1,91 @@
+import asyncio
+import json
+from collections.abc import Callable
+from typing import Any
+
+import httpx
+import pytest
+
+from agent_platform.application.ports import AnswerModel, ModelError
+from agent_platform.domain.answers import Draft
+from agent_platform.domain.evidence import Quote
+from agent_platform.domain.passages import Passage
+from agent_platform.models.ollama import OllamaModel
+
+PASSAGES = [
+    Passage(file="new.md", heading="Limits", status=None, text="The limit is 350 bar."),
+    Passage(file="old.md", heading="Limits", status="Superseded by new.md", text="It is 300."),
+]
+DRAFT = {"quotes": [{"passage": 1, "text": "350 bar"}], "answered": True, "text": "350 bar."}
+
+Handler = Callable[[httpx.Request], httpx.Response]
+
+
+def draft(handler: Handler) -> Draft:
+    async def run() -> Draft:
+        transport = httpx.MockTransport(handler)
+        async with httpx.AsyncClient(base_url="http://ollama", transport=transport) as client:
+            model: AnswerModel = OllamaModel(client, "small-model")
+            return await model.draft("What is the limit?", PASSAGES)
+
+    return asyncio.run(run())
+
+
+def replying(content: object, **fields: object) -> Handler:
+    text = content if isinstance(content, str) else json.dumps(content)
+    return lambda _: httpx.Response(200, json={"message": {"content": text}, **fields})
+
+
+def returning(status: int, text: str = "") -> Handler:
+    return lambda _: httpx.Response(status, text=text)
+
+
+def failing(error: Exception) -> Handler:
+    def handler(_: httpx.Request) -> httpx.Response:
+        raise error
+
+    return handler
+
+
+def test_a_reply_becomes_a_draft() -> None:
+    assert draft(replying(DRAFT, done_reason="stop")) == Draft(
+        answered=True, text="350 bar.", quotes=(Quote(passage=1, text="350 bar"),)
+    )
+
+
+def test_the_request_shows_the_model_numbered_passages_and_their_status() -> None:
+    sent: list[dict[str, Any]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.url.path == "/api/chat"
+        sent.append(json.loads(request.content))
+        return replying(DRAFT)(request)
+
+    draft(handler)
+
+    assert sent[0]["model"] == "small-model"
+    assert sent[0]["messages"][1]["content"] == (
+        "Passages:\n\n"
+        "[1] new.md > Limits\nThe limit is 350 bar.\n\n"
+        "[2] old.md > Limits\nDocument status: Superseded by new.md\nIt is 300.\n\n"
+        "Question: What is the limit?"
+    )
+
+
+@pytest.mark.parametrize(
+    ("handler", "message"),
+    [
+        (failing(httpx.ConnectError("refused")), "Can't reach Ollama at http://ollama"),
+        (failing(httpx.ReadTimeout("slow")), "too long"),
+        (returning(404), "ollama pull small-model"),
+        (returning(500), "HTTP 500"),
+        (returning(200, "not json"), "unexpected shape"),
+        (replying('{"quotes": [', done_reason="length"), "ran out of room"),
+        (replying("Sure! It is 350."), "requested format"),
+        (replying(DRAFT | {"answered": "yes"}), "requested format"),
+    ],
+    ids=["down", "slow", "no-model", "error", "not-json", "cut-off", "prose", "wrong-type"],
+)
+def test_every_failure_becomes_a_model_error(handler: Handler, message: str) -> None:
+    with pytest.raises(ModelError, match=message):
+        draft(handler)
