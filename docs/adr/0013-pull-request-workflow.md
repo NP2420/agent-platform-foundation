@@ -1,6 +1,6 @@
 # ADR 0013: Branches, Pull Requests, and CI
 
-- **Status:** Accepted
+- **Status:** Accepted; who writes the code amended 2026-12-21 (see the end)
 - **Date:** 2026-11-26
 
 ## Context
@@ -27,3 +27,7 @@ Companies review every change through pull requests with automated checks. The o
 ## Revisit when
 
 Collaborators join, or the review load makes a different flow necessary.
+
+## Amendment, 2026-12-21
+
+The owner writes the core logic and the assistant writes adapters, plumbing, and most tests; the [roadmap](../project/roadmap.md#build-order) names the split for each step. The owner delegated the order of work and how it is organised to the assistant, which states each such choice openly. Architecture, dependencies, security rules, and merging stay with the owner.

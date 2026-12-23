@@ -38,6 +38,7 @@ Start here. Read the first three in order; the rest when the phase you're workin
 | [Research log](research/research-log.md) | Dated findings, each linked to its note or ADR |
 | [Environment baseline](research/2026-11-25-environment-baseline.md) | The development host, WSL, Docker, and GPU, as measured |
 | [Ollama model benchmarks](research/2026-11-25-ollama-model-benchmarks.md) | First screen of local models: tool calls, context, speed |
+| [First end-to-end run](research/2026-12-21-first-end-to-end-run.md) | How the simplest cited-answer pipeline fails, on two local models |
 | [Decision audit](research/2026-11-27-decision-audit.md) | Every decision so far checked against production practice |
 | [PostgreSQL 18 vs 19](research/postgres-18-vs-19.md) | Why 18, and when to revisit 19 |
 | [Sandbox options](research/local-sandbox-options.md) | Candidate sandboxes for code execution (decided in M5.1) |

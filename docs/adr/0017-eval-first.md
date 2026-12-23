@@ -1,6 +1,6 @@
 # ADR 0017: Eval-First Development and Eval Methodology
 
-- **Status:** Accepted; amended 2026-11-27 and 2026-11-29 (see the end)
+- **Status:** Accepted; amended 2026-11-27, 2026-11-29, and 2026-12-21 (see the end)
 - **Date:** 2026-11-26
 
 ## Context
@@ -115,3 +115,9 @@ So on the 100 dev cases alone, a real 10-point regression is missed about one ti
 - **Local versus hosted comparisons** use dev cases routinely; held-out cases only confirm the comparison at a milestone.
 - **Confirmatory use only.** A candidate (a model, prompt, or configuration) is selected on dev cases; at a milestone the preselected candidate is run on the held-out cases once, the result is reported, and it is judged against the acceptance criteria. Held-out results never feed tuning, prompt changes, arm selection, choosing among candidates, or error analysis.
 - **Retirement.** If held-out results are used to tune or select another candidate, or a case is seen by an AI assistant or used in development, the affected cases are retired, replaced, and marked retired in the manifest by their digests.
+
+## Amendment, 2026-12-21
+
+**The pipeline comes just before the harness.** The original order built the harness against a fake agent, before any model or search code. The [first end-to-end run](../research/2026-12-21-first-end-to-end-run.md) showed failures the design hadn't anticipated, so the simplest answer pipeline is built first and the harness measures it straight away. No prompt, model, or search tuning happens until the harness exists. The order is in the [roadmap](../project/roadmap.md#build-order).
+
+**Citations are graded in three parts,** replacing "cited passages exist and were retrieved": the passage was retrieved; the quote is in it; and the quote supports the claim. Code checks the first two. The third is graded by the owner, and later by the LLM judge once it agrees with the owner's labels.
