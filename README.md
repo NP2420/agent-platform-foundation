@@ -12,6 +12,16 @@ Status is kept in one place: the [roadmap status table](docs/project/roadmap.md#
 
 Start at the [docs index](docs/README.md). It gives a reading order and a one-line summary of every document.
 
+## Try it
+
+With [Ollama](https://ollama.com) running and `qwen3:4b-q4_K_M` pulled, ask about the documents in a folder (by default, this repository's `docs/`):
+
+```bash
+uv run agent ask "Which type checker is authoritative?"
+```
+
+Every quote is checked against the document it cites. An answer whose quotes don't check out is marked `UNVERIFIED`.
+
 ## Development
 
 Requires [uv](https://docs.astral.sh/uv/) 0.13.x. Work in a clone on the WSL Linux filesystem, not `/mnt/c` ([why](docs/research/2026-11-25-environment-baseline.md)).

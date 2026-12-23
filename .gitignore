@@ -44,7 +44,7 @@ volumes/
 postgres-data/
 redis-data/
 ollama-data/
-models/
+/models/
 model-cache/
 artifacts/
 logs/
