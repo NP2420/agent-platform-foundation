@@ -78,7 +78,7 @@ Provider-neutral contract; Ollama, Anthropic API, and fake adapters; both tool-c
 
 ### M1.5: Threat model, tools, policy, and audit
 
-First the threat model (OWASP LLM Top 10 and STRIDE). Then the tool registry, policy checks, risk tiers, classification, hash-chained audit records in a local JSONL file, and the `read_file` tool with the path allowlist and the always-blocked list.
+First the threat model (the OWASP Top 10 for LLM Applications 2026, the Top 10 for Agentic Applications 2026, and STRIDE). Then the tool registry, policy checks, risk tiers, classification, hash-chained audit records in a local JSONL file, and the `read_file` tool with the path allowlist and the always-blocked list.
 **Exit:** contract, permission, path-escape, classification, malformed-input, and audit-chain tests pass.
 
 ### M1.6: Corpus, extraction, and search
@@ -126,7 +126,7 @@ Versioned REST API, SSE events, idempotency keys, error envelope, scheduled and 
 
 ### M2.3: Trace viewer and CI eval gate
 
-Langfuse and Phoenix, each as an optional Compose profile, compared on the same traces and chosen by the criteria in the [observability spec](../design/observability.md#trace-viewer-m23); the choice goes in an ADR. Metrics exported over OTLP. The public eval set runs in CI and fails the PR when a paired comparison with the milestone 1 baseline (exact McNemar test on the whole set) shows a significant regression.
+Langfuse and Phoenix, each as an optional Compose profile, compared on the same traces and chosen by the criteria in the [observability spec](../design/observability.md#trace-viewer-m23); the choice goes in an ADR. Metrics exported over OTLP to Prometheus 3 in Compose, its receiver reachable only on the Compose network. The public eval set runs in CI and fails the PR when a paired comparison with the milestone 1 baseline (exact McNemar test on the whole set) shows a significant regression.
 **Exit:** a bad run can be diagnosed from its trace and records alone; a deliberate quality regression fails CI.
 
 ## Milestone 3: multiple users
