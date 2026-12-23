@@ -55,7 +55,7 @@ Two corpora: public documents (this repository's docs and the PostgreSQL manual)
 | Interface | CLI, then API; web UI after multi-user | Accepted |
 | Runtime language | Python | Accepted |
 | Database | PostgreSQL 18 ([ADR 0019](../adr/0019-search-architecture.md)) | Accepted |
-| Workflow | Branches, PRs, CI; assistant writes, owner reviews and merges ([ADR 0013](../adr/0013-pull-request-workflow.md)) | Accepted |
+| Workflow | Branches, PRs, CI; owner writes the core logic, assistant writes the rest, owner reviews and merges ([ADR 0013](../adr/0013-pull-request-workflow.md)) | Accepted |
 | Licence | Apache-2.0 | Accepted |
 
 ## Definition of success: milestone 1

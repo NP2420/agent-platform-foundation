@@ -28,7 +28,7 @@ Rules for any AI assistant working in this repository. They are in addition to t
 
 - Every decision, large or small, is the owner's: architecture, libraries, tool settings, rule sets, naming, file layout, workflow. The assistant presents the options, explains the trade-offs with sources where relevant, gives a recommendation, and waits for the owner's choice before building on it.
 - Don't present a choice as already made. If something was decided without the owner, say so and offer to revisit it.
-- Defaults are allowed only for categories the owner has explicitly delegated.
+- Defaults are allowed only for categories the owner has explicitly delegated: the order of work and how it is organised ([ADR 0013](docs/adr/0013-pull-request-workflow.md)).
 
 ## Research and truthfulness
 
