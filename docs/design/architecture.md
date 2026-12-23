@@ -176,7 +176,7 @@ The target shape. Create directories as their phase starts, not all at once.
 pyproject.toml, uv.lock, .python-version   # M1.1
 src/agent_platform/
     domain/  application/  adapters/  runtime/  orchestration/  models/
-    tools/  security/  persistence/  api/  observability/  evals/
+    retrieval/  tools/  security/  persistence/  api/  observability/  evals/
 tests/{unit,integration,contract,evaluation,security}/
 evals/        # data only: versioned cases and results; the harness is src/agent_platform/evals/
 infra/compose/
