@@ -1,0 +1,58 @@
+"""Checks that the quotes in an answer really are in the passages they cite."""
+
+import re
+from collections.abc import Sequence
+from enum import StrEnum
+from typing import Annotated
+
+from pydantic import Field
+
+from agent_platform.domain.base import DomainModel
+from agent_platform.domain.passages import Passage
+
+
+class Quote(DomainModel):
+    # As the model sees it: the first passage is 1. It may be a number that was never given.
+    passage: int
+    text: Annotated[str, Field(max_length=4_000)]
+
+
+class QuoteProblem(StrEnum):
+    UNKNOWN_PASSAGE = "unknown_passage"
+    EMPTY = "empty"
+    NOT_FOUND = "not_found"
+
+
+def quote_problem(quote: Quote, passages: Sequence[Passage]) -> QuoteProblem | None:
+    """What is wrong with the quote, or None if its words are in the passage it cites.
+
+    Capitals, punctuation, and spacing may differ; words may not. Parts joined by "..." or
+    "…" must all appear, in order. This shows that a quote exists, not that it supports the
+    answer.
+    """
+    if quote.passage < 1 or quote.passage > len(passages):
+        return QuoteProblem.UNKNOWN_PASSAGE
+
+    passage = passages[quote.passage - 1]
+
+    parts = re.split(r"\.\.\.|…", quote.text)
+
+    quote_parts = [re.findall(r"\w+", part.lower()) for part in parts]
+    source = re.findall(r"\w+", passage.text.lower())
+
+    quote_parts = [part for part in quote_parts if part]
+
+    if not quote_parts:
+        return QuoteProblem.EMPTY
+
+    position = 0
+
+    for part in quote_parts:
+        for i in range(position, len(source) - len(part) + 1):
+            if source[i : i + len(part)] == part:
+                position = i + len(part)
+                break
+        else:
+            return QuoteProblem.NOT_FOUND
+
+    return None
