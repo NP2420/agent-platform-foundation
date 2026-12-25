@@ -89,3 +89,25 @@ def test_the_request_shows_the_model_numbered_passages_and_their_status() -> Non
 def test_every_failure_becomes_a_model_error(handler: Handler, message: str) -> None:
     with pytest.raises(ModelError, match=message):
         draft(handler)
+
+
+def digest(name: str) -> str:
+    tags = {
+        "models": [{"name": "other", "digest": "111"}, {"name": "small-model", "digest": "222"}]
+    }
+
+    async def run() -> str:
+        transport = httpx.MockTransport(lambda _: httpx.Response(200, json=tags))
+        async with httpx.AsyncClient(base_url="http://ollama", transport=transport) as client:
+            return await OllamaModel(client, name).digest()
+
+    return asyncio.run(run())
+
+
+def test_the_digest_identifies_the_weights() -> None:
+    assert digest("small-model") == "222"
+
+
+def test_a_model_that_was_never_pulled_has_no_digest() -> None:
+    with pytest.raises(ModelError, match="ollama pull missing"):
+        digest("missing")

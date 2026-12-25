@@ -1,8 +1,25 @@
 # Evaluation harness
 
-Experiments that produce numbers for the docs. They run from WSL, use only the Python standard library, and save raw JSONL under `evals/results/`. Results quoted in `docs/research/` should point at a file here.
+Experiments that produce numbers for the docs. They run from WSL and save raw results under `evals/results/`. Results quoted in `docs/research/` should point at a file here.
 
 Needs Ollama reachable at `OLLAMA_BASE_URL` (default `http://127.0.0.1:11434`).
+
+## Answer quality
+
+Asks every question in a case set, scores the answers, and saves a report per model.
+
+```bash
+uv run python -m agent_platform.evals --model qwen3:4b-q4_K_M --model nemotron-3-nano:4b
+```
+
+A case set is a folder with two files:
+
+- `cases.jsonl`: one question per line, with the facts a good answer states and the sections that support them. Both are lists of groups: every group is needed, and any one item in a group will do.
+- `corpus.json`: the documents, frozen at one commit so scores don't move when the docs do, and the files left out because they discuss the questions.
+
+`repo-docs` asks about this repository's own docs. Its answers were cross-checked by a second reviewer working only from the docs, but the owner hasn't verified them yet, so treat its scores as provisional. Each run saves a `.md` report and a `.json` file with every answer under `evals/results/`.
+
+**Limits.** Facts are matched as words, so "it isn't Pyright" counts as stating Pyright. Read the answers before trusting a small difference.
 
 ## context_scaling.py
 

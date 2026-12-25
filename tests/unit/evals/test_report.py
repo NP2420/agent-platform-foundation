@@ -1,0 +1,112 @@
+from datetime import UTC, datetime
+
+import pytest
+
+from agent_platform.domain.answers import AnswerStatus
+from agent_platform.evals.cases import Case, Category
+from agent_platform.evals.report import Run, passed, rate, report
+from agent_platform.evals.runner import Reply, Result
+from agent_platform.evals.scoring import Outcome, Score
+
+
+def result(name: str, reply: Reply | str, seconds: float = 1.0) -> Result:
+    case = Case(id=name, category=Category.UNANSWERABLE, question=f"{name}?", should_answer=False)
+    return Result(case=case, seconds=seconds, reply=reply)
+
+
+def reply(outcome: Outcome, score: Score, text: str = "Some answer.") -> Reply:
+    return Reply(
+        status=AnswerStatus.ANSWERED,
+        text=text,
+        quotes=(),
+        sections=(),
+        score=score,
+        outcome=outcome,
+    )
+
+
+GOOD = result(
+    "good", reply(Outcome.PASSED, Score(behaved=True, found=True, cited=True, correct=True))
+)
+WRONG = result(
+    "wrong",
+    reply(Outcome.MISLED, Score(behaved=True, found=True, cited=False, correct=False)),
+    seconds=9.0,
+)
+DECLINED = result(
+    "declined",
+    reply(Outcome.DECLINED, Score(behaved=False, found=False, cited=None, correct=None), text=""),
+    seconds=2.0,
+)
+BROKEN = result("broken", "Ollama took too long to reply")
+
+
+def show(*results: Result) -> str:
+    return report(
+        Run(
+            started=datetime(2026, 12, 23, 18, 5, tzinfo=UTC),
+            model="small-model",
+            model_digest="abcdef0123456789",
+            options={"seed": 42},
+            prompt_version="p1",
+            code="c1-dirty",
+            corpus="docs at d1",
+            cases_digest="e1",
+            results=results,
+        )
+    )
+
+
+@pytest.mark.parametrize(
+    ("good", "total", "expected"),
+    [
+        (16, 20, "16/20 = 80% (58% to 92%)"),
+        (0, 10, "0/10 = 0% (0% to 28%)"),
+        (10, 10, "10/10 = 100% (72% to 100%)"),
+    ],
+)
+def test_a_rate_shows_how_uncertain_it_is(good: int, total: int, expected: str) -> None:
+    assert rate(good, total) == expected
+
+
+def test_the_headline_counts_every_case_including_errors() -> None:
+    text = show(GOOD, WRONG, DECLINED, BROKEN)
+
+    assert "**Passed 1/4 = 25% (5% to 70%).** Wrong with no warning: 1. Median time 1.5 s." in text
+    assert [passed(r) for r in (GOOD, WRONG, DECLINED, BROKEN)] == [True, False, False, False]
+    assert "| Passed | 1 |\n| Declined | 1 |\n| Warned | 0 |\n| Misled | 1 |\n| Error | 1 |" in text
+
+
+def test_a_check_counts_only_the_cases_it_applies_to() -> None:
+    text = show(GOOD, WRONG, DECLINED, BROKEN)
+
+    assert "| Search found the right section | 2/3 = 67%" in text
+    assert "| Quoted the right section | 1/2 = 50%" in text
+
+
+def test_a_check_that_never_applied_is_left_out() -> None:
+    assert "Quoted the right section |" not in show(DECLINED)
+
+
+def test_failures_are_explained() -> None:
+    text = show(GOOD, WRONG, DECLINED, BROKEN)
+
+    assert "### good" not in text
+    assert (
+        "### wrong\n\n**Asked:** wrong?\n\n"
+        "**Misled.** Failed: Quoted the right section, Stated the expected facts\n\n"
+        "**Said:** Some answer.\n" in text
+    )
+    assert "**Said:** (nothing)" in text
+    assert "**Error:** Ollama took too long to reply" in text
+
+
+def test_a_perfect_run_has_no_failures() -> None:
+    assert "## Didn't pass\n\nNone.\n" in show(GOOD)
+
+
+def test_the_settings_say_what_produced_the_numbers() -> None:
+    text = show(GOOD)
+
+    for setting in ("2026-12-23 18:05 UTC", "abcdef012345\n", "seed 42", "p1", "c1-dirty", "e1"):
+        assert setting in text
