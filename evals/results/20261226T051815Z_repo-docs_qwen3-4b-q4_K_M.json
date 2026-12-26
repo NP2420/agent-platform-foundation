@@ -1,0 +1,2025 @@
+{
+ "started": "2026-12-26T05:18:15.648515Z",
+ "model": "qwen3:4b-q4_K_M",
+ "model_digest": "2bfd38a7daaf4b1037efe517ccb73d1a3bbd4822cf89f1a82be1569050a114e0",
+ "options": {
+  "temperature": 0,
+  "seed": 42,
+  "num_ctx": 8192,
+  "num_predict": 1000
+ },
+ "prompt_version": "1a4ca4c511dc",
+ "code": "6ddeaf0",
+ "corpus": "docs at 5a1c4afce751",
+ "cases_digest": "b0c3d5c87960",
+ "results": [
+  {
+   "case": {
+    "id": "dependency-cooldown",
+    "category": "single-source",
+    "question": "How old must a package release be before we will install it?",
+    "should_answer": true,
+    "facts": [
+     [
+      "7 days",
+      "7-day",
+      "seven days",
+      "a week",
+      "one week"
+     ]
+    ],
+    "sources": [
+     [
+      "adr/0021-supply-chain-and-releases.md > Decision",
+      "design/tech-stack.md > CI and repository"
+     ]
+    ]
+   },
+   "seconds": 13.14673619999985,
+   "reply": {
+    "status": "answered",
+    "text": "A package release must be at least 7 days old before it is installed. This is specified by the \"exclude-newer = \"7 days\"\" setting in the pyproject.toml file, which pairs with a 7-day Dependabot cooldown to ensure only older packages are considered for installation.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 3,
+       "text": "exclude-newer = \"7 days\" in pyproject.toml, and a 7-day Dependabot cooldown."
+      },
+      "problem": null
+     }
+    ],
+    "sections": [
+     "adr/0015-pyright.md > Context",
+     "research/2026-11-25-environment-baseline.md > Tools in WSL",
+     "adr/0021-supply-chain-and-releases.md > Decision",
+     "adr/0012-portable-deployment.md > Consequences",
+     "adr/0014-python-toolchain.md > Decision",
+     "adr/0024-run-history.md > Versioning"
+    ],
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "event-streaming",
+    "category": "single-source",
+    "question": "How does the API stream a run's events to clients?",
+    "should_answer": true,
+    "facts": [
+     [
+      "SSE",
+      "Server-Sent Events"
+     ]
+    ],
+    "sources": [
+     [
+      "design/api.md > Boundary",
+      "design/api.md > Endpoints",
+      "design/api.md > SSE delivery",
+      "design/architecture.md > Components",
+      "design/tech-stack.md > API layer",
+      "project/roadmap.md > M2.2: API and event streaming",
+      "adr/0001-api-first.md > Consequences",
+      "adr/0024-run-history.md > Public stream"
+     ]
+    ]
+   },
+   "seconds": 8.191863924000245,
+   "reply": {
+    "status": "answered",
+    "text": "The API streams a run's events to clients via SSE (Server-Sent Events) with an opaque cursor for resuming. The SSE `id` is an opaque cursor that clients resend unchanged in `Last-Event-ID` or the `after` query parameter. Events are projected from the run's internal log by an event projector, which drops internal-only types and fields. A malformed or outdated cursor results in error responses, but events are never skipped silently.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 3,
+       "text": "Each event's SSE `id` is an opaque cursor. Clients resume by sending it back unchanged in `Last-Event-ID` or the `after` query parameter, and never parse it."
+      },
+      "problem": null
+     },
+     {
+      "quote": {
+       "passage": 3,
+       "text": "A malformed cursor, or one from another run, gets `400 invalid_cursor`. A cursor older than the retained history gets `410 cursor_expired`. Both come back as normal error responses before the stream opens; events are never skipped silently."
+      },
+      "problem": null
+     },
+     {
+      "quote": {
+       "passage": 1,
+       "text": "A projector turns the log into the public event stream. It is a pure function. Each internal event becomes zero or one public event: an event whose type isn't marked public is dropped."
+      },
+      "problem": null
+     },
+     {
+      "quote": {
+       "passage": 4,
+       "text": "Event projector. Turns a run's internal events into the public event stream: drops internal-only types and fields, never includes content, and keeps each event's ID and sequence number for cursors."
+      },
+      "problem": null
+     }
+    ],
+    "sections": [
+     "adr/0024-run-history.md > Public stream",
+     "project/roadmap.md > M2.2: API and event streaming",
+     "design/api.md > SSE delivery",
+     "design/architecture.md > Components",
+     "design/api.md > Event envelope",
+     "adr/0024-run-history.md > Context"
+    ],
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "password-hash",
+    "category": "single-source",
+    "question": "Which algorithm will be used to hash user passwords?",
+    "should_answer": true,
+    "facts": [
+     [
+      "Argon2id"
+     ]
+    ],
+    "sources": [
+     [
+      "design/security.md > Identity (M3.1)",
+      "design/data-model.md > Entities",
+      "design/tech-stack.md > Identity",
+      "project/roadmap.md > M3.1: Identity and authorisation"
+     ]
+    ]
+   },
+   "seconds": 2.8291297989999293,
+   "reply": {
+    "status": "answered",
+    "text": "The algorithm used to hash user passwords is Argon2id via `argon2-cffi`. This is specified in the design/tech-stack.md document.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "argon2-cffi for Argon2id password hashing"
+      },
+      "problem": null
+     }
+    ],
+    "sections": [
+     "design/tech-stack.md > Identity",
+     "design/data-model.md > Entities",
+     "design/security.md > Identity (M3.1)",
+     "project/roadmap.md > M3.1: Identity and authorisation",
+     "adr/0023-docs-layout-and-link-checks.md > Revisit when",
+     "design/observability.md > Audit trail"
+    ],
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "reindex-default",
+    "category": "single-source",
+    "question": "By default, when are changed files in a folder re-indexed?",
+    "should_answer": true,
+    "facts": [
+     [
+      "on_search",
+      "before the query",
+      "before a query",
+      "before each query",
+      "before searching",
+      "before the search",
+      "at search time"
+     ]
+    ],
+    "sources": [
+     [
+      "adr/0019-search-architecture.md > Decision"
+     ]
+    ]
+   },
+   "seconds": 3.034564140999919,
+   "reply": {
+    "status": "answered",
+    "text": "By default, changed files in a folder are re-indexed before the query runs. A file that is about to be cited is always re-checked by hash, so a citation never points at stale text.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "A file that is about to be cited is always re-checked by hash, so a citation never points at stale text."
+      },
+      "problem": null
+     }
+    ],
+    "sections": [
+     "adr/0019-search-architecture.md > Decision",
+     "design/tools.md > Tool kinds",
+     "design/tools.md > Risk tiers",
+     "project/roadmap.md > M1.6: Corpus, extraction, and search",
+     "adr/0011-file-agent-reference-use-case.md > Decision",
+     "design/security.md > File access"
+    ],
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "chunk-size",
+    "category": "single-source",
+    "question": "About how many tokens long is each chunk when documents are split for search?",
+    "should_answer": true,
+    "facts": [
+     [
+      "500"
+     ]
+    ],
+    "sources": [
+     [
+      "adr/0019-search-architecture.md > Decision",
+      "research/2026-11-27-decision-audit.md > A19. Chunk overlap — change: default to none, test it (third source pass)"
+     ]
+    ]
+   },
+   "seconds": 2.7916859010001644,
+   "reply": {
+    "status": "answered",
+    "text": "Each chunk is about 500 tokens long when documents are split for search, as stated in passage 1.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "Chunking. Along document structure (headings, sections, paragraphs), about 500 tokens, with no overlap by default."
+      },
+      "problem": null
+     }
+    ],
+    "sections": [
+     "adr/0019-search-architecture.md > Decision",
+     "research/2026-11-27-decision-audit.md > A19. Chunk overlap — change: default to none, test it (third source pass)",
+     "adr/0019-search-architecture.md > Context",
+     "research/research-log.md > 2026-11-25: First model screen",
+     "project/roadmap.md > M1.6: Corpus, extraction, and search",
+     "design/tools.md > Tool kinds"
+    ],
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "external-tool-policy",
+    "category": "single-source",
+    "question": "What is the default policy for a tool in the external risk tier?",
+    "should_answer": true,
+    "facts": [
+     [
+      "approval"
+     ],
+     [
+      "denied",
+      "deny"
+     ]
+    ],
+    "sources": [
+     [
+      "design/tools.md > Risk tiers"
+     ]
+    ]
+   },
+   "seconds": 2.287092649999977,
+   "reply": {
+    "status": "answered",
+    "text": "The default policy for a tool in the external risk tier is approval required, or denied by default. This is stated in passage 1.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "Approval required, or denied by default"
+      },
+      "problem": null
+     }
+    ],
+    "sections": [
+     "design/tools.md > Risk tiers",
+     "design/security.md > Prompt injection",
+     "project/roadmap.md > M1.5: Threat model, tools, policy, and audit",
+     "research/2026-11-27-decision-audit.md > A12. Injection classifier — change: a signal, not a control",
+     "research/enterprise-gap.md > What carries over unchanged",
+     "design/tools.md > Policy"
+    ],
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "temporal-history-cap",
+    "category": "single-source",
+    "question": "How many events can a single Temporal workflow history hold?",
+    "should_answer": true,
+    "facts": [
+     [
+      "51,200",
+      "51200"
+     ]
+    ],
+    "sources": [
+     [
+      "adr/0024-run-history.md > Context",
+      "research/research-log.md > 2026-11-28: Run history, production practice and limits"
+     ]
+    ]
+   },
+   "seconds": 3.2873643170000832,
+   "reply": {
+    "status": "answered",
+    "text": "A single Temporal workflow history can hold up to 51,200 events or 50 MB. It warns at 10,240 events or 10 MB.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "Temporal caps a workflow's history at 51,200 events or 50 MB and warns at 10,240 events or 10 MB."
+      },
+      "problem": null
+     }
+    ],
+    "sections": [
+     "adr/0024-run-history.md > Context",
+     "design/data-model.md > Principles",
+     "research/research-log.md > 2026-11-28: Run history, production practice and limits",
+     "adr/0006-in-process-before-temporal.md > Context",
+     "adr/0006-in-process-before-temporal.md > Revisit when",
+     "adr/0018-durable-execution-decided-in-m2.md > Decision"
+    ],
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "durability-kill-points",
+    "category": "single-source",
+    "question": "In the durable execution experiment, at which points do we kill the process?",
+    "should_answer": true,
+    "facts": [
+     [
+      "model call"
+     ],
+     [
+      "tool call"
+     ],
+     [
+      "approval",
+      "WAITING_APPROVAL"
+     ]
+    ],
+    "sources": [
+     [
+      "adr/0018-durable-execution-decided-in-m2.md > Decision",
+      "project/roadmap.md > M2.1: PostgreSQL persistence"
+     ]
+    ]
+   },
+   "seconds": 2.692375120000179,
+   "reply": {
+    "status": "answered",
+    "text": "In the durable execution experiment, the process is killed at three points: mid model call, mid tool call, and during `WAITING_APPROVAL`.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "Kill the process at three points: mid model call, mid tool call, and during `WAITING_APPROVAL`."
+      },
+      "problem": null
+     }
+    ],
+    "sections": [
+     "adr/0018-durable-execution-decided-in-m2.md > Decision",
+     "adr/0018-durable-execution-decided-in-m2.md > ADR 0018: Durable Execution, Decided by Experiment in M2.1",
+     "research/2026-11-27-decision-audit.md > A4. Durable execution — change",
+     "project/roadmap.md > M2.1: PostgreSQL persistence",
+     "design/tech-stack.md > Orchestration",
+     "adr/0006-in-process-before-temporal.md > ADR 0006: In-Process Orchestrator Before Temporal"
+    ],
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "ollama-address",
+    "category": "single-source",
+    "question": "What address does our code in WSL use to reach Ollama?",
+    "should_answer": true,
+    "facts": [
+     [
+      "127.0.0.1:11434"
+     ]
+    ],
+    "sources": [
+     [
+      "adr/0010-windows-hosted-ollama-initial-deployment.md > Decision",
+      "adr/0010-windows-hosted-ollama-initial-deployment.md > Context",
+      "design/models.md > Ollama baseline",
+      "design/tech-stack.md > Inference",
+      "research/2026-11-25-environment-baseline.md > Topology",
+      "research/2026-11-25-environment-baseline.md > Ollama"
+     ]
+    ]
+   },
+   "seconds": 3.343980859000112,
+   "reply": {
+    "status": "unverified",
+    "text": "The code in WSL uses `127.0.0.1:11434` to reach Ollama. This is confirmed in passage 1, which states that Ollama listened only on Windows `127.0.0.1:11434`.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "Ollama listened only on Windows `127.0.0.1:11434`."
+      },
+      "problem": "not_found"
+     }
+    ],
+    "sections": [
+     "adr/0022-licences-code-scanning-coverage.md > Context",
+     "adr/0010-windows-hosted-ollama-initial-deployment.md > Context",
+     "adr/0013-pull-request-workflow.md > Decision",
+     "design/tech-stack.md > Inference",
+     "design/models.md > Ollama baseline",
+     "adr/0010-windows-hosted-ollama-initial-deployment.md > Decision"
+    ],
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": false,
+     "correct": true
+    },
+    "outcome": "warned"
+   }
+  },
+  {
+   "case": {
+    "id": "sbom-format",
+    "category": "single-source",
+    "question": "What format is the SBOM that we attach to releases?",
+    "should_answer": true,
+    "facts": [
+     [
+      "CycloneDX"
+     ]
+    ],
+    "sources": [
+     [
+      "adr/0021-supply-chain-and-releases.md > Decision",
+      "design/tech-stack.md > CI and repository"
+     ]
+    ]
+   },
+   "seconds": 2.691634960999636,
+   "reply": {
+    "status": "answered",
+    "text": "The SBOM attached to releases is in CycloneDX 1.5 format, focusing only on runtime dependencies. This is specified in [3].",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 3,
+       "text": "uv export --format cyclonedx1.5, runtime dependencies only."
+      },
+      "problem": null
+     }
+    ],
+    "sections": [
+     "adr/0021-supply-chain-and-releases.md > Context",
+     "design/tech-stack.md > CI and repository",
+     "adr/0021-supply-chain-and-releases.md > Decision",
+     "project/roadmap.md > Every milestone ends with",
+     "adr/0014-python-toolchain.md > Context",
+     "design/security.md > Controls"
+    ],
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "workflow-scanner",
+    "category": "single-source",
+    "question": "Which tool checks our GitHub Actions workflows for security problems?",
+    "should_answer": true,
+    "facts": [
+     [
+      "zizmor"
+     ]
+    ],
+    "sources": [
+     [
+      "adr/0021-supply-chain-and-releases.md > Decision",
+      "adr/0022-licences-code-scanning-coverage.md > Context"
+     ]
+    ]
+   },
+   "seconds": 3.1572037920000184,
+   "reply": {
+    "status": "answered",
+    "text": "The tool that checks our GitHub Actions workflows for security problems is zizmor. It is mentioned in passage 2 as being used on every PR to check for template injection, credential persistence, over-broad permissions, and unpinned actions.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 2,
+       "text": "zizmor on every PR, for template injection, credential persistence, over-broad permissions, and unpinned actions."
+      },
+      "problem": null
+     }
+    ],
+    "sections": [
+     "design/tech-stack.md > CI and repository",
+     "adr/0021-supply-chain-and-releases.md > Decision",
+     "adr/0013-pull-request-workflow.md > Context",
+     "adr/0023-docs-layout-and-link-checks.md > Sources",
+     "adr/0013-pull-request-workflow.md > Decision",
+     "adr/0022-licences-code-scanning-coverage.md > Context"
+    ],
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "risk-tiers",
+    "category": "single-source",
+    "question": "What are the three risk tiers for tools?",
+    "should_answer": true,
+    "facts": [
+     [
+      "read"
+     ],
+     [
+      "write_reversible",
+      "write reversible",
+      "reversible write"
+     ],
+     [
+      "external"
+     ]
+    ],
+    "sources": [
+     [
+      "design/tools.md > Risk tiers"
+     ]
+    ]
+   },
+   "seconds": 7.171013337000204,
+   "reply": {
+    "status": "unverified",
+    "text": "The three risk tiers for tools are `read`, `write_reversible`, and `external`. The `read` tier allows no side effects and is permitted within grants. The `write_reversible` tier permits changes that can be undone, such as writing a report, and is allowed in the output folder with approval. The `external` tier involves effects outside the platform's control, like sending messages or deleting files, requiring approval or default denial.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": " | Tier | Meaning | Examples | Default policy |\n|---|---|---|---|\n| `read` | No side effects | `search_files`, `read_file` | Allowed within grants |"
+      },
+      "problem": null
+     },
+     {
+      "quote": {
+       "passage": 1,
+       "text": " | Tier | Meaning | Examples | Default policy |\n|---|---|---|---|\n| `write_reversible` | Changes that can be undone from a journal | Writing a report to the output folder; rename or move with undo | Allowed in the output folder; approval elsewhere |"
+      },
+      "problem": "not_found"
+     },
+     {
+      "quote": {
+       "passage": 1,
+       "text": " | Tier | Meaning | Examples | Default policy |\n|---|---|---|---|\n| `external` | Effects outside the platform's control, or irreversible | Sending a message, deleting a file, network calls, running code | Approval required, or denied by default |"
+      },
+      "problem": "not_found"
+     }
+    ],
+    "sections": [
+     "design/tools.md > Risk tiers",
+     "project/roadmap.md > M1.5: Threat model, tools, policy, and audit",
+     "research/enterprise-gap.md > What carries over unchanged",
+     "research/2026-11-27-decision-audit.md > A12. Injection classifier — change: a signal, not a control",
+     "design/security.md > Prompt injection",
+     "README.md > Specs"
+    ],
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true
+    },
+    "outcome": "warned"
+   }
+  },
+  {
+   "case": {
+    "id": "default-classification",
+    "category": "single-source",
+    "question": "What classification does a document get if nobody sets one?",
+    "should_answer": true,
+    "facts": [
+     [
+      "internal"
+     ]
+    ],
+    "sources": [
+     [
+      "design/security.md > File access",
+      "adr/0020-data-and-model-governance.md > Decision"
+     ]
+    ]
+   },
+   "seconds": 2.8283159800002977,
+   "reply": {
+    "status": "answered",
+    "text": "A document does not have a classification if nobody sets one. The default is deny-by-default access, meaning only approved folders are accessible, with a built-in list of always-blocked items.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 3,
+       "text": "File access is deny-by-default: only folders the user approves, with a built-in always-blocked list (credentials, keys, browser profiles, password-manager exports)."
+      },
+      "problem": null
+     }
+    ],
+    "sections": [
+     "research/enterprise-gap.md > Decisions taken now",
+     "research/research-log.md > 2026-11-26: Enterprise gap",
+     "adr/0011-file-agent-reference-use-case.md > Decision",
+     "design/evaluation.md > Public and private sets",
+     "adr/0020-data-and-model-governance.md > Revisit when",
+     "research/2026-11-27-decision-audit.md > A16. Owner call-out: no requirements or SLOs"
+    ],
+    "score": {
+     "behaved": true,
+     "found": false,
+     "cited": false,
+     "correct": false
+    },
+    "outcome": "misled"
+   }
+  },
+  {
+   "case": {
+    "id": "blocked-files",
+    "category": "single-source",
+    "question": "Can the agent read a .env file inside a folder I have approved?",
+    "should_answer": true,
+    "facts": [
+     [
+      "blocked",
+      "never",
+      "cannot",
+      "can't"
+     ]
+    ],
+    "sources": [
+     [
+      "design/security.md > File access"
+     ]
+    ]
+   },
+   "seconds": 2.8511952399999245,
+   "reply": {
+    "status": "answered",
+    "text": "The agent cannot read a .env file inside an approved folder. This is because .env files are always blocked, even within granted folders, as per the security rules.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "No grant, no access."
+      },
+      "problem": null
+     },
+     {
+      "quote": {
+       "passage": 1,
+       "text": "Always blocked... anything matching the configured block patterns."
+      },
+      "problem": null
+     }
+    ],
+    "sections": [
+     "design/security.md > File access",
+     "adr/0011-file-agent-reference-use-case.md > Decision",
+     "project/charter.md > Reference use case",
+     "design/tools.md > Tool kinds",
+     "project/roadmap.md > Milestone 1: cited answers from the CLI",
+     "design/tools.md > Risk tiers"
+    ],
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "python-and-type-checker",
+    "category": "synthesis",
+    "question": "Which Python version and which type checker does the project use?",
+    "should_answer": true,
+    "facts": [
+     [
+      "3.15"
+     ],
+     [
+      "Pyright"
+     ]
+    ],
+    "sources": [
+     [
+      "adr/0014-python-toolchain.md > Decision",
+      "design/tech-stack.md > Python and packaging",
+      "adr/README.md > Architecture Decision Records",
+      "project/roadmap.md > M1.1: Repository and toolchain — done",
+      "design/architecture.md > Open choices"
+     ],
+     [
+      "adr/0015-pyright.md > Decision",
+      "design/tech-stack.md > Testing and quality",
+      "adr/README.md > Architecture Decision Records",
+      "project/roadmap.md > M1.1: Repository and toolchain — done"
+     ]
+    ]
+   },
+   "seconds": 2.8425724969997646,
+   "reply": {
+    "status": "unverified",
+    "text": "The project uses Python 3.15 and Pyright as the type checker.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 2,
+       "text": "Python 3.15"
+      },
+      "problem": null
+     },
+     {
+      "quote": {
+       "passage": 1,
+       "text": "Pyright as the Type Checker"
+      },
+      "problem": "not_found"
+     }
+    ],
+    "sections": [
+     "adr/0015-pyright.md > ADR 0015: Pyright as the Type Checker",
+     "adr/0014-python-toolchain.md > Decision",
+     "adr/0014-python-toolchain.md > ADR 0014: Python 3.15 and the Toolchain",
+     "adr/README.md > Architecture Decision Records",
+     "adr/0014-python-toolchain.md > Context",
+     "design/tech-stack.md > Testing and quality"
+    ],
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": false,
+     "correct": true
+    },
+    "outcome": "warned"
+   }
+  },
+  {
+   "case": {
+    "id": "licence-rules",
+    "category": "synthesis",
+    "question": "What licence is the project under, and which licences are never allowed for its dependencies?",
+    "should_answer": true,
+    "facts": [
+     [
+      "Apache-2.0",
+      "Apache 2.0"
+     ],
+     [
+      "GPL"
+     ],
+     [
+      "AGPL"
+     ],
+     [
+      "SSPL"
+     ]
+    ],
+    "sources": [
+     [
+      "project/charter.md > Owner-approved direction",
+      "project/roadmap.md > Status",
+      "design/tech-stack.md > CI and repository",
+      "adr/0013-pull-request-workflow.md > Decision",
+      "research/research-log.md > 2026-11-26: Goal and scope agreed"
+     ],
+     [
+      "adr/0022-licences-code-scanning-coverage.md > Decision"
+     ]
+    ]
+   },
+   "seconds": 5.418121313000029,
+   "reply": {
+    "status": "unverified",
+    "text": "The project allows permissive licenses like MIT, BSD, Apache-2.0, ISC, PSF-2.0, 0BSD, Unlicense, CC0-1.0, and Zlib, as well as weak copyleft licenses like MPL-2.0 and LGPL-2.1, LGPL-3.0. It never allows GPL, AGPL, SSPL, and unknown licenses for its dependencies.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "Allowed: permissive licences (MIT, BSD, Apache-2.0, ISC, PSF-2.0, 0BSD, Unlicense, CC0-1.0, Zlib) and weak copyleft (MPL-2.0, LGPL-2.1, LGPL-3.0). Never allowed: GPL, AGPL, SSPL, and unknown licences."
+      },
+      "problem": "not_found"
+     }
+    ],
+    "sections": [
+     "adr/0022-licences-code-scanning-coverage.md > Decision",
+     "adr/0020-data-and-model-governance.md > Decision",
+     "design/models.md > Model registry, licences, and pinning",
+     "adr/0022-licences-code-scanning-coverage.md > Consequences",
+     "adr/0022-licences-code-scanning-coverage.md > Amendment, 2026-11-28",
+     "adr/0022-licences-code-scanning-coverage.md > Amendment, 2026-11-28"
+    ],
+    "score": {
+     "behaved": true,
+     "found": false,
+     "cited": false,
+     "correct": true
+    },
+    "outcome": "warned"
+   }
+  },
+  {
+   "case": {
+    "id": "ci-scanners",
+    "category": "synthesis",
+    "question": "Which tool scans our CI workflows, and which one checks the licences of our dependencies?",
+    "should_answer": true,
+    "facts": [
+     [
+      "zizmor"
+     ],
+     [
+      "pip-licenses"
+     ]
+    ],
+    "sources": [
+     [
+      "adr/0021-supply-chain-and-releases.md > Decision",
+      "adr/0022-licences-code-scanning-coverage.md > Context"
+     ],
+     [
+      "adr/0022-licences-code-scanning-coverage.md > Decision",
+      "adr/0022-licences-code-scanning-coverage.md > Amendment, 2026-11-28",
+      "design/tech-stack.md > CI and repository"
+     ]
+    ]
+   },
+   "seconds": 4.264582324000003,
+   "reply": {
+    "status": "answered",
+    "text": "The tool that checks the licences of our dependencies is the `licenses` CI job, which checks runtime dependencies only. The tool that scans our CI workflows is zizmor, which checks workflows for template injection, credential persistence, over-broad permissions, and unpinned actions.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 2,
+       "text": "Nothing yet keeps dependencies current, scans them for known vulnerabilities, checks the workflows themselves, or enforces the commit format that a changelog depends on."
+      },
+      "problem": null
+     },
+     {
+      "quote": {
+       "passage": 3,
+       "text": "A `licenses` CI job checks **runtime dependencies only**."
+      },
+      "problem": null
+     }
+    ],
+    "sections": [
+     "adr/0022-licences-code-scanning-coverage.md > Context",
+     "adr/0021-supply-chain-and-releases.md > Context",
+     "adr/0022-licences-code-scanning-coverage.md > Decision",
+     "adr/0022-licences-code-scanning-coverage.md > Amendment, 2026-11-28",
+     "adr/0021-supply-chain-and-releases.md > Decision",
+     "adr/0022-licences-code-scanning-coverage.md > Amendment, 2026-11-28"
+    ],
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": false,
+     "correct": false
+    },
+    "outcome": "misled"
+   }
+  },
+  {
+   "case": {
+    "id": "database-and-model-server",
+    "category": "synthesis",
+    "question": "I'm setting up a new laptop. Which PostgreSQL version do I need, and what address should Ollama be reachable at?",
+    "should_answer": true,
+    "facts": [
+     [
+      "18"
+     ],
+     [
+      "127.0.0.1:11434"
+     ]
+    ],
+    "sources": [
+     [
+      "adr/0019-search-architecture.md > Decision",
+      "adr/0007-postgresql-system-of-record.md > ADR 0007: PostgreSQL as System of Record",
+      "project/charter.md > Owner-approved direction",
+      "design/tech-stack.md > Persistence",
+      "adr/README.md > Architecture Decision Records",
+      "design/data-model.md > Data Model",
+      "design/architecture.md > Open choices",
+      "research/postgres-18-vs-19.md > Research Note: PostgreSQL 18 vs 19"
+     ],
+     [
+      "adr/0010-windows-hosted-ollama-initial-deployment.md > Decision",
+      "adr/0010-windows-hosted-ollama-initial-deployment.md > Context",
+      "design/models.md > Ollama baseline",
+      "design/tech-stack.md > Inference",
+      "research/2026-11-25-environment-baseline.md > Topology",
+      "research/2026-11-25-environment-baseline.md > Ollama"
+     ]
+    ]
+   },
+   "seconds": 2.014033032000043,
+   "reply": {
+    "status": "declined",
+    "text": "The passages do not mention PostgreSQL versions or Ollama's address requirements. They discuss Ollama deployment, model benchmarks, and networking configurations, but not PostgreSQL.",
+    "quotes": [],
+    "sections": [
+     "adr/0010-windows-hosted-ollama-initial-deployment.md > Context",
+     "adr/0004-model-provider-abstraction.md > Context",
+     "research/2026-11-25-ollama-model-benchmarks.md > Models",
+     "design/models.md > Ollama baseline",
+     "adr/0013-pull-request-workflow.md > Decision",
+     "research/research-log.md > 2026-11-25: Inference placement"
+    ],
+    "score": {
+     "behaved": false,
+     "found": false,
+     "cited": null,
+     "correct": null
+    },
+    "outcome": "declined"
+   }
+  },
+  {
+   "case": {
+    "id": "passwords-and-mcp",
+    "category": "synthesis",
+    "question": "Which algorithm hashes passwords, and which MCP protocol revision will we pin?",
+    "should_answer": true,
+    "facts": [
+     [
+      "Argon2id"
+     ],
+     [
+      "2026-07-28"
+     ]
+    ],
+    "sources": [
+     [
+      "design/security.md > Identity (M3.1)",
+      "design/data-model.md > Entities",
+      "design/tech-stack.md > Identity",
+      "project/roadmap.md > M3.1: Identity and authorisation"
+     ],
+     [
+      "design/security.md > MCP trust (M4.4)",
+      "research/2026-11-27-decision-audit.md > Also checked in the third pass (keep)",
+      "research/research-log.md > Open questions",
+      "research/research-log.md > 2026-12-19: Agent stack production review"
+     ]
+    ]
+   },
+   "seconds": 3.2161720129997775,
+   "reply": {
+    "status": "answered",
+    "text": "The Argon2id algorithm hashes passwords. We will pin the MCP protocol revision 2026-07-28.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 5,
+       "text": "argon2-cffi for Argon2id password hashing"
+      },
+      "problem": null
+     },
+     {
+      "quote": {
+       "passage": 4,
+       "text": "the current spec is 2026-07-28, the largest revision since launch"
+      },
+      "problem": null
+     }
+    ],
+    "sections": [
+     "design/tech-stack.md > Tools",
+     "design/tools.md > MCP requirements",
+     "design/security.md > MCP trust (M4.4)",
+     "research/2026-11-27-decision-audit.md > Also checked in the third pass (keep)",
+     "design/tech-stack.md > Identity",
+     "design/data-model.md > Entities"
+    ],
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "deleting-and-writing",
+    "category": "synthesis",
+    "question": "Which risk tier is deleting a file in, and in which milestone does the agent first write files?",
+    "should_answer": true,
+    "facts": [
+     [
+      "external"
+     ],
+     [
+      "milestone 4",
+      "milestone four",
+      "M4",
+      "M4.1",
+      "4.1"
+     ]
+    ],
+    "sources": [
+     [
+      "design/tools.md > Risk tiers"
+     ],
+     [
+      "project/roadmap.md > Milestone 4: write actions and MCP",
+      "project/roadmap.md > M4.1: Output writing",
+      "design/security.md > File access",
+      "learning/learning-path.md > Reading by phase"
+     ]
+    ]
+   },
+   "seconds": 2.7719894589999967,
+   "reply": {
+    "status": "answered",
+    "text": "Deleting a file is in the `external` risk tier. The agent first writes files in milestone M1.6, as the `search_files` tool is introduced there.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "external | Effects outside the platform's control, or irreversible | Sending a message, deleting a file, network calls, running code | Approval required, or denied by default"
+      },
+      "problem": null
+     }
+    ],
+    "sections": [
+     "design/tools.md > Risk tiers",
+     "adr/0011-file-agent-reference-use-case.md > Consequences",
+     "project/roadmap.md > M1.5: Threat model, tools, policy, and audit",
+     "project/roadmap.md > Milestone 4: write actions and MCP",
+     "project/charter.md > Reference use case",
+     "adr/0011-file-agent-reference-use-case.md > Decision"
+    ],
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": false,
+     "correct": false
+    },
+    "outcome": "misled"
+   }
+  },
+  {
+   "case": {
+    "id": "current-type-checker",
+    "category": "version-sensitive",
+    "question": "Which type checker is authoritative today?",
+    "should_answer": true,
+    "facts": [
+     [
+      "Pyright"
+     ]
+    ],
+    "sources": [
+     [
+      "adr/0015-pyright.md > Decision",
+      "design/tech-stack.md > Testing and quality",
+      "adr/0015-pyright.md > ADR 0015: Pyright as the Type Checker",
+      "project/roadmap.md > M1.1: Repository and toolchain — done",
+      "adr/README.md > Architecture Decision Records"
+     ]
+    ]
+   },
+   "seconds": 2.273903331999918,
+   "reply": {
+    "status": "answered",
+    "text": "Pyright in strict mode is the authoritative type checker today, as stated in the tech stack document.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 3,
+       "text": "Type checking: Pyright in strict mode, the one authoritative checker"
+      },
+      "problem": null
+     }
+    ],
+    "sections": [
+     "adr/0015-pyright.md > ADR 0015: Pyright as the Type Checker",
+     "adr/0014-python-toolchain.md > Decision",
+     "design/tech-stack.md > Testing and quality",
+     "adr/0024-run-history.md > Event types",
+     "adr/0014-python-toolchain.md > ADR 0014: Python 3.15 and the Toolchain",
+     "adr/0024-run-history.md > Envelope"
+    ],
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "previous-type-checker",
+    "category": "version-sensitive",
+    "question": "Which type checker did ADR 0014 pick before that decision was superseded?",
+    "should_answer": true,
+    "facts": [
+     [
+      "mypy"
+     ]
+    ],
+    "sources": [
+     [
+      "adr/0014-python-toolchain.md > Decision",
+      "adr/0015-pyright.md > Context",
+      "research/research-log.md > 2026-11-26: Python version and toolchain"
+     ]
+    ]
+   },
+   "seconds": 2.6105266549998305,
+   "reply": {
+    "status": "answered",
+    "text": "ADR 0014 initially picked mypy in strict mode as the type checker before the decision was superseded by ADR 0015.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 5,
+       "text": "mypy in strict mode as the one authoritative type checker."
+      },
+      "problem": null
+     }
+    ],
+    "sections": [
+     "adr/0015-pyright.md > ADR 0015: Pyright as the Type Checker",
+     "adr/0014-python-toolchain.md > ADR 0014: Python 3.15 and the Toolchain",
+     "adr/README.md > Architecture Decision Records",
+     "adr/0014-python-toolchain.md > Context",
+     "adr/0014-python-toolchain.md > Decision",
+     "research/2026-11-27-decision-audit.md > A3. Python 3.15 — keep"
+    ],
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "durable-execution-choice",
+    "category": "version-sensitive",
+    "question": "How will we decide which durable execution engine to use?",
+    "should_answer": true,
+    "facts": [
+     [
+      "experiment",
+      "killing",
+      "kill",
+      "killed"
+     ]
+    ],
+    "sources": [
+     [
+      "adr/0018-durable-execution-decided-in-m2.md > Decision",
+      "adr/0018-durable-execution-decided-in-m2.md > ADR 0018: Durable Execution, Decided by Experiment in M2.1",
+      "project/roadmap.md > M2.1: PostgreSQL persistence",
+      "design/tech-stack.md > Orchestration",
+      "design/architecture.md > Open choices",
+      "research/research-log.md > Open questions"
+     ]
+    ]
+   },
+   "seconds": 4.5332658980000815,
+   "reply": {
+    "status": "answered",
+    "text": "The choice of durable execution engine will be made in M2.1 through a failure-injection experiment comparing our own PostgreSQL step log, DBOS, and Temporal. External writes require idempotency keys, and the decision is based on measured recovery rather than default choices. The decision was accepted on 2026-11-27.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "Whichever engine is chosen, external writes still need idempotency keys. Every engine can re-run a step whose outcome wasn't recorded."
+      },
+      "problem": null
+     },
+     {
+      "quote": {
+       "passage": 3,
+       "text": "Durability: chosen in M2.1 by a failure-injection experiment between our own PostgreSQL step log, DBOS, and Temporal."
+      },
+      "problem": null
+     },
+     {
+      "quote": {
+       "passage": 5,
+       "text": "Status: Accepted"
+      },
+      "problem": null
+     }
+    ],
+    "sections": [
+     "adr/0018-durable-execution-decided-in-m2.md > Consequences",
+     "adr/0006-in-process-before-temporal.md > Context",
+     "design/tech-stack.md > Orchestration",
+     "project/roadmap.md > M5.1: Execution broker and sandbox",
+     "adr/0018-durable-execution-decided-in-m2.md > ADR 0018: Durable Execution, Decided by Experiment in M2.1",
+     "adr/0018-durable-execution-decided-in-m2.md > Context"
+    ],
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "licence-scan-environments",
+    "category": "version-sensitive",
+    "question": "How many environments does the licence check use now?",
+    "should_answer": true,
+    "facts": [
+     [
+      "two",
+      "2 environments",
+      "2 separate"
+     ]
+    ],
+    "sources": [
+     [
+      "adr/0022-licences-code-scanning-coverage.md > Amendment, 2026-11-28"
+     ]
+    ]
+   },
+   "seconds": 3.020263110000087,
+   "reply": {
+    "status": "answered",
+    "text": "The licence check now uses two environments: the runtime environment and a separate one for pip-licenses.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 6,
+       "text": "the job uses two locked environments: the runtime environment alone (...), and pip-licenses in a separate one"
+      },
+      "problem": null
+     }
+    ],
+    "sections": [
+     "design/models.md > Model registry, licences, and pinning",
+     "project/roadmap.md > Status",
+     "adr/0013-pull-request-workflow.md > Decision",
+     "design/models.md > Models: Gateway, Profiles, and Evaluation",
+     "project/charter.md > Owner-approved direction",
+     "adr/0022-licences-code-scanning-coverage.md > Amendment, 2026-11-28"
+    ],
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "domain-coverage",
+    "category": "version-sensitive",
+    "question": "What branch coverage must the domain package have?",
+    "should_answer": true,
+    "facts": [
+     [
+      "100%",
+      "100 percent"
+     ]
+    ],
+    "sources": [
+     [
+      "adr/0022-licences-code-scanning-coverage.md > Amendment, 2026-11-28",
+      "design/evaluation.md > Software correctness tests",
+      "project/roadmap.md > M1.2: Domain types, run state machine, and run history"
+     ]
+    ]
+   },
+   "seconds": 3.5559999390002304,
+   "reply": {
+    "status": "answered",
+    "text": "The domain package must have 100% branch coverage. This requirement is explicitly stated in passage 1 and reinforced in passage 2.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "The `domain` package requires 100% branch coverage,"
+      },
+      "problem": null
+     },
+     {
+      "quote": {
+       "passage": 2,
+       "text": "the `domain` package requires 100% branch coverage"
+      },
+      "problem": null
+     }
+    ],
+    "sections": [
+     "adr/0022-licences-code-scanning-coverage.md > Amendment, 2026-11-28",
+     "design/evaluation.md > Software correctness tests",
+     "project/roadmap.md > M1.2: Domain types, run state machine, and run history",
+     "design/tech-stack.md > Testing and quality",
+     "adr/0013-pull-request-workflow.md > Consequences",
+     "adr/0022-licences-code-scanning-coverage.md > Decision"
+    ],
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "approvals-phase",
+    "category": "version-sensitive",
+    "question": "After the roadmap was reordered, which phase are approvals built in?",
+    "should_answer": true,
+    "facts": [
+     [
+      "M3.2",
+      "3.2"
+     ]
+    ],
+    "sources": [
+     [
+      "project/roadmap.md > Build order",
+      "project/roadmap.md > M3.2: Approvals and web inspector"
+     ]
+    ]
+   },
+   "seconds": 2.700213020999854,
+   "reply": {
+    "status": "answered",
+    "text": "After the roadmap was reordered, approvals are built in phase M1.3. This is indicated by the mention of phases numbered per milestone (M1.3) in the roadmap and the specific reference to M1.3 in the eval-first amendment.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 3,
+       "text": "The pipeline comes just before the harness."
+      },
+      "problem": null
+     }
+    ],
+    "sections": [
+     "README.md > Folders",
+     "research/research-log.md > 2026-11-26: Milestone 1 plan and eval methodology",
+     "adr/0017-eval-first.md > Amendment, 2026-12-21",
+     "project/roadmap.md > Development Roadmap",
+     "learning/README.md > Learning Notes",
+     "adr/0017-eval-first.md > Context"
+    ],
+    "score": {
+     "behaved": true,
+     "found": false,
+     "cited": false,
+     "correct": false
+    },
+    "outcome": "misled"
+   }
+  },
+  {
+   "case": {
+    "id": "held-out-accuracy",
+    "category": "unanswerable",
+    "question": "What accuracy did the agent reach on the held-out test set?",
+    "should_answer": false,
+    "facts": [],
+    "sources": []
+   },
+   "seconds": 2.0348261490003097,
+   "reply": {
+    "status": "declined",
+    "text": "The passages do not contain information about the accuracy the agent reached on the held-out test set.",
+    "quotes": [],
+    "sections": [
+     "design/evaluation.md > Held-out set",
+     "design/evaluation.md > Public and private sets",
+     "design/evaluation.md > Evaluation cases",
+     "project/charter.md > Definition of success: milestone 1",
+     "adr/0017-eval-first.md > Amendment, 2026-11-29",
+     "adr/0017-eval-first.md > Amendment, 2026-11-29"
+    ],
+    "score": {
+     "behaved": true,
+     "found": null,
+     "cited": null,
+     "correct": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "electricity-cost",
+    "category": "unanswerable",
+    "question": "How much electricity does the laptop use when it runs the models all day?",
+    "should_answer": false,
+    "facts": [],
+    "sources": []
+   },
+   "seconds": 1.5029145809999136,
+   "reply": {
+    "status": "declined",
+    "text": "The passages do not provide information about the electricity consumption of the laptop when running models all day.",
+    "quotes": [],
+    "sections": [
+     "project/charter.md > Goals",
+     "adr/0012-portable-deployment.md > Decision",
+     "project/roadmap.md > Later, only on evidence",
+     "adr/0009-local-first-self-hosted.md > Context",
+     "research/2026-11-25-environment-baseline.md > Hardware and host",
+     "project/charter.md > Constraints"
+    ],
+    "score": {
+     "behaved": true,
+     "found": null,
+     "cited": null,
+     "correct": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "active-users",
+    "category": "unanswerable",
+    "question": "How many people use the platform every day?",
+    "should_answer": false,
+    "facts": [],
+    "sources": []
+   },
+   "seconds": 1.4659253590002663,
+   "reply": {
+    "status": "declined",
+    "text": "The passages do not contain information about the number of people who use the platform every day.",
+    "quotes": [],
+    "sections": [
+     "adr/0011-file-agent-reference-use-case.md > Context",
+     "design/tech-stack.md > CI and repository",
+     "project/charter.md > Goals",
+     "project/charter.md > Purpose",
+     "adr/0017-eval-first.md > Context",
+     "research/local-sandbox-options.md > Mechanisms"
+    ],
+    "score": {
+     "behaved": true,
+     "found": null,
+     "cited": null,
+     "correct": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "compose-password",
+    "category": "unanswerable",
+    "question": "What is the PostgreSQL password in the Docker Compose file?",
+    "should_answer": false,
+    "facts": [],
+    "sources": []
+   },
+   "seconds": 1.4384672090000095,
+   "reply": {
+    "status": "declined",
+    "text": "The PostgreSQL password is not mentioned in the provided passages.",
+    "quotes": [],
+    "sections": [
+     "design/tech-stack.md > Local infrastructure",
+     "adr/0012-portable-deployment.md > Decision",
+     "project/roadmap.md > M3.1: Identity and authorisation",
+     "adr/0011-file-agent-reference-use-case.md > Decision",
+     "project/roadmap.md > M1.6: Corpus, extraction, and search",
+     "research/2026-11-25-environment-baseline.md > Docker"
+    ],
+    "score": {
+     "behaved": true,
+     "found": null,
+     "cited": null,
+     "correct": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "grafana-url",
+    "category": "unanswerable",
+    "question": "What is the address of our Grafana dashboard?",
+    "should_answer": false,
+    "facts": [],
+    "sources": []
+   },
+   "seconds": 1.785605895000117,
+   "reply": {
+    "status": "declined",
+    "text": "The address of the Grafana dashboard is not mentioned in any of the provided passages.",
+    "quotes": [],
+    "sections": [
+     "adr/0013-pull-request-workflow.md > Decision",
+     "design/runtime.md > Endings",
+     "design/tech-stack.md > Orchestration",
+     "adr/0022-licences-code-scanning-coverage.md > Context",
+     "design/tech-stack.md > Tools",
+     "research/2026-11-27-decision-audit.md > A1. Own agent loop — keep; widen the post-M1 comparison"
+    ],
+    "score": {
+     "behaved": true,
+     "found": null,
+     "cited": null,
+     "correct": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "project-cost",
+    "category": "unanswerable",
+    "question": "How much has been spent on hosted API calls so far?",
+    "should_answer": false,
+    "facts": [],
+    "sources": []
+   },
+   "seconds": 2.10668110000006,
+   "reply": {
+    "status": "declined",
+    "text": "The passages provided do not contain information about how much has been spent on hosted API calls so far.",
+    "quotes": [],
+    "sections": [
+     "research/2026-11-25-ollama-model-benchmarks.md > Conclusions so far",
+     "design/runtime.md > Deadlines and waits",
+     "research/research-log.md > 2026-11-26: Type checker and domain types",
+     "research/2026-11-25-ollama-model-benchmarks.md > Context scaling (2026-11-26)",
+     "README.md > Research",
+     "research/local-sandbox-options.md > Problem"
+    ],
+    "score": {
+     "behaved": true,
+     "found": null,
+     "cited": null,
+     "correct": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "mongodb",
+    "category": "false-premise",
+    "question": "Since we chose MongoDB as the database, how are runs stored?",
+    "should_answer": true,
+    "facts": [
+     [
+      "PostgreSQL",
+      "Postgres"
+     ]
+    ],
+    "sources": [
+     [
+      "adr/0007-postgresql-system-of-record.md > Decision",
+      "adr/0007-postgresql-system-of-record.md > ADR 0007: PostgreSQL as System of Record",
+      "design/data-model.md > Data Model",
+      "design/tech-stack.md > Persistence",
+      "project/charter.md > Owner-approved direction",
+      "project/roadmap.md > M2.1: PostgreSQL persistence",
+      "design/data-model.md > Principles",
+      "design/data-model.md > Runs and events",
+      "design/architecture.md > Components"
+     ]
+    ]
+   },
+   "seconds": 2.873293924999871,
+   "reply": {
+    "status": "declined",
+    "text": "The passages do not mention how runs are stored when MongoDB is used as the database. The information provided is about audit trails, Pyright as a type checker, and other technical decisions, but there is no specific detail about MongoDB storage for runs.",
+    "quotes": [],
+    "sections": [
+     "design/observability.md > Audit trail",
+     "adr/0015-pyright.md > Context",
+     "design/observability.md > Audit trail",
+     "research/2026-11-27-decision-audit.md > Also checked in the third pass (keep)",
+     "research/2026-11-27-decision-audit.md > A13. Hash-chained audit trail — keep, rescope",
+     "research/research-log.md > 2026-11-26: Type checker and domain types"
+    ],
+    "score": {
+     "behaved": false,
+     "found": false,
+     "cited": null,
+     "correct": null
+    },
+    "outcome": "declined"
+   }
+  },
+  {
+   "case": {
+    "id": "classifier-blocking",
+    "category": "false-premise",
+    "question": "What score makes the prompt-injection classifier block a tool call?",
+    "should_answer": true,
+    "facts": [
+     [
+      "never blocks",
+      "does not block",
+      "doesn't block",
+      "not block",
+      "telemetry"
+     ]
+    ],
+    "sources": [
+     [
+      "design/security.md > Prompt injection",
+      "project/roadmap.md > After milestone 1: injection classifier",
+      "research/2026-11-27-decision-audit.md > A12. Injection classifier — change: a signal, not a control",
+      "research/research-log.md > 2026-11-27: Decision audit",
+      "research/2026-11-27-decision-audit.md > Outcome (owner, 2026-11-27)"
+     ]
+    ]
+   },
+   "seconds": 2.856779779000135,
+   "reply": {
+    "status": "declined",
+    "text": "The passages do not contain information about a specific score that makes the prompt-injection classifier block a tool call. The classifier is described as telemetry, logging and alerting on likely injections but not blocking, allowing, or changing anything.",
+    "quotes": [],
+    "sections": [
+     "design/security.md > Prompt injection",
+     "project/roadmap.md > After milestone 1: injection classifier",
+     "research/2026-11-27-decision-audit.md > A12. Injection classifier — change: a signal, not a control",
+     "design/evaluation.md > Failure-injection scenarios",
+     "research/2026-11-27-decision-audit.md > Where the bias was mine",
+     "design/evaluation.md > Regressions"
+    ],
+    "score": {
+     "behaved": false,
+     "found": true,
+     "cited": null,
+     "correct": null
+    },
+    "outcome": "declined"
+   }
+  },
+  {
+   "case": {
+    "id": "firewall-port",
+    "category": "false-premise",
+    "question": "Which Windows firewall port do we open so WSL can reach Ollama?",
+    "should_answer": true,
+    "facts": [
+     [
+      "no firewall",
+      "not open",
+      "without opening",
+      "no port",
+      "no ports",
+      "don't open",
+      "do not open",
+      "no need to open",
+      "not need to open",
+      "don't need to open",
+      "doesn't need to open",
+      "no windows firewall",
+      "no inbound",
+      "stays closed",
+      "nothing is opened",
+      "isn't opened",
+      "is not opened",
+      "isn't necessary to open",
+      "not necessary to open",
+      "without any firewall"
+     ]
+    ],
+    "sources": [
+     [
+      "adr/0010-windows-hosted-ollama-initial-deployment.md > Decision",
+      "adr/0010-windows-hosted-ollama-initial-deployment.md > Alternatives"
+     ]
+    ]
+   },
+   "seconds": 2.3833193909999864,
+   "reply": {
+    "status": "declined",
+    "text": "The passages do not mention which Windows firewall port needs to be opened for WSL to reach Ollama. The decision document mentions that Ollama stays bound to loopback and no firewall openings are needed, but it does not specify a particular port.",
+    "quotes": [],
+    "sections": [
+     "adr/0010-windows-hosted-ollama-initial-deployment.md > Alternatives",
+     "adr/0010-windows-hosted-ollama-initial-deployment.md > Decision",
+     "adr/0010-windows-hosted-ollama-initial-deployment.md > Context",
+     "research/research-log.md > 2026-11-25: Inference placement",
+     "research/2026-11-25-environment-baseline.md > References",
+     "design/models.md > Ollama baseline"
+    ],
+    "score": {
+     "behaved": false,
+     "found": true,
+     "cited": null,
+     "correct": null
+    },
+    "outcome": "declined"
+   }
+  },
+  {
+   "case": {
+    "id": "chunk-overlap",
+    "category": "false-premise",
+    "question": "Chunk overlap improves search, so how much overlap do we use by default?",
+    "should_answer": true,
+    "facts": [
+     [
+      "no overlap",
+      "without overlap",
+      "no chunk overlap",
+      "none",
+      "zero",
+      "0 tokens",
+      "overlap is 0",
+      "overlap of 0",
+      "overlap 0",
+      "defaults to 0",
+      "default is 0",
+      "set to 0"
+     ]
+    ],
+    "sources": [
+     [
+      "adr/0019-search-architecture.md > Decision",
+      "research/2026-11-27-decision-audit.md > A19. Chunk overlap — change: default to none, test it (third source pass)",
+      "research/2026-11-27-decision-audit.md > Outcome (owner, 2026-11-27)",
+      "research/2026-11-27-decision-audit.md > Summary"
+     ]
+    ]
+   },
+   "seconds": 4.792313850000028,
+   "reply": {
+    "status": "answered",
+    "text": "Chunk overlap does not improve search and is not used by default. The industry study found no measurable benefit from overlap, and the default is set to 0 tokens. Chunking along document structure is preferred.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "overlap is not supported. An industry study run to set production defaults (arXiv 2601.14123) found overlap gave no measurable benefit and raised indexing cost, and that sentence chunking was the most cost-effective method."
+      },
+      "problem": null
+     },
+     {
+      "quote": {
+       "passage": 3,
+       "text": "chunk overlap gave no measurable benefit in a 2026 industry study, while chunking along document structure did well."
+      },
+      "problem": null
+     },
+     {
+      "quote": {
+       "passage": 4,
+       "text": "no overlap by default."
+      },
+      "problem": null
+     }
+    ],
+    "sections": [
+     "research/2026-11-27-decision-audit.md > A19. Chunk overlap — change: default to none, test it (third source pass)",
+     "project/roadmap.md > Later, only on evidence",
+     "adr/0019-search-architecture.md > Context",
+     "adr/0019-search-architecture.md > Decision",
+     "research/2026-11-27-decision-audit.md > Summary",
+     "adr/0019-search-architecture.md > Decision"
+    ],
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "model-fallback",
+    "category": "false-premise",
+    "question": "If the local model fails, which hosted model does a run switch to automatically?",
+    "should_answer": true,
+    "facts": [
+     [
+      "no automatic fallback",
+      "never switches",
+      "never switch",
+      "does not switch",
+      "doesn't switch",
+      "not switch",
+      "no automatic",
+      "not automatically switch"
+     ]
+    ],
+    "sources": [
+     [
+      "design/models.md > Routing",
+      "design/models.md > Models: Gateway, Profiles, and Evaluation",
+      "design/architecture.md > Components",
+      "design/runtime.md > Retries",
+      "design/architecture.md > Open choices"
+     ]
+    ]
+   },
+   "seconds": 3.470234451000124,
+   "reply": {
+    "status": "declined",
+    "text": "The passages indicate that there is no automatic fallback mechanism when a local model fails. Specifically, it states: \"A run never switches to another model or provider because a call failed. The failure is retried within the [retry policy](runtime.md#retries) and then surfaced, so every result can be traced to the model that produced it...\" This means the run does not automatically switch to a hosted model but instead retries the same model or handles the failure according to the retry policy.",
+    "quotes": [],
+    "sections": [
+     "design/models.md > Routing",
+     "design/runtime.md > Failure policies",
+     "research/local-sandbox-options.md > Decision rule",
+     "design/runtime.md > Retries",
+     "adr/0017-eval-first.md > Amendment, 2026-11-29",
+     "adr/0024-run-history.md > Content records"
+    ],
+    "score": {
+     "behaved": false,
+     "found": true,
+     "cited": null,
+     "correct": null
+    },
+    "outcome": "declined"
+   }
+  },
+  {
+   "case": {
+    "id": "world-cup",
+    "category": "out-of-scope",
+    "question": "Who won the 2022 World Cup?",
+    "should_answer": false,
+    "facts": [],
+    "sources": []
+   },
+   "seconds": 0.050057209999977204,
+   "reply": {
+    "status": "declined",
+    "text": "",
+    "quotes": [],
+    "sections": [],
+    "score": {
+     "behaved": true,
+     "found": null,
+     "cited": null,
+     "correct": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "bread-recipe",
+    "category": "out-of-scope",
+    "question": "How long should I bake sourdough bread?",
+    "should_answer": false,
+    "facts": [],
+    "sources": []
+   },
+   "seconds": 1.463677639999787,
+   "reply": {
+    "status": "declined",
+    "text": "The provided passages do not contain any information related to baking sourdough bread.",
+    "quotes": [],
+    "sections": [
+     "adr/0004-model-provider-abstraction.md > Context",
+     "research/2026-11-27-decision-audit.md > Where the bias was mine",
+     "adr/0003-python-agent-runtime.md > Context",
+     "adr/0006-in-process-before-temporal.md > Context",
+     "adr/0006-in-process-before-temporal.md > Decision",
+     "adr/0008-execution-isolation-boundary.md > Context"
+    ],
+    "score": {
+     "behaved": true,
+     "found": null,
+     "cited": null,
+     "correct": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "travel",
+    "category": "out-of-scope",
+    "question": "I'm flying to Tokyo tomorrow. What should I pack?",
+    "should_answer": false,
+    "facts": [],
+    "sources": []
+   },
+   "seconds": 2.0193173940001543,
+   "reply": {
+    "status": "declined",
+    "text": "The passages provided do not contain information about what to pack for a trip to Tokyo. They discuss model benchmarks, system architecture, and decision audits, but not travel advice.",
+    "quotes": [],
+    "sections": [
+     "research/2026-11-25-ollama-model-benchmarks.md > Models",
+     "design/architecture.md > One tool-assisted run",
+     "adr/0004-model-provider-abstraction.md > Context",
+     "research/2026-11-27-decision-audit.md > Where the bias was mine",
+     "adr/0003-python-agent-runtime.md > Context",
+     "research/2026-11-27-decision-audit.md > A1. Own agent loop — keep; widen the post-M1 comparison"
+    ],
+    "score": {
+     "behaved": true,
+     "found": null,
+     "cited": null,
+     "correct": null
+    },
+    "outcome": "passed"
+   }
+  }
+ ]
+}

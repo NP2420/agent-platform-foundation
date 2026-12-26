@@ -101,6 +101,18 @@ def test_failures_are_explained() -> None:
     assert "**Error:** Ollama took too long to reply" in text
 
 
+def test_links_and_html_in_a_models_words_are_not_live() -> None:
+    score = Score(behaved=True, found=True, cited=False, correct=False)
+    said = r"See [retries](runtime.md#retries), \[this](x.md) and <a href='y.md'>that</a>."
+
+    text = show(result("linked", reply(Outcome.MISLED, score, text=said)))
+
+    assert (
+        r"**Said:** See \[retries](runtime.md#retries), \\\[this](x.md) and "
+        r"\<a href='y.md'>that\</a>." in text
+    )
+
+
 def test_a_perfect_run_has_no_failures() -> None:
     assert "## Didn't pass\n\nNone.\n" in show(GOOD)
 

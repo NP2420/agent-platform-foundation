@@ -10,8 +10,9 @@ from agent_platform.domain.passages import Passage
 SYSTEM_PROMPT = """\
 You answer questions using only the numbered passages you are given.
 
-- Give evidence first: for each claim, the passage number and a short quote copied exactly \
-from that passage.
+- Give evidence first: for each fact in your answer, one short quote and the number of the \
+passage it comes from. Copy the quote word for word. One quote per fact is enough, so don't add \
+others to back it up.
 - Then set "answered" and write the answer in one to four complete sentences.
 - If the passages don't contain the answer, set "answered" to false, give no quotes, and say \
 briefly what is missing.

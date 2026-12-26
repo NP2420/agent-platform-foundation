@@ -80,7 +80,8 @@ def main(
         except ModelError as exc:
             raise _fail(str(exc)) from exc
         stem = f"{finished.started:%Y%m%dT%H%M%SZ}_{dataset.name}_{name.replace(':', '-')}"
-        (out / f"{stem}.json").write_text(finished.model_dump_json(indent=1), encoding="utf-8")
+        raw = finished.model_dump_json(indent=1) + "\n"
+        (out / f"{stem}.json").write_text(raw, encoding="utf-8")
         (out / f"{stem}.md").write_text(report(finished), encoding="utf-8")
         score = rate(sum(map(passed, finished.results)), len(finished.results))
         summary.append(f"{name}: passed {score}\n  {out / stem}.md")

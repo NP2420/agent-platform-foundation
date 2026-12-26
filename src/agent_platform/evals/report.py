@@ -1,5 +1,6 @@
 """Turns the results of one run into a readable report."""
 
+import re
 from collections.abc import Sequence
 from datetime import datetime
 from statistics import median
@@ -44,6 +45,11 @@ def passed(result: Result) -> bool:
     return isinstance(result.reply, Reply) and result.reply.outcome is Outcome.PASSED
 
 
+def _plain(text: str) -> str:
+    """Stops links and HTML in a model's words from working in the report."""
+    return re.sub(r"([\\\[<])", r"\\\1", text)
+
+
 def _failure(result: Result) -> str:
     heading = f"### {result.case.id}\n\n**Asked:** {result.case.question}\n\n"
     if isinstance(result.reply, str):
@@ -52,7 +58,7 @@ def _failure(result: Result) -> str:
     failed = [text for name, text in CHECKS.items() if _check(reply.score, name) is False]
     return (
         f"{heading}**{reply.outcome.capitalize()}.** Failed: {', '.join(failed) or 'no check'}\n\n"
-        f"**Said:** {reply.text or '(nothing)'}\n"
+        f"**Said:** {_plain(reply.text) or '(nothing)'}\n"
     )
 
 
