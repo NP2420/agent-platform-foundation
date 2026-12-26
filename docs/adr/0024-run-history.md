@@ -21,7 +21,7 @@ Production practice ([research log](../research/research-log.md#2026-11-28-run-h
 
 ### The log is the authority for a run
 
-Each run has one append-only event log. The run's current state, its step records, its tool invocations and approvals, and the public event stream are all views computed from that log. In M1 the log and views live in memory; from M2.1 the views are written in the same transaction as the events they come from, so they can't disagree.
+Each run has one append-only event log. The run's current state, its step records, its tool invocations and approvals, and the public event stream are all views computed from that log. In M1 the log and views live in memory, with a local copy of each run ([amendment](#amendment-2026-12-25)); from M2.1 the views are written in the same transaction as the events they come from, so they can't disagree.
 
 Only runs are logged this way. Threads, messages, agent versions, documents, and everything else are ordinary tables, and the `runs` table is read directly, not rebuilt from events on every load. Run history is event-logged; the system is not event-sourced, and the docs don't call it that.
 
@@ -193,3 +193,30 @@ A projector turns the log into the public event stream. It is a pure function. E
 ## Revisit when
 
 A real run hits the event cap without a bug behind it; a second entity needs its own history (a sign to look at event sourcing more broadly); the first external event consumer appears (CloudEvents); or M2.1's durability experiment picks an engine whose own history makes this log redundant.
+
+## Amendment, 2026-12-25
+
+**Milestone 1 saves each run to local files.** Where this section and the text above disagree, this section wins. It applies until M2.1, when PostgreSQL takes over.
+
+**Why.** The log was to live in memory until M2.1, so nothing would be left once `agent ask` exits, while the roadmap's step 3 says every answer leaves a run history. Asking again doesn't bring a wrong answer back: two runs of the first 40 eval cases with Qwen3 4B, on the same prompt and settings, gave different wording for 11 answers. M1.9's per-answer feedback needs saved answers too.
+
+**What is saved.** Two files per run, named by run ID, in `.data/runs/`, which Git ignores:
+
+- **Events:** the run's event log. The rule above still holds: it carries IDs, counts, timings, and outcomes, never content. Replaying it rebuilds the run's state; it doesn't call the model again.
+- **Content:** the question, the passages the model was given, the answer, its quotes with their check results, and the status.
+
+Until M2.1, events carry no content references or digests. The run ID links the two files.
+
+**On by default,** with `--no-save` to keep the run in memory only. A wrong answer is recognised only after it has been shown, so an opt-in flag would miss the runs worth keeping. The eval runner keeps its own results and doesn't write here.
+
+**Content expires after 90 days,** the default above. `agent ask` deletes expired content files when it starts. Events stay until the owner deletes them.
+
+**What this doesn't protect.** Content is plain text, readable by anyone who can read the folder, and passages from a private folder are copied into it. Keyed digests, integrity checks, and content records still arrive in M2.1. Before then, sensitive folders are asked about with `--no-save`.
+
+**Old files.** Events follow the [versioning](#versioning) rules above. Content files carry a format version but no promise: until M2.1, a format change may make older ones unreadable, and they are refused with a clear message, never misread.
+
+**Alternatives considered:**
+
+- **Keep everything in memory.** No content stored early, but step 3 leaves nothing to look at, and M1.9 reopens the question.
+- **Events only.** Replayable and holds no content, but can't show why an answer was wrong. This is the fallback if storing content turns out to be a mistake.
+- **Content only.** Shows the answer, but there is no history to replay.

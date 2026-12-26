@@ -13,11 +13,12 @@ This table is the single place that tracks project status.
 | Phase 0: local model screening | Done for now | T1–T4 pass for both 4B models. To 32K context, Nemotron stays fully on GPU; Qwen3 4B only to 8K. See [benchmarks](../research/2026-11-25-ollama-model-benchmarks.md). Quality comparison continues in the milestone 1 eval set. |
 | Phase 0: goal and scope | Done | Agreed 2026-11-26: [charter](charter.md), ADRs [0011](../adr/0011-file-agent-reference-use-case.md)–[0013](../adr/0013-pull-request-workflow.md) |
 | Repository setup | Done | Public on GitHub, Apache-2.0, noreply authorship, `master` protected by a ruleset, secret scanning with push protection. Supply chain and releases ([ADR 0021](../adr/0021-supply-chain-and-releases.md)), licence and code scanning ([ADR 0022](../adr/0022-licences-code-scanning-coverage.md)), and link checks ([ADR 0023](../adr/0023-docs-layout-and-link-checks.md)) are live. |
-| **Milestone 1** | In progress | M1.1 done. Agreed decisions recorded (2026-11-27), as amended by the [decision audit](../research/2026-11-27-decision-audit.md). M1.2 design agreed 2026-11-28 and recorded in docs PRs D1 to D4. C1 and C2a done. Reordered 2026-12-21 around a working answer first ([build order](#build-order)). |
+| **Milestone 1** | In progress | M1.1 done. Agreed decisions recorded (2026-11-27), as amended by the [decision audit](../research/2026-11-27-decision-audit.md). M1.2 design agreed 2026-11-28 and recorded in docs PRs D1 to D4. C1 and C2a done. Reordered 2026-12-21 around a working answer first ([build order](#build-order)). Step 1 done; step 2 built, with the owner's check of the 40 cases still to do. |
 
 **Next steps**
 
-1. [Build order](#build-order), step 1: the answer pipeline in `src/`.
+1. Finish [step 2](#build-order): the owner checks the 40 cases, then the prompt changes and one other small model are compared on them.
+2. Step 3: the state machine and the event log.
 
 Carried over from model screening, for M1.3 and M1.4: rerun the thinking-on context test with `--num-predict 512`; record Ollama's flash-attention and KV-cache settings; rerun the one stalled Nemotron row.
 
@@ -45,19 +46,21 @@ Changed 2026-12-21, after the [first end-to-end run](../research/2026-12-21-firs
 |---|---|---|---|---|
 | 1 | Keyword search over Markdown, an Ollama adapter behind a port, answers with checked quotes, a CLI | `agent ask "..."` gives a cited answer or declines | Search ranking, the evidence check | M1.4, M1.6, M1.7 |
 | 2 | Case format, scoring, a report, and the first 40 dev cases | One command scores step 1 on two models | The scoring rules; verifies every case | M1.3 |
-| 3 | The state machine (C2b, C2c) and the event log (C3), with the domain types they need (C6) | Every answer leaves a run history that can be replayed | State machine and transitions | M1.2 |
+| 3 | The state machine (C2b, C2c) and the event log (C3), with the domain types they need (C6) | Every answer leaves a saved run history that can be replayed | State machine and transitions | M1.2 |
 | 4 | The agent loop, budgets, cancellation, and the threat model with tools, policy, and the path allowlist | The agent decides what to search, compared with step 1 on the same cases | The loop | M1.5, M1.8 |
 | 5 | PostgreSQL search, embeddings, PDF and HTML manuals | A retrieval report showing what each addition gained | The retrieval comparison | M1.6 |
 | 6 | The hosted model, the four-way comparison, the full dev and held-out sets, the system card | The milestone 1 report and release | Error analysis, held-out cases | M1.4, M1.9 |
 
 The assistant writes adapters, plumbing, and most tests; the owner writes the logic in the fourth column and reviews everything.
 
+From step 3, a run's events record the time spent in each stage: search, model load, reading the prompt, and writing the answer. Until then, only the total is measured.
+
 **Moved out of milestone 1,** with their designs unchanged, because nothing in it uses them yet:
 
 | Piece | Moves to | Why |
 |---|---|---|
 | C4: approvals and interactions | M3.2 | Milestone 1 only reads files |
-| C5: keyed digests and content records | M2.1 | They protect stored content; storage arrives then |
+| C5: keyed digests and content records | M2.1 | They protect content in PostgreSQL, which arrives then; until then runs are saved to [local files](../adr/0024-run-history.md#amendment-2026-12-25) |
 | C7: OpenTelemetry and the full facade | M2.3 | One process until then; JSON logs that never contain content are enough |
 | C8: service-level concurrency | M2.1 | One user and one process until then |
 | The hash-chained audit log | M2.1 | It moves into PostgreSQL then anyway |
@@ -129,6 +132,10 @@ CLI client (Typer); per-answer feedback with a script that turns bad answers int
 ### After milestone 1: framework comparison
 
 Rebuild the milestone 1 agent on LangGraph and on Pydantic AI, time-boxed, and compare both with our own loop on the same eval set: results, code size, typing, tracing, and what each takes control of. Written up as a learning note.
+
+### After milestone 1: model routing
+
+A time-boxed learning project: send each question to a small or a large model, and compare that with always using one. The product keeps one model per profile unless [routing earns its place](#later-only-on-evidence). Written up as a learning note.
 
 ### After milestone 1: injection classifier
 
@@ -226,6 +233,7 @@ Each needs a measured reason before it starts.
 - **Context compaction and memory:** when runs exceed the usable context in measured cases.
 - **Tiered model routing:** when one model per profile measurably costs too much or fails a task category.
 - **Subagents:** when delegation measurably improves success on chosen evals.
+- **A hierarchical model of the eval results:** when many questions share a manual, so their results aren't independent.
 
 ## Release review
 

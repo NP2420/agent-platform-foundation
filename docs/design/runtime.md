@@ -206,7 +206,7 @@ The model asks the user a question through a reserved `ask_user` action, never a
 - **An attempt** is one execution of a step, with its own `AttemptId`. A model step retried twice has three attempts.
 - **An event** is an immutable record of something that happened, appended to the run's log.
 
-Step and attempt records are views computed from the run's event log ([ADR 0024](../adr/0024-run-history.md)), not separate sources of truth, so they never disagree with it. A step record holds the step ID, run ID, kind, a digest of its inputs, its attempts, an outcome (succeeded, failed, cancelled, or unknown), timings, and usage where measured. Milestone 1 keeps them in memory; M2.1 persists them using the mechanism [ADR 0018](../adr/0018-durable-execution-decided-in-m2.md) selects.
+Step and attempt records are views computed from the run's event log ([ADR 0024](../adr/0024-run-history.md)), not separate sources of truth, so they never disagree with it. A step record holds the step ID, run ID, kind, a digest of its inputs, its attempts, an outcome (succeeded, failed, cancelled, or unknown), timings, and usage where measured. Milestone 1 computes them in memory; M2.1 persists them using the mechanism [ADR 0018](../adr/0018-durable-execution-decided-in-m2.md) selects.
 
 **Recovery.** After a restart, recovery first finds every attempt with a recorded intent and no outcome. Each one is treated as unknown, never as not done, and its side effect is reconciled with the remote side's idempotency key or a status check, and the result recorded. Only then does the run resume, retry the step, or fail. Resuming from the last completed step is never assumed to be safe on its own.
 
