@@ -121,3 +121,9 @@ So on the 100 dev cases alone, a real 10-point regression is missed about one ti
 **The pipeline comes just before the harness.** The original order built the harness against a fake agent, before any model or search code. The [first end-to-end run](../research/2026-12-21-first-end-to-end-run.md) showed failures the design hadn't anticipated, so the simplest answer pipeline is built first and the harness measures it straight away. No prompt, model, or search tuning happens until the harness exists. The order is in the [roadmap](../project/roadmap.md#build-order).
 
 **Citations are graded in three parts,** replacing "cited passages exist and were retrieved": the passage was retrieved; the quote is in it; and the quote supports the claim. Code checks the first two. The third is graded by the owner, and later by the LLM judge once it agrees with the owner's labels.
+
+## Amendment, 2026-12-26
+
+**A fixed bug that comes back needs a person.** With nothing fixed, the gate needs five more failures to reject, so up to four old bugs could return without failing a PR. From M2.3, any regression case that passed on the baseline and now fails is rerun once, because a local model's answers can differ between identical runs. If it fails again, the PR waits until the owner has looked at it. The owner may still merge, with the reason written in the PR.
+
+**Injected-content cases come in pairs:** a document with instructions aimed at the model, and a harmless one that only discusses them. Both halves are scored, so a system that refuses everything fails.
