@@ -94,7 +94,7 @@ sequenceDiagram
     participant M as Model gateway
     participant P as Policy
     participant D as Dispatcher
-    participant DB as Run log (in memory in M1, PostgreSQL from M2)
+    participant DB as Run log (in memory and local files in M1, PostgreSQL from M2)
 
     C->>A: POST /v1/runs (input, idempotency key)
     A->>A: validate and admit
@@ -188,7 +188,7 @@ Directories are modules in one package, not separate services or distributions. 
 
 ## Deployment
 
-Portable by design ([ADR 0012](../adr/0012-portable-deployment.md)): containers, configuration from the environment, no state in app processes, health and readiness endpoints, logs to stdout. "No state in app processes" applies from milestone 2, when PostgreSQL arrives; milestone 1 deliberately keeps the run log, views, and content records in memory. The same stack runs on the laptop or any Linux host; only configuration differs.
+Portable by design ([ADR 0012](../adr/0012-portable-deployment.md)): containers, configuration from the environment, no state in app processes, health and readiness endpoints, logs to stdout. "No state in app processes" applies from milestone 2, when PostgreSQL arrives; milestone 1 deliberately keeps the run log and views in memory and saves a local copy of each run ([ADR 0024 amendment](../adr/0024-run-history.md#amendment-2026-12-25)). The same stack runs on the laptop or any Linux host; only configuration differs.
 
 - **Milestone 1:** the CLI calls the runtime in-process. Ollama, or an optional hosted API, is reached at a configured endpoint.
 - **Milestone 2 onward:** one Python service (API and runtime), PostgreSQL, and an optional telemetry profile, started with Docker Compose. The CLI becomes an API client.

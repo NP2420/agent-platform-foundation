@@ -98,6 +98,7 @@ Defaults; every value is configurable.
 | Run events and step records | Kept with the run; deleting a run keeps its audit facts | [Data model](data-model.md#retention) |
 | Messages | 90 days | Owner decision, 2026-11-27 |
 | Content records | Bytes follow the owning message or run (90 days to start), kept until the last retained reference expires; explicit deletion removes them at once. Minimal metadata and the digest are kept | [ADR 0024](../adr/0024-run-history.md#content-records) |
+| Local run content (until M2.1) | 90 days, or until deleted by hand | [ADR 0024 amendment](../adr/0024-run-history.md#amendment-2026-12-25) |
 | Debug payload capture | Off; when on, stored as content records that expire 7 days after creation, whatever their references | Owner decision, 2026-11-27; storage 2026-11-29 |
 | Traces | 30 days | Owner decision, 2026-11-27 |
 | Application logs | 14 days | Owner decision, 2026-11-27 |
