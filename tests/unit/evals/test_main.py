@@ -68,6 +68,8 @@ def test_each_model_gets_a_report_and_its_raw_results(tmp_path: Path) -> None:
     assert len(list((tmp_path / "out").glob("*.md"))) == 2
     [saved] = (tmp_path / "out").glob("*small-4b.json")
     assert Run.model_validate_json(saved.read_bytes()).model_digest == "abc"
+    # The commit hook rejects a file without a final newline.
+    assert saved.read_bytes().endswith(b"}\n")
 
 
 def test_a_mistyped_section_stops_the_run(tmp_path: Path) -> None:

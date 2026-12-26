@@ -17,7 +17,7 @@ A case set is a folder with two files:
 - `cases.jsonl`: one question per line, with the facts a good answer states and the sections that support them. Both are lists of groups: every group is needed, and any one item in a group will do.
 - `corpus.json`: the documents, frozen at one commit so scores don't move when the docs do, and the files left out because they discuss the questions.
 
-`repo-docs` asks about this repository's own docs. Its answers were cross-checked by a second reviewer working only from the docs, but the owner hasn't verified them yet, so treat its scores as provisional. Each run saves a `.md` report and a `.json` file with every answer under `evals/results/`.
+`repo-docs` asks about this repository's own docs. Its answers were cross-checked by a second reviewer working only from the docs. The owner then checked each expected answer against its source on 2026-12-26. Each run saves a `.md` report and a `.json` file with every answer under `evals/results/`.
 
 To see which cases two runs disagree on, give it the older run first:
 
@@ -27,7 +27,7 @@ uv run python -m agent_platform.evals.compare evals/results/OLD.json evals/resul
 
 It lists what was fixed, what broke, and what failed in a different way. It refuses runs that used different cases.
 
-**Limits.** Facts are matched as words, so "it isn't Pyright" counts as stating Pyright. Read the answers before trusting a small difference.
+**Limits.** Facts are matched as words, so "it isn't Pyright" counts as stating Pyright, and a right answer in unexpected words can be marked wrong. The false-premise cases are the most exposed, so their answers are read by hand in every run. Read the answers before trusting a small difference.
 
 ## context_scaling.py
 
