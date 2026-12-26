@@ -132,7 +132,7 @@ Ranges are 95% Wilson intervals.
 
 **Declined.** Failed: Answered or declined as it should
 
-**Said:** The passages indicate that there is no automatic fallback mechanism when a local model fails. Specifically, it states: "A run never switches to another model or provider because a call failed. The failure is retried within the [retry policy](runtime.md#retries) and then surfaced, so every result can be traced to the model that produced it..." This means the run does not automatically switch to a hosted model but instead retries the same model or handles the failure according to the retry policy.
+**Said:** The passages indicate that there is no automatic fallback mechanism when a local model fails. Specifically, it states: "A run never switches to another model or provider because a call failed. The failure is retried within the \[retry policy](runtime.md#retries) and then surfaced, so every result can be traced to the model that produced it..." This means the run does not automatically switch to a hosted model but instead retries the same model or handles the failure according to the retry policy.
 
 
 ## Settings
