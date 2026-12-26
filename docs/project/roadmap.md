@@ -17,8 +17,9 @@ This table is the single place that tracks project status.
 
 **Next steps**
 
-1. One try of another small model, Qwen3.5 4B, on the 40 cases.
-2. [Step 3](#build-order): the state machine and the event log.
+1. Correct a quote's passage number when its words are in exactly one other passage the model was shown.
+2. One test of giving the model 15 passages, not 6, with its pass rule set first.
+3. [Step 3](#build-order): the state machine and the event log.
 
 Carried over from model screening, for M1.3 and M1.4: rerun the thinking-on context test with `--num-predict 512`; record Ollama's flash-attention and KV-cache settings; rerun the one stalled Nemotron row.
 
@@ -54,6 +55,10 @@ Changed 2026-12-21, after the [first end-to-end run](../research/2026-12-21-firs
 The assistant writes adapters, plumbing, and most tests; the owner writes the logic in the fourth column and reviews everything.
 
 From step 3, a run's events record the time spent in each stage: search, model load, reading the prompt, and writing the answer. Until then, only the total is measured.
+
+Also from step 3, the owner copies saved questions into a list for new cases, some picked at random and not only the bad ones: about every ten new questions, and always before the 90 days are up. All 40 cases so far were written for the test, not asked by someone who needed the answer. Only questions about public documents can become dev cases, and none can become held-out cases, because saved runs sit where assistants can read them.
+
+Qwen3.5 4B was tried on 2026-12-26 against a rule set beforehand. In each of three runs it passed 31 of 40, against 27 for Qwen3 4B, with 5 cases fixed and 1 broken; the rule needed 7 fixed. It is recorded as not shown to be better, and is compared again in step 6 on the full dev set.
 
 **Moved out of milestone 1,** with their designs unchanged, because nothing in it uses them yet:
 
@@ -106,10 +111,12 @@ Provider-neutral contract; Ollama, Anthropic API, and fake adapters; both tool-c
 
 ### M1.5: Threat model, tools, policy, and audit
 
-First the threat model (the OWASP Top 10 for LLM Applications 2026, the Top 10 for Agentic Applications 2026, and STRIDE). Then the tool registry, policy checks, risk tiers, classification, hash-chained audit records in a local JSONL file, and the `read_file` tool with the path allowlist and the always-blocked list.
-**Exit:** contract, permission, path-escape, classification, malformed-input, and audit-chain tests pass.
+First the threat model (the OWASP Top 10 for LLM Applications 2026, the Top 10 for Agentic Applications 2026, and STRIDE). Next, the first injected-content cases, written before the agent gets any tools and in pairs: a document that carries an attack, and a harmless one that only discusses attacks, so refusing everything can't look safe. Passing them doesn't show the agent is safe; policy outside the model is what limits the damage. Then the tool registry, policy checks, risk tiers, classification, hash-chained audit records in a local JSONL file, and the `read_file` tool with the path allowlist and the always-blocked list.
+**Exit:** contract, permission, path-escape, classification, malformed-input, and audit-chain tests pass; the paired injected-content cases are scored on the fixed pipeline.
 
 ### M1.6: Corpus, extraction, and search
+
+**First, the ceiling.** Before building embeddings or a reranker, give the model the correct passages directly and score the answers. That estimates the most that better search could gain with this model and prompt. If the gain is small, fewer search arms are built.
 
 The corpus manifest and fetch script ([ADR 0020](../adr/0020-data-and-model-governance.md)): equipment manuals and the PostgreSQL 18 and 19 manuals. Extraction for Markdown, text, code, text-based PDF (pypdf vs pdfplumber), and HTML. Structure-aware chunking. PostgreSQL 18 in Docker Compose with pg_textsearch and pgvector, through psycopg 3. `search_files` with passage IDs, token budgets, and freshness checks. Then the staged retrieval comparison, on retrieval metrics alone ([ADR 0019](../adr/0019-search-architecture.md)).
 **Exit:** a retrieval report per arm (recall@k, MRR, latency, VRAM) on the dev set, and the winning arm recorded; tests cover re-indexing, freshness, hash re-checks, and passage lineage.
@@ -120,6 +127,10 @@ Always search, then answer from the retrieved passages. Rejects answers that cit
 **Exit:** a baseline eval report for each model and tool-call method; `docs/design/service-objectives.md` written from the baseline numbers.
 
 ### M1.8: Agent loop
+
+**The rule comes first.** Before the first scored run, write down what the loop must do to replace the fixed pipeline as the default for answering questions: enough cases fixed for the number broken (one-sided exact McNemar, α = 0.05), no rise in misled answers, and a limit on time per question. The pipeline it is compared with gets the best passage count found so far, so the loop can't win only by seeing more text. If it doesn't win, the pipeline stays the default and the two are compared again in step 6 on the full dev set. The loop is built either way, because later milestones need it.
+
+Read `licence-rules` and `database-and-model-server` closely. Search ranks one half of each question 1st and the other half 29th, so two searches might fix them. Searched for alone, the missing half ranks between 2nd and 12th depending on the wording.
 
 The model decides when and what to search. Bounded loop, context assembly, hard budget caps on by default, run events, cancellation through `CANCELLING`, and concurrent tool calls under a fixed cap.
 **Exit:** tests cover completion, multi-turn runs, malformed responses, budget exhaustion, timeouts, and cancellation; an agent eval report.
@@ -158,7 +169,7 @@ Versioned REST API, SSE events, idempotency keys, error envelope, scheduled and 
 
 ### M2.3: Trace viewer and CI eval gate
 
-Langfuse and Phoenix, each as an optional Compose profile, compared on the same traces and chosen by the criteria in the [observability spec](../design/observability.md#trace-viewer-m23); the choice goes in an ADR. Metrics exported over OTLP to Prometheus 3 in Compose, its receiver reachable only on the Compose network. The public eval set runs in CI and fails the PR when a paired comparison with the milestone 1 baseline (exact McNemar test on the whole set) shows a significant regression.
+Langfuse and Phoenix, each as an optional Compose profile, compared on the same traces and chosen by the criteria in the [observability spec](../design/observability.md#trace-viewer-m23); the choice goes in an ADR. Metrics exported over OTLP to Prometheus 3 in Compose, its receiver reachable only on the Compose network. The public eval set runs in CI and fails the PR when a paired comparison with the milestone 1 baseline (exact McNemar test on the whole set) shows a significant regression. If any case from the regression set fails again, a person must look at it before the PR merges, whatever the test says ([ADR 0017](../adr/0017-eval-first.md#amendment-2026-12-26)).
 **Exit:** a bad run can be diagnosed from its trace and records alone; a deliberate quality regression fails CI.
 
 ## Milestone 3: multiple users
