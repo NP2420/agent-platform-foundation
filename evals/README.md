@@ -19,6 +19,14 @@ A case set is a folder with two files:
 
 `repo-docs` asks about this repository's own docs. Its answers were cross-checked by a second reviewer working only from the docs, but the owner hasn't verified them yet, so treat its scores as provisional. Each run saves a `.md` report and a `.json` file with every answer under `evals/results/`.
 
+To see which cases two runs disagree on, give it the older run first:
+
+```bash
+uv run python -m agent_platform.evals.compare evals/results/OLD.json evals/results/NEW.json
+```
+
+It lists what was fixed, what broke, and what failed in a different way. It refuses runs that used different cases.
+
 **Limits.** Facts are matched as words, so "it isn't Pyright" counts as stating Pyright. Read the answers before trusting a small difference.
 
 ## context_scaling.py
