@@ -21,6 +21,8 @@ This table is the single place that tracks project status.
 2. One test of giving the model 15 passages, not 6, with its pass rule set first.
 3. [Step 3](#build-order): the state machine and the event log.
 
+One short learning note covering steps 1 and 2 is owed before step 3 ends. It replaces separate notes for M1.1, M1.3, and M1.7.
+
 Carried over from model screening, for M1.3 and M1.4: rerun the thinking-on context test with `--num-predict 512`; record Ollama's flash-attention and KV-cache settings; rerun the one stalled Nemotron row.
 
 ## Working cycle
@@ -66,7 +68,7 @@ Qwen3.5 4B was tried on 2026-12-26 against a rule set beforehand. In each of thr
 |---|---|---|
 | C4: approvals and interactions | M3.2 | Milestone 1 only reads files |
 | C5: keyed digests and content records | M2.1 | They protect content in PostgreSQL, which arrives then; until then runs are saved to [local files](../adr/0024-run-history.md#amendment-2026-12-25) |
-| C7: OpenTelemetry and the full facade | M2.3 | One process until then; JSON logs that never contain content are enough |
+| C7: OpenTelemetry and the full facade | M2.3 | One process until then; the saved run history is enough |
 | C8: service-level concurrency | M2.1 | One user and one process until then |
 | The hash-chained audit log | M2.1 | It moves into PostgreSQL then anyway |
 
@@ -101,7 +103,7 @@ Then a learning note on a one-off mutation-testing run against the state machine
 
 ### M1.3: Eval harness and first cases
 
-Case format, dev / held-out test / regression splits, code-based scoring (citations exist, abstention, retrieval recall), confidence intervals, and a runner tested against a fake agent. The first ~10 cases per category, verified by the owner. The harness is typed package code in `src/agent_platform/evals/`; the top-level `evals/` holds data only, and the Phase 0 scripts move to `scripts/research/`. Time-boxed study: port ~5 cases to Inspect AI and promptfoo and compare them in a learning note.
+Case format, dev / held-out test / regression splits, code-based scoring (citations exist, abstention, retrieval recall), confidence intervals, and a runner tested against a fake agent. The first ~10 cases per category, verified by the owner. The harness is typed package code in `src/agent_platform/evals/`; the top-level `evals/` holds data only, and the Phase 0 scripts move to `scripts/research/`. The Inspect AI and promptfoo study moved to [after milestone 1](#after-milestone-1-eval-frameworks).
 **Exit:** one command runs the eval against the fake agent and writes a reproducible report.
 
 ### M1.4: Model adapters
@@ -119,14 +121,16 @@ First the threat model (the OWASP Top 10 for LLM Applications 2026, the Top 10 f
 **First, the ceiling.** Before building embeddings or a reranker, give the model the correct passages directly and score the answers. That estimates the most that better search could gain with this model and prompt. If the gain is small, fewer search arms are built.
 
 The corpus manifest and fetch script ([ADR 0020](../adr/0020-data-and-model-governance.md#amendment-2026-12-26)): NIST security guides and the PostgreSQL 18 and 19 manuals. Extraction for Markdown, text, code, text-based PDF (pypdf vs pdfplumber), and HTML. Structure-aware chunking. PostgreSQL 18 in Docker Compose with pg_textsearch and pgvector, through psycopg 3. `search_files` with passage IDs, token budgets, and freshness checks. Then the staged retrieval comparison, on retrieval metrics alone ([ADR 0019](../adr/0019-search-architecture.md)).
-**Exit:** a retrieval report per arm (recall@k, MRR, latency, VRAM) on the dev set, and the winning arm recorded; tests cover re-indexing, freshness, hash re-checks, and passage lineage.
+**Exit:** a retrieval report per arm (recall@k, MRR, latency, VRAM) on the dev set, and the winning arm recorded; tests cover re-indexing, freshness, hash re-checks, passage lineage, and deleted files and withdrawn folders leaving the results.
 
 ### M1.7: Fixed pipeline baseline
 
 Always search, then answer from the retrieved passages. Rejects answers that cite unretrieved passages. Measured on the eval set.
-**Exit:** a baseline eval report for each model and tool-call method; `docs/design/service-objectives.md` written from the baseline numbers.
+**Exit:** a baseline eval report for each model and tool-call method. The service objectives moved to [M1.8](#m18-agent-loop).
 
 ### M1.8: Agent loop
+
+**Service objectives first.** Before the loop is scored, `docs/design/service-objectives.md` sets a correctness floor, an abstention rate, and a time limit from the numbers step 2 measured.
 
 **The rule comes first.** Before the first scored run, write down what the loop must do to replace the fixed pipeline as the default for answering questions: enough cases fixed for the number broken (one-sided exact McNemar, α = 0.05), no rise in misled answers, and a limit on time per question. The pipeline it is compared with gets the best passage count found so far, so the loop can't win only by seeing more text. If it doesn't win, the pipeline stays the default and the two are compared again in step 6 on the full dev set. The loop is built either way, because later milestones need it.
 
@@ -137,7 +141,7 @@ The model decides when and what to search. Bounded loop, context assembly, hard 
 
 ### M1.9: CLI, feedback, comparison, and review
 
-CLI client (Typer); per-answer feedback with a script that turns bad answers into draft cases; the LLM judge, checked against the owner's labels; the four-way comparison (pipeline vs agent × two tool-call methods); cases grown to ~20 per category, after an error-analysis pass on the M1.7 failures; a private eval set over a personal folder in `evals/private/`; the system card.
+CLI client (Typer); per-answer feedback with a script that turns bad answers into draft cases; the LLM judge, checked against the owner's labels; the four-way comparison (pipeline vs agent × two tool-call methods); cases grown to ~20 per category, after an error-analysis pass on the M1.7 failures; about ten existing questions asked again in different words, because wording alone moves a search result between 2nd and 12th place; a private eval set over a personal folder in `evals/private/`; the system card.
 
 **The answer checker, as a test.** Every quote can be real while the answer isn't supported by it ([first run](../research/2026-12-21-first-end-to-end-run.md)). A small ready-made model that reads the passages and the answer, and says whether they support it, is run over answers the owner has already marked. Before the run, write down how many wrong answers it must catch and how many right ones it may flag. It becomes a live warning only if it passes; otherwise it is dropped and the result recorded.
 **Exit:** comparison report, system card, milestone review, and a release.
@@ -154,19 +158,23 @@ A time-boxed learning project: send each question to a small or a large model, a
 
 Optional, time-boxed, and only if the checker was worth testing in M1.9. Fine-tune it on the owner's marked answers, keep some aside, and see whether it beats the ready-made one. It replaces the injection classifier project, which would only have logged alerts. Written up as a learning note.
 
+### After milestone 1: eval frameworks
+
+Port about five cases to Inspect AI and promptfoo, and compare them in a learning note.
+
 ## Milestone 2: persisted runs, API, and observability
 
 **Delivers:** runs persisted in PostgreSQL and served through a versioned API with streamed events; the tracing backend; evals gating CI.
 
 ### M2.1: PostgreSQL persistence
 
-Schema, migrations, repositories, transaction boundaries, run, step, and event persistence, idempotency records, document index tables, and the `audit_events` table with insert-and-select-only grants, migrated from the M1 JSONL with the chain intact. `run_events` gets the same insert-and-select-only grants, and content cleanup gets its PostgreSQL 18 race test ([data model](../design/data-model.md#postgresql-implementation-m21)). Review the API and data-model specs first. Then the durability experiment from [ADR 0018](../adr/0018-durable-execution-decided-in-m2.md): our own step log, DBOS, and Temporal, each killed mid model call, mid tool call, and during an approval wait.
+Schema, migrations, repositories, transaction boundaries, run, step, and event persistence, idempotency records, document index tables, and the `audit_events` table with insert-and-select-only grants, migrated from the M1 JSONL with the chain intact. `run_events` gets the same insert-and-select-only grants, and content cleanup gets its PostgreSQL 18 race test ([data model](../design/data-model.md#postgresql-implementation-m21)). Review the API and data-model specs first. Then the durability experiment from [ADR 0018](../adr/0018-durable-execution-decided-in-m2.md): our own step log, DBOS, and Temporal, each killed mid model call, mid tool call, and during an approval wait. A backup of the database and the HMAC key file, with a restore that is tested.
 **Decide:** keep psycopg 3 or switch to asyncpg, by the workload benchmark in the [PostgreSQL note](../research/postgres-18-vs-19.md#workload-benchmark) (the version is already 18).
 **Exit:** tests cover conflicts, restart recovery, uniqueness, and concurrent access; the durability mechanism is chosen and recorded in an ADR, with the experiment's results.
 
 ### M2.2: API and event streaming
 
-Versioned REST API, SSE events, idempotency keys, error envelope, scheduled and event-triggered runs through the same create-run path, and a feedback endpoint. The CLI becomes an API client.
+Versioned REST API, SSE events, idempotency keys, error envelope, scheduled and event-triggered runs through the same create-run path, and a feedback endpoint. The CLI becomes an API client. Follow-up questions, rewritten to stand alone before search. The application image that [ADR 0012](../adr/0012-portable-deployment.md) requires, with the health endpoints, started once from a fresh clone on a clean Linux host.
 **Exit:** a client can run a task and reconstruct its progress from events alone.
 
 ### M2.3: Trace viewer and CI eval gate
@@ -185,7 +193,7 @@ Local accounts with Argon2id passwords, scoped API tokens, sessions with CSRF pr
 
 ### M3.2: Approvals and web inspector
 
-Approval requests bound to exact actions, with expiry. A minimal local web page to ask questions, browse runs, give feedback, and approve or deny.
+Approval requests bound to exact actions, with expiry. A minimal local web page to ask questions, browse runs, give feedback, and approve or deny. Model output, quotes, and file names are escaped on it, and links and images in them are never live.
 **Exit:** approval replay, argument mutation, and expiry tests pass.
 
 ### M3.3: Serving under load
@@ -199,7 +207,7 @@ Load-test the local model server with several concurrent users: Ollama and vLLM 
 
 ### M4.1: Output writing
 
-Summaries and reports written to a per-user output folder only.
+Summaries and reports written to a per-user output folder only, with one setting that turns write tools off without a release.
 **Exit:** writes outside the output folder are impossible, and tests prove it.
 
 ### M4.2: Orchestrator
@@ -245,6 +253,7 @@ Each needs a measured reason before it starts.
 
 - **Context compaction and memory:** when runs exceed the usable context in measured cases.
 - **Tiered model routing:** when one model per profile measurably costs too much or fails a task category.
+- **Running it for other people:** alerts with a page on what to do, limits per person, scoring a sample of live answers, and restarting on new code while a run waits. Until then the owner sees every answer and every failure.
 - **Subagents:** when delegation measurably improves success on chosen evals.
 - **A hierarchical model of the eval results:** when many questions share a manual, so their results aren't independent.
 

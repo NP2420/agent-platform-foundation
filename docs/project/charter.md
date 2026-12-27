@@ -84,7 +84,7 @@ Later milestones are in the [roadmap](roadmap.md).
 | Reliability | Retry, idempotency, cancellation, and recovery tests |
 | Portability | The stack starts from a clean Linux host with only configuration changes |
 
-Numeric targets are set after the first measured baseline, in `docs/design/service-objectives.md`, written at the end of M1.7.
+Numeric targets are set after the first measured baseline, in `docs/design/service-objectives.md`, written at the start of M1.8, from the M1.7 baseline.
 
 ## Constraints
 

@@ -128,7 +128,7 @@ For milestone 1: code checks score citations (exist, and were retrieved), absten
 
 ### Tooling
 
-Our own harness, with cases as versioned JSONL. A time-boxed study in M1.3 ports about five cases to [Inspect AI](https://inspect.aisi.org.uk/) and [promptfoo](https://www.promptfoo.dev/) and compares them in a learning note.
+Our own harness, with cases as versioned JSONL. A time-boxed study after milestone 1 ports about five cases to [Inspect AI](https://inspect.aisi.org.uk/) and [promptfoo](https://www.promptfoo.dev/) and compares them in a learning note.
 
 ## Regressions
 
