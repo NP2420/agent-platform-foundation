@@ -76,7 +76,7 @@ T1, T3, and T4 are summarised from the session log, and the T2 rerun from consol
 
 ## Context scaling (2026-11-26)
 
-Harness: [`evals/context_scaling.py`](../../evals/context_scaling.py). Raw results: [`20261126T053811Z_context_scaling.jsonl`](../../evals/results/20261126T053811Z_context_scaling.jsonl) (thinking off) and [`20261126T054844Z_context_scaling_think.jsonl`](../../evals/results/20261126T054844Z_context_scaling_think.jsonl) (thinking on). Ollama 0.40.18, full digests in each file's meta line, GPU idle at 3 MiB before each run.
+Harness: [`context_scaling.py`](../../scripts/research/context_scaling.py). Raw results: [`20261126T053811Z_context_scaling.jsonl`](../../evals/results/20261126T053811Z_context_scaling.jsonl) (thinking off) and [`20261126T054844Z_context_scaling_think.jsonl`](../../evals/results/20261126T054844Z_context_scaling_think.jsonl) (thinking on). Ollama 0.40.18, full digests in each file's meta line, GPU idle at 3 MiB before each run.
 
 Each row reloads the model at the given `num_ctx` (cold prompt cache), then sends one prompt filled to about 60% of that context, with a code word at the start that the model must repeat. Temperature 0, seed 42, `num_predict` 64.
 

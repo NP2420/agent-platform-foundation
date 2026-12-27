@@ -2,7 +2,7 @@
 
 **Observed:** 2026-12-21 · **Status:** Exploratory. 20 questions, one laptop, graded by the assistant; the owner's own check is still to come.
 
-A throwaway script ([`scripts/spike_ask.py`](../../scripts/spike_ask.py)) answered questions about this repository's docs: keyword search (BM25), the top six passages, one model call, a cited answer. It was built to see how the simplest version fails before designing around guesses.
+A throwaway script ([`spike_ask.py`](https://github.com/NP2420/agent-platform-foundation/blob/f08f3375ba78df335a6324540f59984dbf053356/scripts/spike_ask.py), since deleted) answered questions about this repository's docs: keyword search (BM25), the top six passages, one model call, a cited answer. It was built to see how the simplest version fails before designing around guesses.
 
 ## Runs
 

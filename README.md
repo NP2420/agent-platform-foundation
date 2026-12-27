@@ -1,16 +1,17 @@
 # Agent Platform
 
-A self-hosted agent platform, built from first principles to practise production-grade AI engineering: evaluated, secure, observable, and budgeted. The reference use case is an agent that works with files. It starts read-only, answering questions with cited sources, and gains write and code-execution abilities one security gate at a time.
+Ask a question about your own documents and get an answer with quotes you can check. It runs on your machine, with a local model.
 
-Models are configuration (Ollama by default, hosted APIs optional), model output never authorises anything, and every run carries a user identity. The stack is Python, PostgreSQL, and OpenTelemetry, packaged to run on a laptop or any Linux host.
+Every quote is looked up in the document it cites. If one isn't there, the answer is marked `UNVERIFIED`. If the documents don't hold the answer, it's meant to say so.
 
-## Status
+## What works today
 
-Status is kept in one place: the [roadmap status table](docs/project/roadmap.md#status).
+- Questions over a folder of Markdown files, from the command line.
+- Keyword search, a local model through Ollama, and a check on every quote.
+- A 40-question test set whose expected answers were checked by hand. The current default passes 27 of 40, and 4 are wrong with no warning ([report](evals/results/20261226T051815Z_repo-docs_qwen3-4b-q4_K_M.md)).
+- A tool that compares two runs question by question. Whether a change stays is decided by a rule written before the run.
 
-## Documentation
-
-Start at the [docs index](docs/README.md). It gives a reading order and a one-line summary of every document.
+It isn't an agent yet: it always searches once, then answers. The next big step is a saved history of every run, then an agent loop that decides what to search for. PostgreSQL, tracing, user accounts, and write access are designed but not built. The [roadmap](docs/project/roadmap.md#status) has the order and the current status.
 
 ## Try it
 
@@ -19,8 +20,6 @@ With [Ollama](https://ollama.com) running and `qwen3:4b-q4_K_M` pulled, ask abou
 ```bash
 uv run agent ask "Which type checker is authoritative?"
 ```
-
-Every quote is checked against the document it cites. An answer whose quotes don't check out is marked `UNVERIFIED`.
 
 ```mermaid
 flowchart LR
@@ -32,6 +31,10 @@ flowchart LR
     C -->|yes| A[Cited answer]
     C -->|no| U[Answer marked UNVERIFIED]
 ```
+
+## Documentation
+
+The [docs index](docs/README.md) gives a reading order. The [charter](docs/project/charter.md) says why the project exists, and the [decision records](docs/adr/README.md) say why it's built this way.
 
 ## Development
 

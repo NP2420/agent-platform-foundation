@@ -2,9 +2,9 @@
 """Compare developer-loop speed on two filesystems (e.g. /mnt/c vs WSL ext4).
 
 Usage (from WSL, with uv on PATH):
-    python3 scripts/bench_fs.py /mnt/c/Users/<you>/bench-c
-    python3 scripts/bench_fs.py ~/bench-wsl
-    python3 scripts/bench_fs.py /mnt/c/Users/<you>/bench-c --venv ~/bench-venv   # hybrid
+    python3 scripts/research/bench_fs.py /mnt/c/Users/<you>/bench-c
+    python3 scripts/research/bench_fs.py ~/bench-wsl
+    python3 scripts/research/bench_fs.py /mnt/c/Users/<you>/bench-c --venv ~/bench-venv   # hybrid
 
 --venv puts the virtualenv somewhere else (e.g. WSL ext4) while the project
 files stay in the target directory.

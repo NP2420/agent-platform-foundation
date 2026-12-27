@@ -230,7 +230,7 @@ def main():
         default=DEFAULT_NUM_PREDICT,
         help="max output tokens (default 64; raise it with --think)",
     )
-    ap.add_argument("--out", type=Path, default=Path(__file__).parent / "results")
+    ap.add_argument("--out", type=Path, default=Path(__file__).parents[2] / "evals" / "results")
     args = ap.parse_args()
 
     try:
