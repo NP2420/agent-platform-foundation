@@ -2,6 +2,7 @@
 
 import asyncio
 import hashlib
+import re
 import subprocess
 from datetime import UTC, datetime
 from pathlib import Path
@@ -79,7 +80,7 @@ def main(
             finished = asyncio.run(run(name))
         except ModelError as exc:
             raise _fail(str(exc)) from exc
-        stem = f"{finished.started:%Y%m%dT%H%M%SZ}_{dataset.name}_{name.replace(':', '-')}"
+        stem = f"{finished.started:%Y%m%dT%H%M%SZ}_{dataset.name}_{re.sub(r'[^\w.-]', '-', name)}"
         raw = finished.model_dump_json(indent=1) + "\n"
         (out / f"{stem}.json").write_text(raw, encoding="utf-8")
         (out / f"{stem}.md").write_text(report(finished), encoding="utf-8")

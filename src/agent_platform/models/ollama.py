@@ -62,7 +62,8 @@ class OllamaModel:
         """Identifies the exact weights: a tag can point to new ones after a pull."""
         tags = await self._call("GET", "/api/tags", _Tags)
         for tag in tags.models:
-            if tag.name == self._model:
+            # Ollama fills in ":latest" when a name has no tag.
+            if tag.name in (self._model, f"{self._model}:latest"):
                 return tag.digest
         raise ModelError(self._missing())
 

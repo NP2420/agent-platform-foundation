@@ -2,7 +2,12 @@ from pathlib import Path
 
 import pytest
 
-from agent_platform.retrieval.markdown import MAX_WORDS, load_markdown, split_markdown
+from agent_platform.retrieval.markdown import (
+    MAX_CHARACTERS,
+    MAX_WORDS,
+    load_markdown,
+    split_markdown,
+)
 
 
 def test_each_heading_starts_a_passage() -> None:
@@ -62,3 +67,41 @@ def test_files_load_in_a_fixed_order_with_relative_paths(tmp_path: Path) -> None
     passages = load_markdown(tmp_path, [second, first])
 
     assert [p.file for p in passages] == ["docs/a.md", "docs/b.md"]
+
+
+def test_a_long_line_is_split_between_words() -> None:
+    line = " ".join(f"word{'x' * (n % 40)}" for n in range(3_000))
+    passages = split_markdown("a.md", f"# Data\n{line}\n")
+
+    assert all(len(p.text) <= MAX_CHARACTERS for p in passages)
+    assert " ".join(p.text for p in passages).split() == line.split()
+
+
+@pytest.mark.parametrize("text", ["x" * 60_000, "\n".join(["y" * 1_000] * 100)])
+def test_data_without_spaces_is_split_without_losing_any(text: str) -> None:
+    passages = split_markdown("a.md", f"# Data\n{text}\n")
+
+    assert all(len(p.text) <= MAX_CHARACTERS for p in passages)
+    assert "".join("".join(p.text.split()) for p in passages) == "".join(text.split())
+
+
+@pytest.mark.parametrize("marker", ["# ", "```"])
+def test_a_split_line_never_starts_a_heading_or_a_code_block(marker: str) -> None:
+    line = "x" * (MAX_CHARACTERS - 1) + f" {marker}" + "important " * 300
+    passages = split_markdown("a.md", f"# One\n{line}\n# Two\nLast.\n")
+
+    assert {p.heading for p in passages} == {"One", "Two"}
+    assert sum(p.text.split().count("important") for p in passages) >= 299
+
+
+def test_a_very_long_heading_or_status_is_cut_short() -> None:
+    [passage] = split_markdown("a.md", f"# {'h' * 600}\n**Status:** {'s' * 2_000}\n")
+
+    assert passage.heading == "h" * 512
+    assert passage.status == "s" * 1_024
+
+
+def test_a_byte_order_mark_does_not_hide_the_first_heading(tmp_path: Path) -> None:
+    (tmp_path / "a.md").write_bytes(b"\xef\xbb\xbf# Title\nBody.\n")
+
+    assert [p.heading for p in load_markdown(tmp_path, [tmp_path / "a.md"])] == ["Title"]

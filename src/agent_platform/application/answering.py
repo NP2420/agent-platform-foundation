@@ -32,7 +32,7 @@ async def answer_question(question: str, passages: Sequence[Passage], model: Ans
     quotes = tuple(CheckedQuote(quote=q, problem=quote_problem(q, found)) for q in draft.quotes)
     if not draft.answered:
         status = AnswerStatus.DECLINED
-    elif quotes and all(checked.problem is None for checked in quotes):
+    elif draft.text.strip() and quotes and all(checked.problem is None for checked in quotes):
         status = AnswerStatus.ANSWERED
     else:
         status = AnswerStatus.UNVERIFIED
