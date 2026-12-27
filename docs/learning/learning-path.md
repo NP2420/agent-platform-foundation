@@ -55,7 +55,7 @@ Read before the phase starts. Chapter numbers are approximate; check them agains
 |---|---|
 | M1.1 Toolchain | Python and uv docs; GitHub Actions docs |
 | M1.2 Domain types, state machine | [*Architecture Patterns with Python*, ch. 1: Domain Modeling](https://www.cosmicpython.com/book/chapter_01_domain_model.html); Pydantic [strict mode](https://pydantic.dev/docs/validation/latest/concepts/strict_mode/) and [models](https://pydantic.dev/docs/validation/latest/concepts/models/) (frozen models); Hypothesis [stateful testing](https://hypothesis.readthedocs.io/en/latest/stateful.html) |
-| M1.3 Evals | AI Engineering 3–4; Inspect AI and promptfoo docs; confidence intervals for proportions |
+| M1.3 Evals | AI Engineering 3–4; confidence intervals for proportions |
 | M1.4 Model adapters | AI Engineering 5, 9; Ollama and Anthropic API docs on tool use and structured output |
 | M1.5 Threat model, tools, policy | OWASP Top 10 for LLM Applications 2026 and for Agentic Applications 2026; STRIDE threat modelling; Anthropic tools article |
 | M1.6 Corpus and search | BEIR paper (Thakur et al., 2021); pg_textsearch and pgvector docs; *A Systematic Analysis of Chunking Strategies* (arXiv 2601.14123) |
