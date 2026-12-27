@@ -1,6 +1,6 @@
 # ADR 0020: Data and Model Governance
 
-- **Status:** Accepted
+- **Status:** Accepted; amended 2026-12-26
 - **Date:** 2026-11-27
 - **Supersedes:** the corpus list in [ADR 0011](0011-file-agent-reference-use-case.md), which predates the shift to equipment manuals
 
@@ -36,3 +36,15 @@ The corpus is not committed. `corpus/manifest.toml` lists each document's URL, l
 ## Revisit when
 
 A source with different licence terms is added, documents come from systems other than local folders (M7), or classification needs more than three levels.
+
+## Amendment, 2026-12-26
+
+**The public corpus is NIST's security guides and the PostgreSQL 18 and 19 manuals.** This replaces the equipment manuals. Where this section and the text above disagree, this section wins.
+
+**Why.** The owner writes and checks every eval case, including 60 held-out ones, and can judge an answer about access control far better than one about machinery. The guides suit readers in any industry. They still test what the equipment manuals were chosen for: long PDFs, exact identifiers such as `AC-2`, and questions whose answer depends on the revision.
+
+**Which guides.** SP 800-53 first, in Revision 4 (2015) and Revision 5 (2020). The manifest fixes the full list when the corpus is built in M1.6. SP 800-53 states that it is not subject to copyright in the United States and asks for attribution. Each guide's own notice is checked and recorded before it is added, and figures or text credited to others are left out of anything committed.
+
+**Applicability.** For the guides: publication number, revision, and publication date.
+
+**What this costs.** Both sources are now about software and security, so the corpus is less varied, and it has fewer diagrams and scanned pages than equipment manuals. If that hides weaknesses in PDF extraction, a third source is added; FAA handbooks are the first candidate.

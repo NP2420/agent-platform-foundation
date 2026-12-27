@@ -56,7 +56,7 @@ Through a question-and-answer session with the owner: the purpose is practising 
 
 ### 2026-11-26: Enterprise gap
 
-Mapped what would change if this ran as a production application at a large manufacturer, with Komatsu as the example: SSO, source-system connectors, multilingual search (PostgreSQL full-text can't segment Japanese), a model gateway with data residency, Kubernetes and IaC, compliance including export control. Planned as milestone 7 with free local stand-ins (renumbered from 6 on 2026-11-27, when browser became milestone 6). Taken now: `language` and `classification` fields on documents, with policy able to keep a class away from hosted models. → [note](enterprise-gap.md)
+Mapped what would change if this ran as a production application at a large manufacturer: SSO, source-system connectors, multilingual search (PostgreSQL full-text can't segment Japanese), a model gateway with data residency, Kubernetes and IaC, compliance including export control. Planned as milestone 7 with free local stand-ins (renumbered from 6 on 2026-11-27, when browser became milestone 6). Taken now: `language` and `classification` fields on documents, with policy able to keep a class away from hosted models. → [note](enterprise-gap.md)
 
 ### 2026-11-26: Where the working copy lives
 
