@@ -18,10 +18,7 @@ Each phase starts with a short reading assignment and ends with a learning note 
 
 ## Working copies
 
-- **Owner:** a clone on the WSL ext4 filesystem (`~/src/agent-platform-foundation`). Integration tests and evals that need Ollama run here.
-- **Assistant:** the Windows-side folder, fetched by the owner's clone as the git remote `assistant`.
-
-The owner pushes branches to GitHub and opens PRs.
+One copy, in the owner's Windows folder, used from WSL. The assistant tests each change in its own clone and leaves a patch and a script in `evals/private/`, which Git ignores. The owner runs the script, so every commit, push, and PR is the owner's ([why](docs/adr/0013-pull-request-workflow.md#amendment-2026-12-26)).
 
 ## Branches
 
