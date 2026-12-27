@@ -1,19 +1,26 @@
 """The `agent` command: reads arguments, runs the pipeline, prints the result."""
 
 import asyncio
+import unicodedata
 from pathlib import Path
 from typing import Annotated
 
 import httpx
 import typer
+from pydantic import ValidationError
 
 from agent_platform.application.answering import answer_question
 from agent_platform.application.ports import ModelError
 from agent_platform.domain.answers import Answer, AnswerStatus
+from agent_platform.domain.passages import Passage
 from agent_platform.models.ollama import OllamaModel
 from agent_platform.retrieval.markdown import load_markdown
 
 app = typer.Typer(no_args_is_help=True)
+
+# Search and the prompt are sized for a question, not a pasted document.
+MAX_QUESTION = 2_000
+_DIRECTION_MARKS = frozenset("\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
 
 
 @app.callback()
@@ -21,11 +28,27 @@ def main() -> None:
     """Answers questions about your documents, with quotes you can check."""
 
 
+def _safe(text: str) -> str:
+    """Removes control codes, which could move the cursor and hide the warning above."""
+    return "".join(
+        c
+        for c in text
+        if c in "\n\t"
+        # Control codes, broken characters, and marks that reverse the reading direction.
+        or (unicodedata.category(c) not in ("Cc", "Cs") and c not in _DIRECTION_MARKS)
+    )
+
+
+def _line(text: str) -> str:
+    """A name from a file, kept to one line so it can't pass for our own output."""
+    return " ".join(_safe(text).split())
+
+
 def _show(answer: Answer) -> None:
     if answer.status is AnswerStatus.DECLINED:
         typer.echo("The documents don't answer this.")
         if answer.text:
-            typer.echo(answer.text)
+            typer.echo(_safe(answer.text))
         return
 
     if answer.status is AnswerStatus.UNVERIFIED:
@@ -34,26 +57,44 @@ def _show(answer: Answer) -> None:
             fg="yellow",
             bold=True,
         )
-    typer.echo(answer.text)
+    typer.echo(_safe(answer.text))
     for checked in answer.quotes:
         number = checked.quote.passage
         if checked.problem is None:
             source = answer.passages[number - 1]
-            typer.echo(f"\n  {source.file} > {source.heading}")
+            typer.echo(f"\n  {_line(f'{source.file} > {source.heading}')}")
             if source.status:
-                typer.echo(f"  Document status: {source.status}")
-            typer.echo(f'  "{checked.quote.text}"')
+                typer.echo(f"  Document status: {_line(source.status)}")
+            typer.echo(_safe(f'  "{checked.quote.text}"'))
         else:
-            typer.echo(f'\n  {checked.problem} (passage {number})\n  "{checked.quote.text}"')
+            typer.echo(_safe(f'\n  {checked.problem} (passage {number})\n  "{checked.quote.text}"'))
 
 
-def _markdown_files(folder: Path) -> list[Path]:
-    # Hidden folders such as .venv and .git hold other people's documents.
-    return [
-        file
-        for file in folder.rglob("*.md")
-        if not any(part.startswith(".") for part in file.relative_to(folder).parts)
-    ]
+def _load(folder: Path) -> list[Passage]:
+    """Every passage in the folder. A file that can't be used is named on stderr."""
+    passages: list[Passage] = []
+    inside = folder.resolve()
+    for file in sorted(folder.rglob("*.md")):
+        name = file.relative_to(folder)
+        # Hidden folders such as .venv and .git hold other people's documents.
+        if not file.is_file() or any(part.startswith(".") for part in name.parts):
+            continue
+        if not file.resolve().is_relative_to(inside):
+            _skipped(name, "it links to a file outside the folder")
+            continue
+        try:
+            passages += load_markdown(folder, [file])
+        except UnicodeDecodeError:
+            _skipped(name, "it isn't UTF-8 text")
+        except OSError as exc:
+            _skipped(name, exc.strerror or "it can't be read")
+        except ValidationError:
+            _skipped(name, "its name can't be used")
+    return passages
+
+
+def _skipped(name: Path, why: str) -> None:
+    typer.secho(f"Skipped {_line(name.as_posix())}: {why}.", fg="yellow", err=True)
 
 
 @app.command()
@@ -66,9 +107,11 @@ def ask(
     ollama_url: Annotated[str, typer.Option(envvar="OLLAMA_BASE_URL")] = "http://127.0.0.1:11434",
 ) -> None:
     """Answer one question from the documents in a folder."""
+    if len(question) > MAX_QUESTION:
+        raise typer.BadParameter(f"keep the question to {MAX_QUESTION:,} characters")
 
     async def run() -> Answer:
-        passages = load_markdown(docs, _markdown_files(docs))
+        passages = _load(docs)
         # The first call also loads the model into memory. Proxy settings are ignored, so
         # documents only ever go to the address given.
         async with httpx.AsyncClient(base_url=ollama_url, timeout=180, trust_env=False) as client:

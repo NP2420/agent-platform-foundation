@@ -5,7 +5,7 @@ import pytest
 from typer.testing import CliRunner, Result
 
 from agent_platform.application.ports import ModelError
-from agent_platform.cli import app
+from agent_platform.cli import MAX_QUESTION, app
 from agent_platform.domain.answers import Draft
 from agent_platform.domain.evidence import Quote
 from agent_platform.domain.passages import Passage
@@ -76,3 +76,71 @@ def test_a_model_failure_exits_with_an_error(monkeypatch: pytest.MonkeyPatch, do
 
     assert result.exit_code == 1
     assert "Error: Can't reach Ollama" in result.stderr
+
+
+def test_a_file_that_cannot_be_used_is_skipped_and_named(
+    monkeypatch: pytest.MonkeyPatch, docs: Path
+) -> None:
+    outside = docs.parent / "outside.md"
+    outside.write_text("Pump pressure is 900 bar.", encoding="utf-8")
+    (docs / "a-link.md").symlink_to(outside)
+    (docs / "b-old.md").write_bytes(b"caf\xe9")
+    (docs / "c-folder.md").mkdir()
+    result = ask(monkeypatch, docs, Draft(answered=True, text="350 bar.", quotes=(REAL,)))
+
+    assert result.stdout.startswith("350 bar.")
+    assert result.stderr == (
+        "Skipped a-link.md: it links to a file outside the folder.\n"
+        "Skipped b-old.md: it isn't UTF-8 text.\n"
+    )
+
+
+def test_a_file_that_cannot_be_opened_says_why(monkeypatch: pytest.MonkeyPatch, docs: Path) -> None:
+    def refuse(self: Path, **_: object) -> str:
+        raise PermissionError(13, "Permission denied")
+
+    monkeypatch.setattr(Path, "read_text", refuse)
+    result = ask(monkeypatch, docs, Draft(answered=False, text="", quotes=()))
+
+    assert result.stderr == "Skipped pump.md: Permission denied.\n"
+
+
+def test_control_codes_never_reach_the_terminal(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    codes = "\x1b[2J\x07\x9b\r\u202e"
+    source = f"# Li{codes}mits\n**Status:** o{codes}k\n\nPump pressure is 350 bar.\n"
+    (tmp_path / "pump.md").write_text(source, encoding="utf-8", newline="")
+    quotes = (REAL, Quote(passage=1, text=f"900 bar{codes}"))
+    for answered in (True, False):
+        reply = Draft(answered=answered, text=f"{codes}Fine.", quotes=quotes)
+        result = ask(monkeypatch, tmp_path, reply)
+
+        assert "Fine." in result.stdout
+        assert not set("\x1b\x07\x9b\r\u202e") & set(result.stdout)
+
+
+def test_a_heading_with_control_codes_is_still_shown(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    source = "# Li\x1b[2Jmits\n- **Status:** o\x07k\n\nPump pressure is 350 bar.\n"
+    (tmp_path / "pump.md").write_text(source, encoding="utf-8")
+    result = ask(monkeypatch, tmp_path, Draft(answered=True, text="350 bar.", quotes=(REAL,)))
+
+    assert "\n  pump.md > Li[2Jmits\n  Document status: ok\n" in result.stdout
+
+
+def test_a_file_name_cannot_pass_for_our_own_output(
+    monkeypatch: pytest.MonkeyPatch, docs: Path
+) -> None:
+    (docs / "pump.md").rename(docs / "a\n\nANSWERED.md")
+    result = ask(monkeypatch, docs, Draft(answered=True, text="350 bar.", quotes=(REAL,)))
+
+    assert "\n  a ANSWERED.md > Limits\n" in result.stdout
+
+
+def test_a_pasted_document_is_not_a_question(docs: Path) -> None:
+    result = CliRunner().invoke(app, ["ask", "p" * (MAX_QUESTION + 1), "--docs", str(docs)])
+
+    assert result.exit_code == 2
+    assert "2,000 characters" in result.stderr

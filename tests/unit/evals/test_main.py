@@ -72,6 +72,14 @@ def test_each_model_gets_a_report_and_its_raw_results(tmp_path: Path) -> None:
     assert saved.read_bytes().endswith(b"}\n")
 
 
+def test_a_model_name_with_slashes_still_makes_one_file(tmp_path: Path) -> None:
+    result = run(tmp_path, CASE, "hf.co/org/model:Q4")
+
+    assert result.exit_code == 0
+    [saved] = (tmp_path / "out").rglob("*.json")
+    assert saved.name.endswith("_hf.co-org-model-Q4.json")
+
+
 def test_a_mistyped_section_stops_the_run(tmp_path: Path) -> None:
     result = run(tmp_path, CASE | {"sources": [["pump.md > Limit"]]}, "small:4b")
 

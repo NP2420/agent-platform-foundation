@@ -93,7 +93,10 @@ def test_every_failure_becomes_a_model_error(handler: Handler, message: str) -> 
 
 def digest(name: str) -> str:
     tags = {
-        "models": [{"name": "other", "digest": "111"}, {"name": "small-model", "digest": "222"}]
+        "models": [
+            {"name": "other", "digest": "111"},
+            {"name": "small-model:latest", "digest": "222"},
+        ]
     }
 
     async def run() -> str:
@@ -104,8 +107,9 @@ def digest(name: str) -> str:
     return asyncio.run(run())
 
 
-def test_the_digest_identifies_the_weights() -> None:
-    assert digest("small-model") == "222"
+@pytest.mark.parametrize("name", ["small-model", "small-model:latest"])
+def test_the_digest_identifies_the_weights(name: str) -> None:
+    assert digest(name) == "222"
 
 
 def test_a_model_that_was_never_pulled_has_no_digest() -> None:

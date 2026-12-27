@@ -11,8 +11,8 @@ from agent_platform.domain.passages import Passage
 class ScriptedModel:
     """Gives a fixed reply and remembers which passages it was shown."""
 
-    def __init__(self, *quotes: Quote, answered: bool = True) -> None:
-        self._draft = Draft(answered=answered, text="A reply.", quotes=quotes)
+    def __init__(self, *quotes: Quote, answered: bool = True, text: str = "A reply.") -> None:
+        self._draft = Draft(answered=answered, text=text, quotes=quotes)
         self.shown: list[Passage] | None = None
 
     async def draft(self, question: str, passages: Sequence[Passage]) -> Draft:
@@ -51,6 +51,10 @@ def test_one_invented_quote_makes_the_answer_unverified() -> None:
 
 def test_an_answer_without_quotes_is_unverified() -> None:
     assert ask(ScriptedModel(), PUMP).status is AnswerStatus.UNVERIFIED
+
+
+def test_a_blank_answer_is_unverified() -> None:
+    assert ask(ScriptedModel(REAL, text=" "), PUMP).status is AnswerStatus.UNVERIFIED
 
 
 def test_the_model_can_decline() -> None:
