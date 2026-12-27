@@ -1,9 +1,11 @@
 import asyncio
 from collections.abc import Sequence
 
+import pytest
+
 from agent_platform.application.answering import MAX_CHARACTERS, MAX_PASSAGES, answer_question
 from agent_platform.application.ports import AnswerModel
-from agent_platform.domain.answers import Answer, AnswerStatus, Draft
+from agent_platform.domain.answers import Answer, AnswerStatus, CheckedQuote, Draft
 from agent_platform.domain.evidence import Quote, QuoteProblem
 from agent_platform.domain.passages import Passage
 
@@ -47,6 +49,32 @@ def test_one_invented_quote_makes_the_answer_unverified() -> None:
 
     assert answer.status is AnswerStatus.UNVERIFIED
     assert [q.problem for q in answer.quotes] == [None, QuoteProblem.NOT_FOUND]
+
+
+@pytest.mark.parametrize("number", [2, 7, 127, 0])
+def test_a_wrong_passage_number_is_corrected_and_remembered(number: int) -> None:
+    miscited = Quote(passage=number, text=REAL.text)
+    answer = ask(ScriptedModel(miscited), PUMP, passage("The pump is blue."))
+
+    assert answer.passages[0] == PUMP
+    assert answer.status is AnswerStatus.ANSWERED
+    assert answer.quotes == (CheckedQuote(quote=REAL, problem=None, miscited_as=number),)
+
+
+def test_a_right_passage_number_is_left_alone() -> None:
+    twin = passage(f"Note: {PUMP.text}", file="b.md")
+    [checked] = ask(ScriptedModel(REAL), PUMP, twin).quotes
+
+    assert checked == CheckedQuote(quote=REAL, problem=None)
+
+
+def test_a_quote_that_could_be_from_two_passages_stays_rejected() -> None:
+    twin = passage(f"Note: {PUMP.text}", file="b.md")
+    miscited = Quote(passage=9, text=REAL.text)
+    answer = ask(ScriptedModel(miscited), PUMP, twin)
+
+    assert answer.status is AnswerStatus.UNVERIFIED
+    assert answer.quotes == (CheckedQuote(quote=miscited, problem=QuoteProblem.UNKNOWN_PASSAGE),)
 
 
 def test_an_answer_without_quotes_is_unverified() -> None:

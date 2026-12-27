@@ -90,6 +90,10 @@ def report(run: Run) -> str:
         if applied:
             lines.append(f"| {text} | {rate(sum(applied), len(applied))} |")
 
+    quotes = [quote for reply in replies for quote in reply.quotes]
+    miscited = sum(quote.miscited_as is not None for quote in quotes)
+    lines += ["", f"Quotes with a wrong passage number, corrected: {miscited} of {len(quotes)}."]
+
     lines += ["", "| Category | Passed |", "|---|---|"]
     for category in dict.fromkeys(result.case.category for result in results):
         group = [passed(result) for result in results if result.case.category is category]

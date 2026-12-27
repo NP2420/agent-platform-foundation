@@ -4,7 +4,7 @@ from collections.abc import Sequence
 
 from agent_platform.application.ports import AnswerModel
 from agent_platform.domain.answers import Answer, AnswerStatus, CheckedQuote
-from agent_platform.domain.evidence import quote_problem
+from agent_platform.domain.evidence import Quote, find_passage, quote_problem
 from agent_platform.domain.passages import Passage
 from agent_platform.retrieval.ranking import rank
 
@@ -23,13 +23,23 @@ def _that_fit(passages: Sequence[Passage]) -> list[Passage]:
     return chosen
 
 
+def _check(quote: Quote, passages: Sequence[Passage]) -> CheckedQuote:
+    problem = quote_problem(quote, passages)
+    # Models copy the words well and the passage number badly, so the words decide.
+    number = find_passage(quote.text, passages) if problem else None
+    if number is None:
+        return CheckedQuote(quote=quote, problem=problem)
+    corrected = Quote(passage=number, text=quote.text)
+    return CheckedQuote(quote=corrected, problem=None, miscited_as=quote.passage)
+
+
 async def answer_question(question: str, passages: Sequence[Passage], model: AnswerModel) -> Answer:
     found = _that_fit(rank(question, passages, limit=MAX_PASSAGES))
     if not found:
         return Answer(status=AnswerStatus.DECLINED, text="", quotes=(), passages=())
 
     draft = await model.draft(question, found)
-    quotes = tuple(CheckedQuote(quote=q, problem=quote_problem(q, found)) for q in draft.quotes)
+    quotes = tuple(_check(quote, found) for quote in draft.quotes)
     if not draft.answered:
         status = AnswerStatus.DECLINED
     elif draft.text.strip() and quotes and all(checked.problem is None for checked in quotes):

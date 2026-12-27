@@ -22,13 +22,18 @@ REPLY = {
 }
 
 
+# Not 127.0.0.1: with mirrored networking, WSL sends that address through Windows, and a server
+# inside WSL can't be reached there (https://github.com/microsoft/WSL/issues/10855).
+HOST = "127.0.0.2"
+
+
 class FakeOllama(HTTPServer):
     """Answers like Ollama's HTTP API, always with REPLY, and keeps every chat request."""
 
     def __init__(self) -> None:
-        super().__init__(("127.0.0.1", 0), _Handler)
+        super().__init__((HOST, 0), _Handler)
         self.chats: list[dict[str, Any]] = []
-        self.url = f"http://127.0.0.1:{self.server_port}"
+        self.url = f"http://{HOST}:{self.server_port}"
 
 
 class _Handler(BaseHTTPRequestHandler):
@@ -72,7 +77,7 @@ def repo(tmp_path: Path) -> Path:
 
 def run(*command: str, cwd: Path, **settings: str) -> str:
     # A proxy that isn't there: a request that used it would fail.
-    proxies = dict.fromkeys(("HTTP_PROXY", "http_proxy", "ALL_PROXY"), "http://127.0.0.1:9")
+    proxies = dict.fromkeys(("HTTP_PROXY", "http_proxy", "ALL_PROXY"), f"http://{HOST}:9")
     env = os.environ | proxies | {"NO_PROXY": "", "no_proxy": ""} | settings
     done = subprocess.run(command, cwd=cwd, env=env, capture_output=True, text=True, timeout=60)  # noqa: S603
     assert done.returncode == 0, done.stderr

@@ -2,13 +2,13 @@
 
 Ask a question about your own documents and get an answer with quotes you can check. It runs on your machine, with a local model.
 
-Every quote is looked up in the document it cites. If one isn't there, the answer is marked `UNVERIFIED`. If the documents don't hold the answer, it's meant to say so.
+Every quote is looked up in the passage it cites. If the words are in exactly one other passage the model was shown, the citation is corrected. If they can't be placed, the answer is marked `UNVERIFIED`. If the documents don't hold the answer, it's meant to say so.
 
 ## What works today
 
 - Questions over a folder of Markdown files, from the command line.
 - Keyword search, a local model through Ollama, and a check on every quote.
-- A 40-question test set whose expected answers were checked by hand. The current default passes 27 of 40, and 4 are wrong with no warning ([report](evals/results/20261226T051815Z_repo-docs_qwen3-4b-q4_K_M.md)).
+- A 40-question test set whose expected answers were checked by hand. The current default passes 29 of 40, and 4 are wrong with no warning ([report](evals/results/20261227T065812Z_repo-docs_qwen3-4b-q4_K_M.md)).
 - A tool that compares two runs question by question. Whether a change stays is decided by a rule written before the run.
 
 It isn't an agent yet: it always searches once, then answers. The next big step is a saved history of every run, then an agent loop that decides what to search for. PostgreSQL, tracing, user accounts, and write access are designed but not built. The [roadmap](docs/project/roadmap.md#status) has the order and the current status.

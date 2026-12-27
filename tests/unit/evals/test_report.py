@@ -2,7 +2,8 @@ from datetime import UTC, datetime
 
 import pytest
 
-from agent_platform.domain.answers import AnswerStatus
+from agent_platform.domain.answers import AnswerStatus, CheckedQuote
+from agent_platform.domain.evidence import Quote
 from agent_platform.evals.cases import Case, Category
 from agent_platform.evals.report import Run, passed, rate, report
 from agent_platform.evals.runner import Reply, Result
@@ -111,6 +112,26 @@ def test_links_and_html_in_a_models_words_are_not_live() -> None:
         r"**Said:** See \[retries](runtime.md#retries), \\\[this](x.md) and "
         r"\<a href='y.md'>that\</a>." in text
     )
+
+
+def test_corrected_passage_numbers_are_counted() -> None:
+    quote = Quote(passage=1, text="q")
+    quotes = (
+        CheckedQuote(quote=quote, problem=None, miscited_as=4),
+        CheckedQuote(quote=quote, problem=None),
+    )
+    score = Score(behaved=True, found=True, cited=True, correct=True)
+    cited = reply(Outcome.PASSED, score).model_copy(update={"quotes": quotes})
+
+    text = show(result("one", cited), BROKEN)
+
+    assert "Quotes with a wrong passage number, corrected: 1 of 2." in text
+
+
+def test_a_run_saved_before_numbers_were_corrected_still_loads() -> None:
+    old = '{"quote": {"passage": 1, "text": "q"}, "problem": null}'
+
+    assert CheckedQuote.model_validate_json(old).miscited_as is None
 
 
 def test_a_perfect_run_has_no_failures() -> None:
