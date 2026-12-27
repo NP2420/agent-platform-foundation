@@ -83,6 +83,8 @@ Eight states. A state exists only if the system behaves differently in it.
 
 `WAITING_EXTERNAL`, for a defined external signal, is added only when something needs it.
 
+**Milestone 1 builds six of the eight.** `WAITING_APPROVAL` and `WAITING_INPUT` arrive with approvals and questions in M3.2, along with `wait_expired` and their rows in the tables below. Until then nothing in a run waits for a person.
+
 ### Endings
 
 A run's lifecycle is one discriminated union, so its status and the details of how it ended can't disagree, and invalid combinations can't be constructed or stored:

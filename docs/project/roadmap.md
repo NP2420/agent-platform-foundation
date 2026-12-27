@@ -13,12 +13,13 @@ This table is the single place that tracks project status.
 | Phase 0: local model screening | Done for now | T1–T4 pass for both 4B models. To 32K context, Nemotron stays fully on GPU; Qwen3 4B only to 8K. See [benchmarks](../research/2026-11-25-ollama-model-benchmarks.md). Quality comparison continues in the milestone 1 eval set. |
 | Phase 0: goal and scope | Done | Agreed 2026-11-26: [charter](charter.md), ADRs [0011](../adr/0011-file-agent-reference-use-case.md)–[0013](../adr/0013-pull-request-workflow.md) |
 | Repository setup | Done | Public on GitHub, Apache-2.0, noreply authorship, `master` protected by a ruleset, secret scanning with push protection. Supply chain and releases ([ADR 0021](../adr/0021-supply-chain-and-releases.md)), licence and code scanning ([ADR 0022](../adr/0022-licences-code-scanning-coverage.md)), and link checks ([ADR 0023](../adr/0023-docs-layout-and-link-checks.md)) are live. |
-| **Milestone 1** | In progress | M1.1 done. Agreed decisions recorded (2026-11-27), as amended by the [decision audit](../research/2026-11-27-decision-audit.md). M1.2 design agreed 2026-11-28 and recorded in docs PRs D1 to D4. C1 and C2a done. Reordered 2026-12-21 around a working answer first ([build order](#build-order)). Steps 1 and 2 done; the owner checked all 40 cases on 2026-12-26. |
+| **Milestone 1** | In progress | M1.1 done. Agreed decisions recorded (2026-11-27), as amended by the [decision audit](../research/2026-11-27-decision-audit.md). M1.2 design agreed 2026-11-28 and recorded in docs PRs D1 to D4. C1 and C2 done, except C2's coverage gate. Reordered 2026-12-21 around a working answer first ([build order](#build-order)). Steps 1 and 2 done; the owner checked all 40 cases on 2026-12-26. |
 
 **Next steps**
 
-1. One test of giving the model 15 passages, not 6, with its pass rule set first.
-2. [Step 3](#build-order): the state machine and the event log.
+1. [Step 3](#build-order): the event log. The state machine is done.
+
+Giving the model 15 passages instead of 6 waits for step 5, which compares search settings anyway. On the 31 dev questions that have an answer, 15 finds the needed sections for 29 and 6 finds them for 26. Three more is too few to pass the usual rule, which needs at least five fixed and none broken, and the prompt more than doubles.
 
 One short learning note covering steps 1 and 2 is owed before step 3 ends. It replaces separate notes for M1.1, M1.3, and M1.7.
 
@@ -77,7 +78,7 @@ Python 3.15, uv, Ruff, Pyright, pytest, CI, pre-commit ([ADR 0014](../adr/0014-p
 
 ### M1.2: Domain types, run state machine, and run history
 
-Pydantic domain types under the rules in the [ADR 0016 amendment](../adr/0016-pydantic-domain-types.md#amendment-2026-11-28), with typed IDs ([architecture](../design/architecture.md#identifiers)). The eight-state run state machine with typed endings and the transition table as data. An append-only per-run event log, with content in separate records; step records are views of it, the unit of later recovery ([ADR 0018](../adr/0018-durable-execution-decided-in-m2.md)). A minimal run service: create a run, apply transitions, record interactions, append events atomically under a per-run lock, and log and trace through a safe facade ([observability spec](../design/observability.md)). No model calls, tools, MCP, or database.
+Pydantic domain types under the rules in the [ADR 0016 amendment](../adr/0016-pydantic-domain-types.md#amendment-2026-11-28), with typed IDs ([architecture](../design/architecture.md#identifiers)). The run state machine with typed endings and the transition table as data: six of the [eight states](../design/runtime.md#run-lifecycle) now, and the two waiting states with C4. An append-only per-run event log, with content in separate records; step records are views of it, the unit of later recovery ([ADR 0018](../adr/0018-durable-execution-decided-in-m2.md)). A minimal run service: create a run, apply transitions, record interactions, append events atomically under a per-run lock, and log and trace through a safe facade ([observability spec](../design/observability.md)). No model calls, tools, MCP, or database.
 
 The planned PRs, each about 300 lines. The [build order](#build-order) decides when each C PR is built and which ones left milestone 1.
 
