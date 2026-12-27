@@ -52,7 +52,7 @@ networkingMode=mirrored
 
 The WSL ext4 root reports about 1 TB of capacity. That is a virtual disk size, not free space on C:.
 
-Docker recommends keeping repositories on the WSL ext4 filesystem rather than `/mnt/c` for performance. Measured 2026-11-26 with [`scripts/bench_fs.py`](../../scripts/bench_fs.py) (venv, warm-cache install of 7 packages, imports, 1,000 tests in 100 files, ruff, git status):
+Docker recommends keeping repositories on the WSL ext4 filesystem rather than `/mnt/c` for performance. Measured 2026-11-26 with [`bench_fs.py`](../../scripts/research/bench_fs.py) (venv, warm-cache install of 7 packages, imports, 1,000 tests in 100 files, ruff, git status):
 
 | Setup | Total | 1,000 tests |
 |---|---:|---:|

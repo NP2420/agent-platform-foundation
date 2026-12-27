@@ -34,9 +34,9 @@ It lists what was fixed, what broke, and what failed in a different way. It refu
 Measures how each model behaves as `num_ctx` grows: Ollama's reported allocation, the GPU/CPU split, `nvidia-smi` memory, prompt and generation speed, and whether a code word placed at the start of a long prompt is still recalled at the end.
 
 ```bash
-python3 evals/context_scaling.py                      # both 4B models at 4K, 8K, 16K, 32K
-python3 evals/context_scaling.py --think --num-predict 512   # thinking on; give it room to finish
-python3 evals/context_scaling.py --models qwen3:8b --ctx 4096 8192
+python3 scripts/research/context_scaling.py                      # both 4B models at 4K, 8K, 16K, 32K
+python3 scripts/research/context_scaling.py --think --num-predict 512   # thinking on; give it room to finish
+python3 scripts/research/context_scaling.py --models qwen3:8b --ctx 4096 8192
 ```
 
 Each configuration unloads the model, reloads it at the target `num_ctx`, and sends one prompt filled to 60% of the context (`--fill`). Settings: temperature 0, seed 42, `num_predict` 64 (change with `--num-predict`), `stream=false`.

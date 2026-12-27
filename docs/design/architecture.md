@@ -180,7 +180,7 @@ src/agent_platform/
 tests/{unit,integration,contract,evaluation,security}/
 evals/        # data only: versioned cases and results; the harness is src/agent_platform/evals/
 infra/compose/
-scripts/      # operational scripts; Phase 0 research scripts move to scripts/research/
+scripts/      # operational scripts; Phase 0 research scripts are in scripts/research/
 docs/
 ```
 
