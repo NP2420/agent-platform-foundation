@@ -39,7 +39,7 @@ def test_a_reply_is_scored_and_kept_with_what_the_model_saw() -> None:
     result = run(Draft(answered=True, text="350 bar.", quotes=(quote,)))
 
     assert result.case == CASE
-    assert result.seconds >= 0
+    assert 0 <= result.seconds < 60
     assert isinstance(result.reply, Reply)
     assert result.reply.status is AnswerStatus.ANSWERED
     assert result.reply.sections == ("pump.md > Limits",)
@@ -48,4 +48,7 @@ def test_a_reply_is_scored_and_kept_with_what_the_model_saw() -> None:
 
 
 def test_a_model_failure_is_recorded_so_the_run_can_go_on() -> None:
-    assert run(ModelError("took too long")).reply == "took too long"
+    result = run(ModelError("took too long"))
+
+    assert result.reply == "took too long"
+    assert 0 <= result.seconds < 60

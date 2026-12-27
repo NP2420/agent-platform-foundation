@@ -1,0 +1,157 @@
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import threading
+from collections.abc import Iterator
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from agent_platform.evals.report import Run
+from agent_platform.evals.scoring import Outcome
+from agent_platform.models.prompt import REPLY_SCHEMA, SYSTEM_PROMPT
+
+REPLY = {
+    "quotes": [{"passage": 1, "text": "pressure is 350 bar"}],
+    "answered": True,
+    "text": "It is 350 bar.",
+}
+
+
+class FakeOllama(HTTPServer):
+    """Answers like Ollama's HTTP API, always with REPLY, and keeps every chat request."""
+
+    def __init__(self) -> None:
+        super().__init__(("127.0.0.1", 0), _Handler)
+        self.chats: list[dict[str, Any]] = []
+        self.url = f"http://127.0.0.1:{self.server_port}"
+
+
+class _Handler(BaseHTTPRequestHandler):
+    def do_GET(self) -> None:
+        self._reply({"models": [{"name": "small:4b", "digest": "a" * 64}]})
+
+    def do_POST(self) -> None:
+        assert isinstance(self.server, FakeOllama)
+        body = self.rfile.read(int(self.headers["Content-Length"]))
+        self.server.chats.append(json.loads(body))
+        self._reply({"message": {"content": json.dumps(REPLY)}, "done_reason": "stop"})
+
+    def _reply(self, body: object) -> None:
+        content = json.dumps(body).encode()
+        self.send_response(200)
+        self.send_header("Content-Length", str(len(content)))
+        self.end_headers()
+        self.wfile.write(content)
+
+    def log_message(self, format: str, *args: object) -> None:
+        pass
+
+
+@pytest.fixture
+def ollama() -> Iterator[FakeOllama]:
+    with FakeOllama() as server:
+        thread = threading.Thread(target=server.serve_forever)
+        thread.start()
+        yield server
+        server.shutdown()
+        thread.join()
+
+
+@pytest.fixture
+def repo(tmp_path: Path) -> Path:
+    (tmp_path / "docs").mkdir()
+    source = "# Limits\nPump pressure is 350 bar.\n"
+    (tmp_path / "docs" / "pump.md").write_text(source, encoding="utf-8")
+    return tmp_path
+
+
+def run(*command: str, cwd: Path, **settings: str) -> str:
+    # A proxy that isn't there: a request that used it would fail.
+    proxies = dict.fromkeys(("HTTP_PROXY", "http_proxy", "ALL_PROXY"), "http://127.0.0.1:9")
+    env = os.environ | proxies | {"NO_PROXY": "", "no_proxy": ""} | settings
+    done = subprocess.run(command, cwd=cwd, env=env, capture_output=True, text=True, timeout=60)  # noqa: S603
+    assert done.returncode == 0, done.stderr
+    return done.stdout
+
+
+def test_ask_goes_from_a_folder_straight_to_the_model_and_back(
+    ollama: FakeOllama, repo: Path
+) -> None:
+    program = "from agent_platform.cli import app; app()"
+    shown = run(
+        *(sys.executable, "-c", program, "ask", "What is the pump pressure?"),
+        cwd=repo,
+        AGENT_MODEL="small:4b",
+        OLLAMA_BASE_URL=ollama.url,
+    )
+
+    assert shown == 'It is 350 bar.\n\n  pump.md > Limits\n  "pressure is 350 bar"\n'
+    [chat] = ollama.chats
+    system, user = chat.pop("messages")
+    assert system == {"role": "system", "content": SYSTEM_PROMPT}
+    assert user["content"].endswith("Question: What is the pump pressure?")
+    # Saved runs are only comparable while these stay the same.
+    assert chat == {
+        "model": "small:4b",
+        "stream": False,
+        "think": False,
+        "format": REPLY_SCHEMA,
+        "options": {"temperature": 0, "seed": 42, "num_ctx": 8192, "num_predict": 1000},
+    }
+
+
+def test_an_eval_run_goes_from_a_commit_to_a_scored_report(ollama: FakeOllama, repo: Path) -> None:
+    who = ("-c", "user.name=T", "-c", "user.email=t@example.com")
+    run("git", "init", "-q", cwd=repo)
+    run("git", "add", ".", cwd=repo)
+    run("git", *who, "commit", "-qm", "docs", cwd=repo)
+    commit = run("git", "rev-parse", "HEAD", cwd=repo).strip()
+    # The run must use the documents at that commit, not the newer ones around it.
+    pump = repo / "docs" / "pump.md"
+    pump.write_text("# Limits\nPump pressure is 900 bar.\n", encoding="utf-8")
+    run("git", *who, "commit", "-qam", "change", cwd=repo)
+    latest = run("git", "rev-parse", "HEAD", cwd=repo)
+    pump.write_text("# Limits\nUnknown.\n", encoding="utf-8")
+    case: dict[str, object] = {
+        "category": "single-source",
+        "question": "What is the pump pressure?",
+        "should_answer": True,
+        "sources": [["pump.md > Limits"]],
+    }
+    cases = [case | {"id": "right", "facts": [["350 bar"]]}]
+    cases += [case | {"id": "wrong", "facts": [["900 bar"]]}]
+    dataset = repo / "questions"
+    dataset.mkdir()
+    lines = "".join(json.dumps(case) + "\n" for case in cases)
+    (dataset / "cases.jsonl").write_text(lines, encoding="utf-8")
+    corpus = json.dumps({"commit": commit, "folder": "docs"})
+    (dataset / "corpus.json").write_text(corpus, encoding="utf-8")
+
+    shown = run(
+        *(sys.executable, "-m", "agent_platform.evals", "--model", "small:4b"),
+        *("--dataset", str(dataset), "--out", "new/out"),
+        cwd=repo,
+        OLLAMA_BASE_URL=ollama.url,
+    )
+
+    assert "1/2 pass" in shown
+    assert "2/2 FAIL" in shown
+    assert "small:4b: passed 1/2" in shown
+    [saved] = (repo / "new" / "out").glob("*.json")
+    result = Run.model_validate_json(saved.read_bytes())
+    code, state = result.code.rsplit("-", 1)
+    assert latest.startswith(code)
+    assert state == "dirty"
+    assert all(r.seconds > 0 for r in result.results)
+    assert result.model_digest == "a" * 64
+    assert result.cases_digest == hashlib.sha256(lines.encode()).hexdigest()[:12]
+    assert result.corpus == f"docs at {commit[:12]}"
+    outcomes = [r.reply if isinstance(r.reply, str) else r.reply.outcome for r in result.results]
+    assert outcomes == [Outcome.PASSED, Outcome.MISLED]
+    [report] = (repo / "new" / "out").glob("*.md")
+    assert "Wrong with no warning: 1." in report.read_text(encoding="utf-8")

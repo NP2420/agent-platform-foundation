@@ -11,6 +11,7 @@ from agent_platform.domain.answers import Draft
 from agent_platform.domain.evidence import Quote
 from agent_platform.domain.passages import Passage
 from agent_platform.models.ollama import OllamaModel
+from agent_platform.models.prompt import REPLY_SCHEMA
 
 PASSAGES = [
     Passage(file="new.md", heading="Limits", status=None, text="The limit is 350 bar."),
@@ -70,6 +71,15 @@ def test_the_request_shows_the_model_numbered_passages_and_their_status() -> Non
         "[2] old.md > Limits\nDocument status: Superseded by new.md\nIt is 300.\n\n"
         "Question: What is the limit?"
     )
+
+
+def test_the_reply_format_asks_for_exactly_what_a_draft_holds() -> None:
+    quote = REPLY_SCHEMA["properties"]["quotes"]["items"]
+
+    assert (
+        set(REPLY_SCHEMA["required"]) == set(REPLY_SCHEMA["properties"]) == set(Draft.model_fields)
+    )
+    assert set(quote["required"]) == set(quote["properties"]) == set(Quote.model_fields)
 
 
 @pytest.mark.parametrize(

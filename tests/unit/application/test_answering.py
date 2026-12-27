@@ -87,3 +87,12 @@ def test_a_passage_that_would_overflow_the_prompt_is_left_out() -> None:
     ask(model, huge, PUMP)
 
     assert model.shown == [PUMP]
+
+
+def test_passages_may_fill_the_prompt_exactly() -> None:
+    model = ScriptedModel(REAL)
+    half = MAX_CHARACTERS // 2
+    first, second = (passage(f"pump {n} ".ljust(half, "x")) for n in range(2))
+    ask(model, first, second)
+
+    assert model.shown == [first, second]
