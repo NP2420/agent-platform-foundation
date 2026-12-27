@@ -1,6 +1,6 @@
 # ADR 0013: Branches, Pull Requests, and CI
 
-- **Status:** Accepted; who writes the code amended 2026-12-21 (see the end)
+- **Status:** Accepted; who writes the code amended 2026-12-21, and the working copies 2026-12-26 (see the end)
 - **Date:** 2026-11-26
 
 ## Context
@@ -31,3 +31,7 @@ Collaborators join, or the review load makes a different flow necessary.
 ## Amendment, 2026-12-21
 
 The owner writes the core logic and the assistant writes adapters, plumbing, and most tests; the [roadmap](../project/roadmap.md#build-order) names the split for each step. The owner delegated the order of work and how it is organised to the assistant, which states each such choice openly. Architecture, dependencies, security rules, and merging stay with the owner.
+
+## Amendment, 2026-12-26
+
+This replaces two points above. There is one working copy, in the owner's Windows folder, used from WSL; the second clone and the `assistant` remote fell out of use. The cost is a slower disk ([measured](../research/2026-11-25-environment-baseline.md)). And the assistant no longer commits or pushes: it tests each change in its own clone and hands over a patch with a script, which the owner runs.

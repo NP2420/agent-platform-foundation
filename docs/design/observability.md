@@ -1,6 +1,6 @@
 # Observability, Audit, and Retention
 
-**Status:** Accepted 2026-11-27; M1.2 telemetry controls added 2026-11-28 (the telemetry facade, the log processing order, span exception settings, and the leak tests, from the M1.2 design review). Logs and traces start in M1.2, chained audit records in M1.5, the trace viewer in M2.3. Decisions come from the [decision audit](../research/2026-11-27-decision-audit.md) (A13, A14, A15).
+**Status:** Accepted 2026-11-27; M1.2 telemetry controls added 2026-11-28 (the telemetry facade, the log processing order, span exception settings, and the leak tests, from the M1.2 design review). Nothing here is built yet. Since the [2026-12-21 reorder](../project/roadmap.md#build-order), logs, traces, and the trace viewer arrive in M2.3 and chained audit records in M2.1; dates below that say M1 are the original plan. Decisions come from the [decision audit](../research/2026-11-27-decision-audit.md) (A13, A14, A15).
 
 Four separate records, each with its own job:
 
