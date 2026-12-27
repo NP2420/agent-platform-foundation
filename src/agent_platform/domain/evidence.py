@@ -56,3 +56,18 @@ def quote_problem(quote: Quote, passages: Sequence[Passage]) -> QuoteProblem | N
             return QuoteProblem.NOT_FOUND
 
     return None
+
+
+def find_passage(text: str, passages: Sequence[Passage]) -> int | None:
+    """The number of the only passage these words are in, counting from 1.
+
+    None if no passage has them, or if more than one does: then we can't tell which was meant.
+    Words match by the same rules as quote_problem.
+    """
+    matches = [
+        i
+        for i in range(1, len(passages) + 1)
+        if quote_problem(Quote(passage=i, text=text), passages) is None
+    ]
+
+    return matches[0] if len(matches) == 1 else None

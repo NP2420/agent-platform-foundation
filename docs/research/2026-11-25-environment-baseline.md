@@ -50,6 +50,8 @@ Don't change KVM group membership until a KVM-based sandbox is actually chosen (
 networkingMode=mirrored
 ```
 
+Measured 2026-12-27: in this mode, a server started inside WSL on `127.0.0.1` can't be reached from WSL itself; the connection times out. It's a [known WSL bug](https://github.com/microsoft/WSL/issues/10855). `127.0.0.2` works, so the integration tests use it. Containers with ports published on localhost [have a similar problem](https://github.com/microsoft/WSL/issues/13868), so check PostgreSQL first when step 5 starts.
+
 The WSL ext4 root reports about 1 TB of capacity. That is a virtual disk size, not free space on C:.
 
 Docker recommends keeping repositories on the WSL ext4 filesystem rather than `/mnt/c` for performance. Measured 2026-11-26 with [`bench_fs.py`](../../scripts/research/bench_fs.py) (venv, warm-cache install of 7 packages, imports, 1,000 tests in 100 files, ruff, git status):

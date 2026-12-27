@@ -2,7 +2,7 @@
 
 Ask a question about your own documents and get an answer with quotes you can check. It runs on your machine, with a local model.
 
-Every quote is looked up in the document it cites. If one isn't there, the answer is marked `UNVERIFIED`. If the documents don't hold the answer, it's meant to say so.
+Every quote is looked up in the passage it cites. If the words are in exactly one other passage the model was shown, the citation is corrected. If they can't be placed, the answer is marked `UNVERIFIED`. If the documents don't hold the answer, it's meant to say so.
 
 ## What works today
 

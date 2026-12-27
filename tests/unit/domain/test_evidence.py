@@ -1,6 +1,6 @@
 import pytest
 
-from agent_platform.domain.evidence import Quote, QuoteProblem, quote_problem
+from agent_platform.domain.evidence import Quote, QuoteProblem, find_passage, quote_problem
 from agent_platform.domain.passages import Passage
 
 TEXT = """- Type checking: **Pyright** in  strict mode,
@@ -93,3 +93,34 @@ def test_a_quote_from_another_passage_is_not_found() -> None:
 @pytest.mark.parametrize("text", ["", "   ", "...", "**"])
 def test_a_quote_with_no_words_is_empty(text: str) -> None:
     assert check(text) is QuoteProblem.EMPTY
+
+
+@pytest.mark.parametrize("number", [1, 2, 3])
+def test_the_only_passage_with_the_words_is_found(number: int) -> None:
+    passages = [passage("Something else.")] * 3
+    passages[number - 1] = passage(TEXT)
+
+    assert find_passage("PYRIGHT in strict mode", passages) == number
+
+
+def test_words_that_are_nowhere_are_not_found() -> None:
+    assert find_passage("mypy in strict mode", PASSAGES) is None
+    assert find_passage("mypy in strict mode", []) is None
+
+
+def test_words_in_more_than_one_passage_are_not_guessed() -> None:
+    passages = [passage("Other."), passage(TEXT), passage(f"Copied: {TEXT}")]
+
+    assert find_passage("Pyright in strict mode", passages) is None
+
+
+def test_a_shortened_quote_is_found_only_where_every_part_is() -> None:
+    passages = [passage("Type checking matters."), passage(TEXT), passage("authoritative checker")]
+
+    assert find_passage("Type checking ... authoritative checker", passages) == 2
+    assert find_passage("Type checking ... matters ... authoritative", passages) is None
+
+
+@pytest.mark.parametrize("text", ["", "...", "**"])
+def test_a_quote_with_no_words_is_never_found(text: str) -> None:
+    assert find_passage(text, [passage(TEXT)]) is None

@@ -30,6 +30,8 @@ class AnswerStatus(StrEnum):
 class CheckedQuote(DomainModel):
     quote: Quote
     problem: QuoteProblem | None
+    # The model's own passage number, if it was wrong and quote.passage has been corrected.
+    miscited_as: int | None = None
 
 
 class Answer(DomainModel):

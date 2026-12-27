@@ -17,9 +17,8 @@ This table is the single place that tracks project status.
 
 **Next steps**
 
-1. Correct a quote's passage number when its words are in exactly one other passage the model was shown.
-2. One test of giving the model 15 passages, not 6, with its pass rule set first.
-3. [Step 3](#build-order): the state machine and the event log.
+1. One test of giving the model 15 passages, not 6, with its pass rule set first.
+2. [Step 3](#build-order): the state machine and the event log.
 
 One short learning note covering steps 1 and 2 is owed before step 3 ends. It replaces separate notes for M1.1, M1.3, and M1.7.
 
