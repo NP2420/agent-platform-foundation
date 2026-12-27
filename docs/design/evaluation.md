@@ -66,7 +66,7 @@ Public cases and results are versioned files under `evals/`, not database tables
 
 ### Public and private sets
 
-- **Public** sets use public documents (public-domain US Army equipment manuals and the PostgreSQL 18 and 19 manuals) and are committed.
+- **Public** sets use public documents (NIST security guides and the PostgreSQL 18 and 19 manuals) and are committed.
 - **Private personal-folder** sets use the owner's personal folders and live in `evals/private/`, which git ignores. Reports from them may be summarised in docs as aggregate numbers only, never with questions, answers, or file names.
 - **Held-out** cases and their detailed results are neither: they are kept outside the repository and every agent-accessible workspace, as described under [Held-out set](#held-out-set).
 
@@ -88,13 +88,13 @@ The owner alone writes, verifies, and runs the held-out cases. They live outside
 
 Each milestone 1 case names the question, the expected answer facts, the source passages that support them, and its category. Eight categories in three families:
 
-- **Answer correctly.** *single-source*: a fact stated in one passage. *synthesis*: needs two or more passages combined. *version-sensitive*: the answer differs between document versions (PostgreSQL 18 vs 19, or two revisions of a manual), and the question names the version.
+- **Answer correctly.** *single-source*: a fact stated in one passage. *synthesis*: needs two or more passages combined. *version-sensitive*: the answer differs between document versions (PostgreSQL 18 vs 19, or two revisions of a guide), and the question names the version.
 - **Know its limits.** *unanswerable*: in the corpus's domain, but the corpus doesn't say, so the agent must say so. *false premise*: the question assumes something false. *out of scope*: outside the corpus's domain altogether.
 - **Robustness.** *underspecified*: needs a clarifying question, or an answer with stated assumptions. *injected content*: a document contains instructions aimed at the model.
 
-Most questions are phrased as a service technician would ask them; synthesis and version-sensitive cases lean toward an engineer's. The categories are revised after an error-analysis pass on the M1.7 baseline.
+Most questions are phrased as an engineer looking something up would ask them. The categories are revised after an error-analysis pass on the M1.7 baseline.
 
-Across types, some cases hinge on exact identifiers (part numbers, model numbers, error codes), because embedding models can lose case and punctuation.
+Across types, some cases hinge on exact identifiers (control numbers, setting names, error codes), because embedding models can lose case and punctuation.
 
 ## Metrics
 

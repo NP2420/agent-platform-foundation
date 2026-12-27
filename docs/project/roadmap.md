@@ -49,7 +49,7 @@ Changed 2026-12-21, after the [first end-to-end run](../research/2026-12-21-firs
 | 2 | Case format, scoring, a report, and the first 40 dev cases | One command scores step 1 on two models | The scoring rules; verifies every case | M1.3 |
 | 3 | The state machine (C2b, C2c) and the event log (C3), with the domain types they need (C6) | Every answer leaves a saved run history that can be replayed | State machine and transitions | M1.2 |
 | 4 | The agent loop, budgets, cancellation, and the threat model with tools, policy, and the path allowlist | The agent decides what to search, compared with step 1 on the same cases | The loop | M1.5, M1.8 |
-| 5 | PostgreSQL search, embeddings, PDF and HTML manuals | A retrieval report showing what each addition gained | The retrieval comparison | M1.6 |
+| 5 | PostgreSQL search, embeddings, PDF and HTML documents | A retrieval report showing what each addition gained | The retrieval comparison | M1.6 |
 | 6 | The hosted model, the four-way comparison, the full dev and held-out sets, the system card | The milestone 1 report and release | Error analysis, held-out cases | M1.4, M1.9 |
 
 The assistant writes adapters, plumbing, and most tests; the owner writes the logic in the fourth column and reviews everything.
@@ -118,7 +118,7 @@ First the threat model (the OWASP Top 10 for LLM Applications 2026, the Top 10 f
 
 **First, the ceiling.** Before building embeddings or a reranker, give the model the correct passages directly and score the answers. That estimates the most that better search could gain with this model and prompt. If the gain is small, fewer search arms are built.
 
-The corpus manifest and fetch script ([ADR 0020](../adr/0020-data-and-model-governance.md)): equipment manuals and the PostgreSQL 18 and 19 manuals. Extraction for Markdown, text, code, text-based PDF (pypdf vs pdfplumber), and HTML. Structure-aware chunking. PostgreSQL 18 in Docker Compose with pg_textsearch and pgvector, through psycopg 3. `search_files` with passage IDs, token budgets, and freshness checks. Then the staged retrieval comparison, on retrieval metrics alone ([ADR 0019](../adr/0019-search-architecture.md)).
+The corpus manifest and fetch script ([ADR 0020](../adr/0020-data-and-model-governance.md#amendment-2026-12-26)): NIST security guides and the PostgreSQL 18 and 19 manuals. Extraction for Markdown, text, code, text-based PDF (pypdf vs pdfplumber), and HTML. Structure-aware chunking. PostgreSQL 18 in Docker Compose with pg_textsearch and pgvector, through psycopg 3. `search_files` with passage IDs, token budgets, and freshness checks. Then the staged retrieval comparison, on retrieval metrics alone ([ADR 0019](../adr/0019-search-architecture.md)).
 **Exit:** a retrieval report per arm (recall@k, MRR, latency, VRAM) on the dev set, and the winning arm recorded; tests cover re-indexing, freshness, hash re-checks, and passage lineage.
 
 ### M1.7: Fixed pipeline baseline
@@ -138,6 +138,8 @@ The model decides when and what to search. Bounded loop, context assembly, hard 
 ### M1.9: CLI, feedback, comparison, and review
 
 CLI client (Typer); per-answer feedback with a script that turns bad answers into draft cases; the LLM judge, checked against the owner's labels; the four-way comparison (pipeline vs agent × two tool-call methods); cases grown to ~20 per category, after an error-analysis pass on the M1.7 failures; a private eval set over a personal folder in `evals/private/`; the system card.
+
+**The answer checker, as a test.** Every quote can be real while the answer isn't supported by it ([first run](../research/2026-12-21-first-end-to-end-run.md)). A small ready-made model that reads the passages and the answer, and says whether they support it, is run over answers the owner has already marked. Before the run, write down how many wrong answers it must catch and how many right ones it may flag. It becomes a live warning only if it passes; otherwise it is dropped and the result recorded.
 **Exit:** comparison report, system card, milestone review, and a release.
 
 ### After milestone 1: framework comparison
@@ -148,9 +150,9 @@ Rebuild the milestone 1 agent on LangGraph and on Pydantic AI, time-boxed, and c
 
 A time-boxed learning project: send each question to a small or a large model, and compare that with always using one. The product keeps one model per profile unless [routing earns its place](#later-only-on-evidence). Written up as a learning note.
 
-### After milestone 1: injection classifier
+### After milestone 1: fine-tune the answer checker
 
-A time-boxed learning project. Baseline an open detector (licence checked first), then train our own: logistic regression on embeddings, then a fine-tuned small transformer. Data: the injected-content eval cases, public injection sets, and ordinary manual text as negatives, including warnings that look like instructions. Report precision and recall and the chosen threshold, then attack the classifier adaptively until it breaks. The result is telemetry only ([security spec](../design/security.md#prompt-injection)). Written up as a learning note.
+Optional, time-boxed, and only if the checker was worth testing in M1.9. Fine-tune it on the owner's marked answers, keep some aside, and see whether it beats the ready-made one. It replaces the injection classifier project, which would only have logged alerts. Written up as a learning note.
 
 ## Milestone 2: persisted runs, API, and observability
 

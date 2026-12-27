@@ -73,7 +73,7 @@ pg_textsearch supports **PostgreSQL 17 and 18**. Choosing pg_textsearch (decisio
 
 ## A7. pg_textsearch — keep; maturity concern resolved
 
-I flagged pg_textsearch as young. It reached 1.0 general availability in March 2026, and v1.1.0 is marked production-ready on Tiger Cloud. In September 2026, Google Cloud added it to AlloyDB and Cloud SQL. Two managed providers shipping it is strong evidence. One caveat: it needs `shared_preload_libraries`, which limits availability on managed Postgres such as RDS and Supabase until those providers add it. For a Komatsu-style deployment, that means checking the target platform's extension list before committing.
+I flagged pg_textsearch as young. It reached 1.0 general availability in March 2026, and v1.1.0 is marked production-ready on Tiger Cloud. In September 2026, Google Cloud added it to AlloyDB and Cloud SQL. Two managed providers shipping it is strong evidence. One caveat: it needs `shared_preload_libraries`, which limits availability on managed Postgres such as RDS and Supabase until those providers add it. For a deployment on a company's own cloud platform, that means checking the target platform's extension list before committing.
 
 ## A8. Reranker — change: add it as an eval arm
 

@@ -23,7 +23,7 @@ One file per material decision. An ADR is never edited to reverse a decision: wr
 | [0017](0017-eval-first.md) | Eval-first development and eval methodology | Accepted; amended 2026-11-27, 2026-11-29, 2026-12-21, and 2026-12-26 |
 | [0018](0018-durable-execution-decided-in-m2.md) | Durable execution, decided by experiment in M2.1 | Accepted |
 | [0019](0019-search-architecture.md) | Search architecture: PostgreSQL 18, staged retrieval arms | Accepted |
-| [0020](0020-data-and-model-governance.md) | Data and model governance | Accepted |
+| [0020](0020-data-and-model-governance.md) | Data and model governance | Accepted; amended 2026-12-26 |
 | [0021](0021-supply-chain-and-releases.md) | Supply chain and releases: Dependabot, cooldown, audit, zizmor, release-please | Accepted; required checks extended by 0022 |
 | [0022](0022-licences-code-scanning-coverage.md) | Dependency licences, CodeQL, and coverage | Accepted; required checks extended by 0023; amended 2026-11-28 |
 | [0023](0023-docs-layout-and-link-checks.md) | Docs layout, AGENTS.md, and link checks | Accepted |

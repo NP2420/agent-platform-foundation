@@ -17,7 +17,7 @@ Production-grade means four things. The system is **evaluated** (versioned test 
 
 The use case was chosen because it is useful, safe to start, and exercises retrieval, provenance, abstention, and permissions. Running it locally also has a real benefit: private files never leave the machine. See [ADR 0011](../adr/0011-file-agent-reference-use-case.md).
 
-Two corpora: public documents (this repository's docs and the PostgreSQL manual) for committed evaluation sets, and the owner's personal folders for private evaluation that is never committed.
+Two corpora: public documents (this repository's docs, NIST security guides, and the PostgreSQL manuals) for committed evaluation sets, and the owner's personal folders for private evaluation that is never committed.
 
 ## Goals
 
@@ -36,7 +36,7 @@ Two corpora: public documents (this repository's docs and the PostgreSQL manual)
 
 - Hosted multi-tenant SaaS.
 - A microservice per module.
-- Custom inference engines or model training.
+- Custom inference engines or model training. The one exception is the optional learning project after milestone 1, [fine-tuning the answer checker](roadmap.md#after-milestone-1-fine-tune-the-answer-checker).
 - Building our own database, broker, workflow engine, container runtime, or telemetry protocol.
 - Redis, Kafka, Kubernetes, vector or graph databases without a measured need.
 - Model output authorising its own actions.

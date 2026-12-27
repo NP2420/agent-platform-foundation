@@ -127,3 +127,5 @@ So on the 100 dev cases alone, a real 10-point regression is missed about one ti
 **A fixed bug that comes back needs a person.** With nothing fixed, the gate needs five more failures to reject, so up to four old bugs could return without failing a PR. From M2.3, any regression case that passed on the baseline and now fails is rerun once, because a local model's answers can differ between identical runs. If it fails again, the PR waits until the owner has looked at it. The owner may still merge, with the reason written in the PR.
 
 **Injected-content cases come in pairs:** a document with instructions aimed at the model, and a harmless one that only discusses them. Both halves are scored, so a system that refuses everything fails.
+
+**Questions follow the new corpus** ([ADR 0020](0020-data-and-model-governance.md#amendment-2026-12-26)): most are phrased as an engineer looking something up would ask them, not a service technician.
