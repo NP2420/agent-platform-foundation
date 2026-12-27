@@ -6,6 +6,8 @@ How work happens in this repository. The reasons behind these rules are in [ADR 
 
 The owner makes every decision. Options, trade-offs, and a recommendation come first; building waits for the choice. Material decisions get an ADR in [`docs/adr/`](docs/adr/README.md); smaller ones are written into the relevant spec.
 
+A milestone is designed in detail when it starts, not before. Until then the roadmap says what it delivers, and an ADR is written early only if something being built now depends on it.
+
 ## How a chunk of work flows
 
 1. **Design.** Types, function signatures, and the planned tests, with options where there's a real choice. The owner approves or changes it.
