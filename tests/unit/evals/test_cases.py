@@ -59,3 +59,10 @@ def test_a_case_that_contradicts_itself_is_rejected(tmp_path: Path, old: str, ne
     assert old in ANSWERED
     with pytest.raises(ValueError, match="validation error"):
         load_cases(write(tmp_path, ANSWERED.replace(old, new)))
+
+
+def test_a_declined_case_with_only_sources_is_rejected(tmp_path: Path) -> None:
+    case = DECLINED.replace("false}", 'false, "sources": [["pump.md > Limits"]]}')
+
+    with pytest.raises(ValueError, match="should be declined"):
+        load_cases(write(tmp_path, case))

@@ -1,7 +1,8 @@
-"""Hypothesis profiles (evaluation spec, "Hypothesis profiles")."""
+"""Hypothesis profiles (evaluation spec, "Hypothesis profiles"), and Git kept out of reach."""
 
 import os
 
+import pytest
 from hypothesis import settings
 
 # A new profile inherits from the active one, and Hypothesis activates its own
@@ -19,3 +20,12 @@ settings.register_profile("dev", _base, deadline=None)
 
 _default = "ci" if os.environ.get("GITHUB_ACTIONS") == "true" else "dev"
 settings.load_profile(os.environ.get("HYPOTHESIS_PROFILE", _default))
+
+
+@pytest.fixture(autouse=True)
+def isolated_git(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Git sets GIT_DIR while it runs a hook, and tests would then commit to the real repo."""
+    for name in [name for name in os.environ if name.startswith("GIT_")]:
+        monkeypatch.delenv(name)
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", os.devnull)
+    monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
