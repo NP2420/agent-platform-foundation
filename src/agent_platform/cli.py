@@ -1,13 +1,10 @@
 """The `agent` command: reads arguments, runs the pipeline, prints the result."""
 
 import asyncio
-import shutil
-import sys
-import textwrap
 import unicodedata
 from collections.abc import Sequence
 from pathlib import Path
-from typing import Annotated, NoReturn
+from typing import Annotated
 
 import httpx
 import typer
@@ -25,6 +22,7 @@ from agent_platform.adapters.run_files import (
 from agent_platform.adapters.system import SystemClock, Uuid7Factory
 from agent_platform.application.ports import NothingToSearchError, RunContent, RunError
 from agent_platform.application.recording import RecordedModel, RunLog, record_run
+from agent_platform.display import fail, heading, indented, one_line, print_theirs, warn
 from agent_platform.domain.answers import Answer, AnswerStatus
 from agent_platform.domain.events import (
     BrokenHistoryError,
@@ -59,7 +57,6 @@ _PROBLEMS = {
     QuoteProblem.UNKNOWN_PASSAGE: "there is no passage with this number",
     QuoteProblem.EMPTY: "the quote is empty",
 }
-_DIRECTION_MARKS = frozenset("\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
 
 
 @app.callback()
@@ -67,61 +64,10 @@ def main() -> None:
     """Answers questions about your documents, with quotes you can check."""
 
 
-def _safe(text: str) -> str:
-    """Removes control codes, which could move the cursor and hide the warning above."""
-    return "".join(
-        c
-        for c in text
-        if c == "\t"
-        # Control codes, broken characters, and marks that reverse the reading direction.
-        or (unicodedata.category(c) not in ("Cc", "Cs") and c not in _DIRECTION_MARKS)
-    )
-
-
-def _line(text: str) -> str:
-    """A name from a file, kept to one line so it can't pass for our own output."""
-    return _safe(" ".join(text.split()))
-
-
-def _heading(text: str) -> None:
-    typer.secho(f"\n{text}", fg="cyan", bold=True)
-
-
-def _indented(text: str, by: int, first: str = "") -> None:
-    """Prints one line of text to the right of the margin, wrapped to fit the terminal."""
-    # Unwrapped when the output goes to a file or another program.
-    columns = shutil.get_terminal_size(fallback=(sys.maxsize, 0)).columns
-    by = min(by, columns // 2)
-    # Chinese letters and many symbols fill two columns, and textwrap counts one.
-    wide = sum(unicodedata.east_asian_width(c) in "WF" for c in text)
-    width = by + max(columns - by - wide, (columns - by) // 2)
-    typer.echo(
-        textwrap.fill(
-            text,
-            width=width,
-            initial_indent=first.ljust(by),
-            subsequent_indent=" " * by,
-            # Keeps a path, an address, or an option such as --no-save whole.
-            break_on_hyphens=False,
-        )
-    )
-
-
-def _print_theirs(text: str) -> None:
-    """Prints a model's or a person's own words.
-
-    In a terminal only our headings start at the margin, so nothing in here can pass for one.
-    """
-    for line in text.splitlines():
-        words = _safe(line).expandtabs()
-        own_indent = len(words) - len(words.lstrip(" "))
-        _indented(words.lstrip(" "), by=2 + own_indent)
-
-
 def _print_answer(answer: Answer) -> None:
     if answer.status is AnswerStatus.DECLINED:
         typer.echo("The documents don't answer this.")
-        _print_theirs(answer.text)
+        print_theirs(answer.text)
         return
 
     if answer.status is AnswerStatus.UNVERIFIED:
@@ -130,21 +76,21 @@ def _print_answer(answer: Answer) -> None:
             fg="yellow",
             bold=True,
         )
-    _print_theirs(answer.text)
+    print_theirs(answer.text)
     if answer.quotes:
-        _heading("QUOTES")
+        heading("QUOTES")
     for checked in answer.quotes:
         number = f"  [{checked.quote.passage}]"
-        words = _line(f'"{checked.quote.text}"')
+        words = one_line(f'"{checked.quote.text}"')
         if checked.problem is None:
             source = answer.passages[checked.quote.passage - 1]
-            _indented(_line(f"{source.file} > {source.heading}"), by=6, first=number)
-            _indented(words, by=6)
+            indented(one_line(f"{source.file} > {source.heading}"), by=6, first=number)
+            indented(words, by=6)
             if source.status:
-                _indented(_line(f"Document status: {source.status}"), by=6)
+                indented(one_line(f"Document status: {source.status}"), by=6)
         else:
-            _indented(f"NOT VERIFIED: {_PROBLEMS[checked.problem]}", by=6, first=number)
-            _indented(words, by=6)
+            indented(f"NOT VERIFIED: {_PROBLEMS[checked.problem]}", by=6, first=number)
+            indented(words, by=6)
 
 
 def _print_run(events: Sequence[Event], state: Lifecycle, content: RunContent | None) -> None:
@@ -153,25 +99,25 @@ def _print_run(events: Sequence[Event], state: Lifecycle, content: RunContent | 
         typer.echo("The question and answer are no longer saved.")
     else:
         typer.secho("QUESTION", fg="cyan", bold=True)
-        _print_theirs(content.question)
+        print_theirs(content.question)
     if answer is not None:
-        _heading("ANSWER")
+        heading("ANSWER")
         _print_answer(answer)
 
     if isinstance(state, Active):
-        _heading("NOT FINISHED")
+        heading("NOT FINISHED")
         typer.echo("It's still running, was cut short, or couldn't be fully saved.")
     elif isinstance(state, Failed) and isinstance(state.failure, ErrorFailure):
-        _heading("FAILED")
-        typer.echo(_line(state.failure.error.message))
+        heading("FAILED")
+        typer.echo(one_line(state.failure.error.message))
 
     if answer is not None and answer.passages:
-        _heading("PASSAGES THE MODEL WAS GIVEN")
+        heading("PASSAGES THE MODEL WAS GIVEN")
         quoted = {checked.quote.passage for checked in answer.quotes if checked.problem is None}
         for number, passage in enumerate(answer.passages, start=1):
             mark = " (quoted)" if number in quoted else ""
-            _indented(
-                _line(f"{passage.file} > {passage.heading}{mark}"), by=6, first=f"  [{number}]"
+            indented(
+                one_line(f"{passage.file} > {passage.heading}{mark}"), by=6, first=f"  [{number}]"
             )
     _print_times(events)
 
@@ -182,11 +128,11 @@ def _print_run(events: Sequence[Event], state: Lifecycle, content: RunContent | 
 
 def _print_times(events: Sequence[Event]) -> None:
     took = timings(events)
-    _heading("TIME")
+    heading("TIME")
     _print_time("search", took.search_ms)
     for event in events:
         if isinstance(event, ModelRequested) and took.model_ms is not None:
-            _print_time("model", took.model_ms, _line(event.model))
+            _print_time("model", took.model_ms, one_line(event.model))
         if isinstance(event, ModelCompleted):
             _print_time("  loading it", event.load_ms)
             _print_time("  reading the prompt", event.prompt_ms, _tokens(event.prompt_tokens))
@@ -233,23 +179,14 @@ def _load(folder: Path) -> list[Passage]:
 
 
 def _skipped(name: Path, why: str) -> None:
-    _warn(f"Skipped {_line(name.as_posix())}: {why}.")
-
-
-def _warn(text: str) -> None:
-    typer.secho(text, fg="yellow", err=True)
-
-
-def _fail(text: str) -> NoReturn:
-    typer.secho(f"Error: {text}", fg="red", err=True)
-    raise typer.Exit(1)
+    warn(f"Skipped {one_line(name.as_posix())}: {why}.")
 
 
 def _delete_old_content(clock: SystemClock) -> None:
     stuck = delete_old_content(RUNS, clock.now())
     if stuck:
         more = f" and {len(stuck) - 1} more" if len(stuck) > 1 else ""
-        _warn(f"Couldn't delete an old question: {_line(str(stuck[0]))}{more}.")
+        warn(f"Couldn't delete an old question: {one_line(str(stuck[0]))}{more}.")
 
 
 @app.command()
@@ -289,10 +226,10 @@ def ask(
     try:
         answer = asyncio.run(run())
     except RunError as exc:
-        _fail(str(exc))
+        fail(str(exc))
     finally:
         if files.problem is not None:
-            _warn(f"This run wasn't fully saved: {files.problem}.")
+            warn(f"This run wasn't fully saved: {files.problem}.")
     _print_answer(answer)
 
 
@@ -306,13 +243,13 @@ def show(
     except InvalidIdError as exc:
         raise typer.BadParameter(f"a run's ID is the start of its file names in {RUNS}") from exc
     if wanted is None:
-        _fail(f"there are no saved runs in {RUNS}, which is looked for in the current folder")
+        fail(f"there are no saved runs in {RUNS}, which is looked for in the current folder")
     try:
         events = read_events(RUNS, wanted)
         state = replay(events)
         content = read_content(RUNS, wanted)
     except FileNotFoundError:
-        _fail(f"there is no saved run {wanted} in {RUNS}")
+        fail(f"there is no saved run {wanted} in {RUNS}")
     except (UnreadableRunError, BrokenHistoryError, IllegalTransitionError) as exc:
-        _fail(str(exc))
+        fail(str(exc))
     _print_run(events, state, content)
