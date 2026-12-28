@@ -1,7 +1,7 @@
 import asyncio
 from collections.abc import Sequence
 
-from agent_platform.application.ports import ModelError
+from agent_platform.application.ports import ModelError, ModelReply
 from agent_platform.domain.answers import AnswerStatus, Draft
 from agent_platform.domain.evidence import Quote
 from agent_platform.domain.passages import Passage
@@ -24,10 +24,10 @@ class ScriptedModel:
     def __init__(self, reply: Draft | ModelError) -> None:
         self._reply = reply
 
-    async def draft(self, question: str, passages: Sequence[Passage]) -> Draft:
+    async def draft(self, question: str, passages: Sequence[Passage]) -> ModelReply:
         if isinstance(self._reply, ModelError):
             raise self._reply
-        return self._reply
+        return ModelReply(draft=self._reply)
 
 
 def run(reply: Draft | ModelError) -> Result:

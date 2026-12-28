@@ -5,7 +5,7 @@ from datetime import timedelta
 import pytest
 from fakes import FakeClock, SequentialIds
 
-from agent_platform.application.ports import ModelError, RunContent
+from agent_platform.application.ports import ModelError, ModelReply, ModelUsage, RunContent
 from agent_platform.application.recording import RecordedModel, RunLog, record_run
 from agent_platform.domain.answers import Answer, AnswerStatus, Draft
 from agent_platform.domain.events import (
@@ -32,6 +32,7 @@ from agent_platform.domain.runs import (
 QUESTION = "pump pressure?"
 PUMP = Passage(file="a.md", heading="H", status=None, text="Pump pressure is 350 bar.")
 REAL = Quote(passage=1, text="pressure is 350 bar")
+USAGE = ModelUsage(load_ms=1, prompt_ms=2, prompt_tokens=3, answer_ms=4, answer_tokens=5)
 INVENTED = Quote(passage=1, text="pressure is 900 bar")
 
 
@@ -65,12 +66,12 @@ class Model:
         self._store = store
         self.kept_before_the_call: list[str] = []
 
-    async def draft(self, question: str, passages: Sequence[Passage]) -> Draft:
+    async def draft(self, question: str, passages: Sequence[Passage]) -> ModelReply:
         self.kept_before_the_call = [event.type for event in self._store.events]
         self._clock.advance(timedelta(seconds=4))
         if isinstance(self._reply, BaseException):
             raise self._reply
-        return self._reply
+        return ModelReply(draft=self._reply, usage=USAGE)
 
 
 class Recorded:
@@ -136,6 +137,7 @@ def test_the_model_call_is_recorded_before_it_is_made() -> None:
     assert run.model.kept_before_the_call == ["run.accepted", "run.started", "model.requested"]
     assert (asked.model, asked.prompt_version, asked.passages) == ("small:4b", "abc123", 1)
     assert replied.attempt_id == asked.attempt_id
+    assert ModelUsage(**replied.model_dump(include=set(ModelUsage.model_fields))) == USAGE
     assert replied.recorded_at - asked.recorded_at == timedelta(seconds=4)
 
 

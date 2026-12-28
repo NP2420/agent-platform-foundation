@@ -20,7 +20,7 @@ This table is the single place that tracks project status.
 1. [Step 3](#build-order): the event log, in three PRs, starting [smaller than the full design](../adr/0024-run-history.md#amendment-2026-12-27):
    1. The event types, and `replay`, which works out a run's state from its events. Done.
    2. Saving each `agent ask` run to local files as it happens. Done.
-   3. The time spent in each stage, and `agent show`, which prints a saved run.
+   3. The time spent in each stage, and `agent show`, which prints a saved run. Done.
 
 Giving the model 15 passages instead of 6 waits for step 5, which compares search settings anyway. On the 31 dev questions that have an answer, 15 finds the needed sections for 29 and 6 finds them for 26. Three more is too few to pass the usual rule, which needs at least five fixed and none broken, and the prompt more than doubles.
 
@@ -59,7 +59,7 @@ Changed 2026-12-21, after the [first end-to-end run](../research/2026-12-21-firs
 
 The assistant writes adapters, plumbing, and most tests; the owner writes the logic in the fourth column and reviews everything.
 
-From step 3, a run's events record the time spent in each stage: search, model load, reading the prompt, and writing the answer. Until then, only the total is measured.
+A run's events record the time spent in each stage: search, model load, reading the prompt, and writing the answer. `agent show` prints them. Eval runs still measure only the total.
 
 Also from step 3, the owner copies saved questions into a list for new cases, some picked at random and not only the bad ones: about every ten new questions, and always before the 90 days are up. All 40 cases so far were written for the test, not asked by someone who needed the answer. Only questions about public documents can become dev cases, and none can become held-out cases, because saved runs sit where assistants can read them.
 

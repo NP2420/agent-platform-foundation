@@ -10,10 +10,11 @@ from agent_platform.application.ports import (
     Clock,
     IdFactory,
     ModelError,
+    ModelReply,
     RunContent,
     RunStore,
 )
-from agent_platform.domain.answers import Answer, AnswerStatus, Draft
+from agent_platform.domain.answers import Answer, AnswerStatus
 from agent_platform.domain.events import (
     Event,
     ModelCompleted,
@@ -78,7 +79,7 @@ class RecordedModel:
         self._name = name
         self._prompt_version = prompt_version
 
-    async def draft(self, question: str, passages: Sequence[Passage]) -> Draft:
+    async def draft(self, question: str, passages: Sequence[Passage]) -> ModelReply:
         attempt = self._log.new_attempt()
         self._log.add(
             ModelRequested(
@@ -90,12 +91,14 @@ class RecordedModel:
             )
         )
         try:
-            draft = await self._model.draft(question, passages)
+            reply = await self._model.draft(question, passages)
         except ModelError as exc:
             self._log.add(ModelFailed(**self._log.stamp(), attempt_id=attempt, error=_details(exc)))
             raise
-        self._log.add(ModelCompleted(**self._log.stamp(), attempt_id=attempt))
-        return draft
+        self._log.add(
+            ModelCompleted(**self._log.stamp(), attempt_id=attempt, **reply.usage.model_dump())
+        )
+        return reply
 
 
 async def record_run(

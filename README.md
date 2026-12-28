@@ -10,7 +10,7 @@ Every quote is looked up in the passage it cites. If the words are in exactly on
 - Keyword search, a local model through Ollama, and a check on every quote.
 - A 40-question test set whose expected answers were checked by hand. The current default passes 29 of 40, and 4 are wrong with no warning ([report](evals/results/20261227T065812Z_repo-docs_qwen3-4b-q4_K_M.md)).
 - A tool that compares two runs question by question. Whether a change stays is decided by a rule written before the run.
-- A saved record of every run, in `.data/runs/` under the folder you run it from: what happened and when, and the question and answer.
+- A saved record of every run, in `.data/runs/` under the folder you run it from: what happened and when, and the question and answer. `agent show` prints one, with where the time went.
 
 It isn't an agent yet: it always searches once, then answers. The next big step is an agent loop that decides what to search for. PostgreSQL, tracing, user accounts, and write access are designed but not built. The [roadmap](docs/project/roadmap.md#status) has the order and the current status.
 
@@ -23,6 +23,12 @@ uv run agent ask "Which type checker is authoritative?"
 ```
 
 The question, the answer, and the passages it came from are saved as plain text, and deleted the first time you ask something after 90 days. Add `--no-save` to keep nothing.
+
+To see the newest saved run again, with the passages the model was given and the time each stage took:
+
+```bash
+uv run agent show
+```
 
 ```mermaid
 flowchart LR

@@ -4,7 +4,7 @@ from collections.abc import Sequence
 import pytest
 
 from agent_platform.application.answering import MAX_CHARACTERS, MAX_PASSAGES, answer_question
-from agent_platform.application.ports import AnswerModel
+from agent_platform.application.ports import AnswerModel, ModelReply
 from agent_platform.domain.answers import Answer, AnswerStatus, CheckedQuote, Draft
 from agent_platform.domain.evidence import Quote, QuoteProblem
 from agent_platform.domain.passages import Passage
@@ -17,9 +17,9 @@ class ScriptedModel:
         self._draft = Draft(answered=answered, text=text, quotes=quotes)
         self.shown: list[Passage] | None = None
 
-    async def draft(self, question: str, passages: Sequence[Passage]) -> Draft:
+    async def draft(self, question: str, passages: Sequence[Passage]) -> ModelReply:
         self.shown = list(passages)
-        return self._draft
+        return ModelReply(draft=self._draft)
 
 
 def passage(text: str, file: str = "a.md") -> Passage:

@@ -1,13 +1,14 @@
 """Gets a drafted answer from a model served by Ollama."""
 
 from collections.abc import Sequence
-from typing import Any
+from typing import Annotated, Any
 
 import httpx
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, Field, ValidationError
 
-from agent_platform.application.ports import ModelError
+from agent_platform.application.ports import ModelError, ModelReply, ModelUsage
 from agent_platform.domain.answers import Draft
+from agent_platform.domain.events import Count
 from agent_platform.domain.passages import Passage
 from agent_platform.domain.runs import ErrorClass
 from agent_platform.models.prompt import REPLY_SCHEMA, SYSTEM_PROMPT, user_message
@@ -20,9 +21,18 @@ class _Message(BaseModel):
     content: str
 
 
+# About 11 days, the longest time an event can hold.
+_Nanoseconds = Annotated[int, Field(ge=0, le=10**15)]
+
+
 class _Reply(BaseModel):
     message: _Message
     done_reason: str | None = None
+    load_duration: _Nanoseconds | None = None
+    prompt_eval_duration: _Nanoseconds | None = None
+    prompt_eval_count: Count | None = None
+    eval_duration: _Nanoseconds | None = None
+    eval_count: Count | None = None
 
 
 class _Tag(BaseModel):
@@ -34,12 +44,16 @@ class _Tags(BaseModel):
     models: list[_Tag]
 
 
+def _ms(nanoseconds: int | None) -> int | None:
+    return None if nanoseconds is None else nanoseconds // 1_000_000
+
+
 class OllamaModel:
     def __init__(self, client: httpx.AsyncClient, model: str) -> None:
         self._client = client
         self._model = model
 
-    async def draft(self, question: str, passages: Sequence[Passage]) -> Draft:
+    async def draft(self, question: str, passages: Sequence[Passage]) -> ModelReply:
         request: dict[str, Any] = {
             "model": self._model,
             "stream": False,
@@ -57,11 +71,19 @@ class OllamaModel:
                 f"{self._model} ran out of room before finishing its answer", "answer_cut_off"
             )
         try:
-            return Draft.model_validate_json(reply.message.content)
+            draft = Draft.model_validate_json(reply.message.content)
         except ValidationError as exc:
             raise ModelError(
                 f"{self._model} didn't reply in the requested format", "bad_reply"
             ) from exc
+        usage = ModelUsage(
+            load_ms=_ms(reply.load_duration),
+            prompt_ms=_ms(reply.prompt_eval_duration),
+            prompt_tokens=reply.prompt_eval_count,
+            answer_ms=_ms(reply.eval_duration),
+            answer_tokens=reply.eval_count,
+        )
+        return ModelReply(draft=draft, usage=usage)
 
     async def digest(self) -> str:
         """Identifies the exact weights: a tag can point to new ones after a pull."""
