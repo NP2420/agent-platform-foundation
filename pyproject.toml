@@ -64,6 +64,11 @@ select = [
     "S",        # bandit: security smells
     "T20",      # stray print()
     "RUF",      # ruff-specific
+    "BLE",      # catching every error and dropping it
+    "C90",      # functions with too many branches
+    "DTZ",      # times without a time zone
+    "ERA",      # commented-out code
+    "TD003",    # a TODO with no issue link
 ]
 
 [tool.ruff.lint.per-file-ignores]
@@ -92,3 +97,7 @@ source = ["agent_platform"]
 [tool.coverage.report]
 show_missing = true
 skip_empty = true
+# Pyright proves that this line can't run, so no test can reach it.
+exclude_also = ['case _:.*\n\s+assert_never\(']
+# Counts a file no test imports, even in a new folder with no __init__.py.
+include_namespace_packages = true

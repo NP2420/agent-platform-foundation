@@ -49,13 +49,13 @@ If a tool can check a rule, a tool does. Each rule names its check, and a check 
 **Never hide a failure.** Catch the errors you expect and explain them. Record the ones you don't, and pass them on. Never report something that isn't true.
 
 - Why: most serious failures in one study began with an error the program had noticed and then handled badly.
-- Check: Ruff for errors caught and dropped (`S110`; planned: `BLE`). In review: is what the person sees true?
+- Check: Ruff for errors caught and dropped (`S110`, `BLE`), though not through `contextlib.suppress`. In review: is what the person sees true?
 - Sources: [Simple Testing Can Prevent Most Critical Failures](https://www.usenix.org/conference/osdi14/technical-sessions/presentation/yuan), [Errors and exceptions](https://docs.python.org/3/tutorial/errors.html), [Command Line Interface Guidelines](https://clig.dev/).
 
 **Keep what's safe, safe.** One bad item must not stop the rest. New data must not destroy old data until it's completely written.
 
 - Why: disks fill, laptops sleep and programs get killed, usually at the worst moment.
-- Check: planned: tests that fill the disk, block a file, or stop halfway.
+- Check: tests that fill the disk, block a file, or stop halfway.
 - Sources: [os.replace](https://docs.python.org/3/library/os.html#os.replace), [Handling errors in a batch](https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-errorhandling.html).
 
 ## Proving it works
@@ -75,7 +75,7 @@ If a tool can check a rule, a tool does. Each rule names its check, and a check 
 **Let tools enforce the rules.** If a machine can check it, a machine does. Written rules are for judgement.
 
 - Why: people and assistants both forget. A check that runs every time doesn't.
-- Check: continuous integration. Planned: a coverage gate on `domain`.
+- Check: continuous integration, with a coverage gate on `domain`.
 - Sources: [Software Engineering at Google, chapter 8: rules](https://abseil.io/resources/swe-book/html/ch08.html), [Best practices for Claude Code](https://code.claude.com/docs/en/best-practices), [AI IDEs or Autonomous Agents?](https://arxiv.org/abs/2601.13597).
 
 ## Extra for AI systems

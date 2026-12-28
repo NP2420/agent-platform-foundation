@@ -108,7 +108,7 @@ def float_problems(bounds: list[object], where: str) -> list[str]:
     return []
 
 
-def walk(tp: Any, bounds: list[object], where: str) -> list[str]:
+def walk(tp: Any, bounds: list[object], where: str) -> list[str]:  # noqa: C901
     origin = get_origin(tp)
     args = get_args(tp)
 
