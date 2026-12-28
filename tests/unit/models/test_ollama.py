@@ -6,13 +6,21 @@ from typing import Any
 import httpx
 import pytest
 
-from agent_platform.application.ports import AnswerModel, ModelError, ModelReply, ModelUsage
+from agent_platform.application.ports import (
+    AnswerModel,
+    ModelError,
+    ModelReply,
+    ModelUsage,
+    NextSearch,
+    SearchModel,
+    UnusableReplyError,
+)
 from agent_platform.domain.answers import Draft
 from agent_platform.domain.evidence import Quote
 from agent_platform.domain.passages import Passage
 from agent_platform.domain.runs import ErrorClass
 from agent_platform.models.ollama import OllamaModel, connect, ollama_address
-from agent_platform.models.prompt import REPLY_SCHEMA
+from agent_platform.models.prompt import REPLY_SCHEMA, SEARCH_PROMPT, SEARCH_SCHEMA
 
 PASSAGES = [
     Passage(file="new.md", heading="Limits", status=None, text="The limit is 350 bar."),
@@ -230,3 +238,80 @@ def test_the_connection_waits_a_while_and_uses_no_proxy() -> None:
 
     assert client.timeout == httpx.Timeout(180)
     assert client.trust_env is False
+
+
+def next_search(handler: Handler) -> NextSearch:
+    async def run() -> NextSearch:
+        transport = httpx.MockTransport(handler)
+        async with httpx.AsyncClient(base_url="http://ollama", transport=transport) as client:
+            model: SearchModel = OllamaModel(client, "small-model")
+            return await model.next_search("What is the limit?", ["limit", "bar"], PASSAGES)
+
+    return asyncio.run(run())
+
+
+def deciding(again: object, query: object) -> Handler:
+    return replying({"missing": "", "search_again": again, "query": query}, eval_count=30)
+
+
+@pytest.mark.parametrize(
+    ("again", "said", "query"),
+    [(True, " pump\n\nlimit\n", "pump limit"), (False, "", None), (False, "pump limit", None)],
+    ids=["more", "enough", "enough-with-words"],
+)
+def test_the_model_says_what_to_search_for_next(again: bool, said: str, query: str | None) -> None:
+    assert next_search(deciding(again, said)) == NextSearch(
+        query=query, usage=ModelUsage(answer_tokens=30)
+    )
+
+
+@pytest.mark.parametrize(
+    "handler",
+    [
+        deciding(True, "  "),
+        deciding(True, "word " * 200),
+        deciding(True, "pump\x1b[2J"),
+        deciding(True, "\u200b"),
+        deciding(None, "limit"),
+        replying("Let me search."),
+        replying('{"missing": "the', done_reason="length"),
+    ],
+    ids=[
+        "no-words",
+        "too-many-words",
+        "control-codes",
+        "invisible",
+        "undecided",
+        "prose",
+        "cut-off",
+    ],
+)
+def test_a_reply_that_decides_nothing_is_unusable(handler: Handler) -> None:
+    with pytest.raises(UnusableReplyError):
+        next_search(handler)
+
+
+def test_a_failed_call_is_not_an_unusable_reply() -> None:
+    with pytest.raises(ModelError) as caught:
+        next_search(returning(500))
+
+    assert not isinstance(caught.value, UnusableReplyError)
+
+
+def test_the_search_request_shows_the_question_the_searches_and_the_passages() -> None:
+    sent: list[dict[str, Any]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        sent.append(json.loads(request.content))
+        return deciding(False, "")(request)
+
+    next_search(handler)
+
+    [request] = sent
+    assert request["format"] == SEARCH_SCHEMA
+    assert request["options"]["num_predict"] == 300
+    assert request["messages"][0]["content"] == SEARCH_PROMPT
+    assert request["messages"][1]["content"] == (
+        "Passages:\n\nnew.md > Limits\nThe limit is 350 bar.\n\nold.md > Limits\nIt is 300.\n\n"
+        "Searches so far:\n- limit\n- bar\n\nQuestion: What is the limit?"
+    )
