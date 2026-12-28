@@ -11,6 +11,7 @@ from typing import Annotated
 import httpx
 import typer
 
+import agent_platform
 from agent_platform.application.ports import ModelError
 from agent_platform.evals.cases import load_cases
 from agent_platform.evals.corpus import Corpus, load_corpus, unknown_sources
@@ -23,6 +24,14 @@ from agent_platform.models.prompt import PROMPT_VERSION
 def _git(folder: Path, *arguments: str) -> str:
     command = ["git", "-C", str(folder), *arguments]
     return subprocess.run(command, check=True, capture_output=True, text=True).stdout.strip()  # noqa: S603
+
+
+def code_version(folder: Path) -> str:
+    """The commit the code in this folder is from. "-dirty" means it has changed since."""
+    commit = _git(folder, "describe", "--always", "--dirty", "--exclude=*")
+    # A new file runs like any other, but describe doesn't look at files Git has never seen.
+    new_files = _git(folder, "ls-files", "--others", "--exclude-standard")
+    return f"{commit}-dirty" if new_files and not commit.endswith("-dirty") else commit
 
 
 def _fail(message: str) -> typer.Exit:
@@ -47,7 +56,8 @@ def main(
         raise _fail(str(exc)) from exc
     if unknown := unknown_sources(cases, passages):
         raise _fail("sections that aren't in the documents:\n  " + "\n  ".join(unknown))
-    code = _git(repo, "describe", "--always", "--dirty", "--exclude=*")
+    # Not the questions' folder: private questions are kept in another repository.
+    code = code_version(Path(agent_platform.__file__).parent)
 
     async def run(name: str) -> Run:
         started = datetime.now(UTC)

@@ -18,7 +18,8 @@ from agent_platform.domain.events import Event, replay
 from agent_platform.domain.runs import Completed
 from agent_platform.evals.report import Run
 from agent_platform.evals.scoring import Outcome
-from agent_platform.models.prompt import REPLY_SCHEMA, SYSTEM_PROMPT
+from agent_platform.models.ollama import OPTIONS
+from agent_platform.models.prompt import PROMPT_VERSION, REPLY_SCHEMA, SYSTEM_PROMPT
 
 REPLY = {
     "quotes": [{"passage": 1, "text": "pressure is 350 bar"}],
@@ -149,7 +150,6 @@ def test_an_eval_run_goes_from_a_commit_to_a_scored_report(ollama: FakeOllama, r
     pump = repo / "docs" / "pump.md"
     pump.write_text("# Limits\nPump pressure is 900 bar.\n", encoding="utf-8")
     run("git", *who, "commit", "-qam", "change", cwd=repo)
-    latest = run("git", "rev-parse", "HEAD", cwd=repo)
     pump.write_text("# Limits\nUnknown.\n", encoding="utf-8")
     case: dict[str, object] = {
         "category": "single-source",
@@ -178,9 +178,10 @@ def test_an_eval_run_goes_from_a_commit_to_a_scored_report(ollama: FakeOllama, r
     assert "small:4b: passed 1/2" in shown
     [saved] = (repo / "new" / "out").glob("*.json")
     result = Run.model_validate_json(saved.read_bytes())
-    code, state = result.code.rsplit("-", 1)
-    assert latest.startswith(code)
-    assert state == "dirty"
+    # The questions are in another repository here, as the private ones will be.
+    project = Path(__file__).parents[2]
+    assert run("git", "rev-parse", "HEAD", cwd=project).startswith(result.code.split("-")[0])
+    assert (result.options, result.prompt_version) == (OPTIONS, PROMPT_VERSION)
     assert all(r.seconds > 0 for r in result.results)
     assert result.model_digest == "a" * 64
     assert result.cases_digest == hashlib.sha256(lines.encode()).hexdigest()[:12]
