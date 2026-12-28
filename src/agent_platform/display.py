@@ -1,13 +1,26 @@
-"""Safe, wrapped text for the terminal."""
+"""How answers, saved runs, warnings and errors look in the terminal."""
 
 import shutil
 import sys
 import textwrap
 import unicodedata
+from collections.abc import Sequence
 from typing import NoReturn
 
 import typer
 
+from agent_platform.application.ports import RunContent
+from agent_platform.domain.answers import Answer, AnswerStatus
+from agent_platform.domain.events import Event, ModelCompleted, ModelRequested
+from agent_platform.domain.evidence import QuoteProblem
+from agent_platform.domain.runs import Active, ErrorFailure, Failed, Lifecycle
+from agent_platform.domain.timings import timings
+
+_PROBLEMS = {
+    QuoteProblem.NOT_FOUND: "these words aren't in this passage",
+    QuoteProblem.UNKNOWN_PASSAGE: "there is no passage with this number",
+    QuoteProblem.EMPTY: "the quote is empty",
+}
 _DIRECTION_MARKS = frozenset("\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
 
 
@@ -27,11 +40,11 @@ def one_line(text: str) -> str:
     return _safe(" ".join(text.split()))
 
 
-def heading(text: str) -> None:
+def _heading(text: str) -> None:
     typer.secho(f"\n{text}", fg="cyan", bold=True)
 
 
-def indented(text: str, by: int, first: str = "") -> None:
+def _indented(text: str, by: int, first: str = "") -> None:
     """Prints one line of text to the right of the margin, wrapped to fit the terminal."""
     # Unwrapped when the output goes to a file or another program.
     columns = shutil.get_terminal_size(fallback=(sys.maxsize, 0)).columns
@@ -51,7 +64,7 @@ def indented(text: str, by: int, first: str = "") -> None:
     )
 
 
-def print_theirs(text: str) -> None:
+def _print_theirs(text: str) -> None:
     """Prints a model's or a person's own words.
 
     In a terminal only our headings start at the margin, so nothing in here can pass for one.
@@ -59,7 +72,93 @@ def print_theirs(text: str) -> None:
     for line in text.splitlines():
         words = _safe(line).expandtabs()
         own_indent = len(words) - len(words.lstrip(" "))
-        indented(words.lstrip(" "), by=2 + own_indent)
+        _indented(words.lstrip(" "), by=2 + own_indent)
+
+
+def print_answer(answer: Answer) -> None:
+    if answer.status is AnswerStatus.DECLINED:
+        typer.echo("The documents don't answer this.")
+        _print_theirs(answer.text)
+        return
+
+    if answer.status is AnswerStatus.UNVERIFIED:
+        typer.secho(
+            "UNVERIFIED: this answer isn't fully backed by quotes from the documents.",
+            fg="yellow",
+            bold=True,
+        )
+    _print_theirs(answer.text)
+    if answer.quotes:
+        _heading("QUOTES")
+    for checked in answer.quotes:
+        number = f"  [{checked.quote.passage}]"
+        words = one_line(f'"{checked.quote.text}"')
+        if checked.problem is None:
+            source = answer.passages[checked.quote.passage - 1]
+            _indented(one_line(f"{source.file} > {source.heading}"), by=6, first=number)
+            _indented(words, by=6)
+            if source.status:
+                _indented(one_line(f"Document status: {source.status}"), by=6)
+        else:
+            _indented(f"NOT VERIFIED: {_PROBLEMS[checked.problem]}", by=6, first=number)
+            _indented(words, by=6)
+
+
+def print_run(events: Sequence[Event], state: Lifecycle, content: RunContent | None) -> None:
+    answer = content.answer if content else None
+    if content is None:
+        typer.echo("The question and answer are no longer saved.")
+    else:
+        typer.secho("QUESTION", fg="cyan", bold=True)
+        _print_theirs(content.question)
+    if answer is not None:
+        _heading("ANSWER")
+        print_answer(answer)
+
+    if isinstance(state, Active):
+        _heading("NOT FINISHED")
+        typer.echo("It's still running, was cut short, or couldn't be fully saved.")
+    elif isinstance(state, Failed) and isinstance(state.failure, ErrorFailure):
+        _heading("FAILED")
+        typer.echo(one_line(state.failure.error.message))
+
+    if answer is not None and answer.passages:
+        _heading("PASSAGES THE MODEL WAS GIVEN")
+        quoted = {checked.quote.passage for checked in answer.quotes if checked.problem is None}
+        for number, passage in enumerate(answer.passages, start=1):
+            mark = " (quoted)" if number in quoted else ""
+            _indented(
+                one_line(f"{passage.file} > {passage.heading}{mark}"), by=6, first=f"  [{number}]"
+            )
+    _print_times(events)
+
+    # The computer's own time zone, which WSL can have set differently from Windows.
+    asked_at = events[0].recorded_at.astimezone()
+    typer.echo(f"\nRun {events[0].run_id}, {asked_at:%Y-%m-%d %H:%M %Z}")
+
+
+def _print_times(events: Sequence[Event]) -> None:
+    took = timings(events)
+    _heading("TIME")
+    _print_time("search", took.search_ms)
+    for event in events:
+        if isinstance(event, ModelRequested) and took.model_ms is not None:
+            _print_time("model", took.model_ms, one_line(event.model))
+        if isinstance(event, ModelCompleted):
+            _print_time("  loading it", event.load_ms)
+            _print_time("  reading the prompt", event.prompt_ms, _tokens(event.prompt_tokens))
+            _print_time("  writing the answer", event.answer_ms, _tokens(event.answer_tokens))
+    _print_time("total", took.total_ms)
+
+
+def _print_time(name: str, ms: int | None, note: str = "") -> None:
+    # The model server may leave a time out.
+    if ms is not None:
+        typer.echo(f"  {name:<20}{ms / 1_000:6.1f} s   {note}".rstrip())
+
+
+def _tokens(count: int | None) -> str:
+    return "" if count is None else f"{count:,} tokens"
 
 
 def warn(text: str) -> None:
