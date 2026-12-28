@@ -13,18 +13,20 @@ This table is the single place that tracks project status.
 | Phase 0: local model screening | Done for now | T1–T4 pass for both 4B models. To 32K context, Nemotron stays fully on GPU; Qwen3 4B only to 8K. See [benchmarks](../research/2026-11-25-ollama-model-benchmarks.md). Quality comparison continues in the milestone 1 eval set. |
 | Phase 0: goal and scope | Done | Agreed 2026-11-26: [charter](charter.md), ADRs [0011](../adr/0011-file-agent-reference-use-case.md)–[0013](../adr/0013-pull-request-workflow.md) |
 | Repository setup | Done | Public on GitHub, Apache-2.0, noreply authorship, `master` protected by a ruleset, secret scanning with push protection. Supply chain and releases ([ADR 0021](../adr/0021-supply-chain-and-releases.md)), licence and code scanning ([ADR 0022](../adr/0022-licences-code-scanning-coverage.md)), and link checks ([ADR 0023](../adr/0023-docs-layout-and-link-checks.md)) are live. |
-| **Milestone 1** | In progress | M1.1 done. Agreed decisions recorded (2026-11-27), as amended by the [decision audit](../research/2026-11-27-decision-audit.md). M1.2 design agreed 2026-11-28 and recorded in docs PRs D1 to D4. C1 and C2 done. Reordered 2026-12-21 around a working answer first ([build order](#build-order)). Steps 1 and 2 done; the owner checked all 40 cases on 2026-12-26. |
+| **Milestone 1** | In progress | M1.1 done. Agreed decisions recorded (2026-11-27), as amended by the [decision audit](../research/2026-11-27-decision-audit.md). M1.2 design agreed 2026-11-28 and recorded in docs PRs D1 to D4. C1 and C2 done. Reordered 2026-12-21 around a working answer first ([build order](#build-order)). Steps 1 to 3 done; the owner checked all 40 cases on 2026-12-26. |
 
 **Next steps**
 
-1. [Step 3](#build-order): the event log, in three PRs, starting [smaller than the full design](../adr/0024-run-history.md#amendment-2026-12-27):
-   1. The event types, and `replay`, which works out a run's state from its events. Done.
-   2. Saving each `agent ask` run to local files as it happens. Done.
-   3. The time spent in each stage, and `agent show`, which prints a saved run. Done.
+[Step 4](#build-order), in this order:
+
+1. The rule for what counts as winning, and a quick try of whether the local model searches a second time sensibly.
+2. The threat model, and the first injected-content cases.
+3. The loop with one tool, search, and its limits. Then the comparison with step 1 on the same cases.
+4. Opening whole files, with the permission checks, risk tiers, and lists of allowed and blocked files that a second tool needs.
 
 Giving the model 15 passages instead of 6 waits for step 5, which compares search settings anyway. On the 31 dev questions that have an answer, 15 finds the needed sections for 29 and 6 finds them for 26. Three more is too few to pass the usual rule, which needs at least five fixed and none broken, and the prompt more than doubles.
 
-One short learning note covering steps 1 and 2 is owed before step 3 ends. It replaces separate notes for M1.1, M1.3, and M1.7.
+The [learning note for steps 1 to 3](../learning/steps-1-to-3-cited-answers.md) replaces separate notes for M1.1, M1.3, and M1.7.
 
 Carried over from model screening, for M1.3 and M1.4: rerun the thinking-on context test with `--num-predict 512`; record Ollama's flash-attention and KV-cache settings; rerun the one stalled Nemotron row.
 
