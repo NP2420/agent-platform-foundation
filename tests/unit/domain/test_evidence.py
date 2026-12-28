@@ -36,6 +36,63 @@ def test_a_real_quote_has_no_problem(text: str) -> None:
     assert check(text) is None
 
 
+NUMBERS = (
+    "Store below -40 °C. The dose is 1.5 mg, or .5 mg. Hold 1,350 bar in steps 3-4 of qwen3-4b. "
+    "Humidity 40%-60%, tilt 5°-7° (2)-3. Freeze at \u201320 °C. Call resize(20,3000)."
+)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "below -40 °C",
+        "below \u221240 °C",
+        "dose is 1.5 mg,",
+        "or .5 mg",
+        "1,350 bar",
+        "3\u20134 of qwen3-4b",
+        "below \u201140 °C",
+        "4 of qwen3",
+        "4b",
+        "60%",
+        "7°",
+        "3. Freeze",
+        "at -20 °C",
+        "resize(20, 3000)",
+    ],
+    ids=[
+        *("minus", "typeset-minus", "decimal", "no-leading-zero", "thousands", "hyphens"),
+        *("minus-that-stays-on-the-line", "range", "name", "percent", "degrees", "brackets"),
+        *("long-dash", "list"),
+    ],
+)
+def test_a_number_is_quoted_whole(text: str) -> None:
+    assert quote_problem(Quote(passage=1, text=text), [passage(NUMBERS)]) is None
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "below 40 °C",
+        "dose is 1 5 mg",
+        "dose is 5 mg",
+        "or 5 mg",
+        "350 bar",
+        "1 350 bar",
+        "steps -3",
+        "at 20 °C",
+    ],
+    ids=[
+        *("no-minus", "no-point", "end", "no-leading-point", "no-thousands", "no-comma", "minus"),
+        "no-long-dash",
+    ],
+)
+def test_part_of_a_number_is_not_a_quote(text: str) -> None:
+    problem = quote_problem(Quote(passage=1, text=text), [passage(NUMBERS)])
+
+    assert problem is QuoteProblem.NOT_FOUND
+
+
 @pytest.mark.parametrize(
     "text",
     [

@@ -5,6 +5,7 @@ from enum import StrEnum
 
 from agent_platform.domain.answers import Answer, AnswerStatus
 from agent_platform.domain.base import DomainModel
+from agent_platform.domain.evidence import DASHES, WORD
 from agent_platform.evals.cases import Case
 
 
@@ -32,14 +33,20 @@ class Outcome(StrEnum):
 
 
 def mentions(text: str, phrase: str) -> bool:
-    """Whether the phrase appears as whole words, ignoring case and spacing."""
+    """Whether the phrase appears as whole words and whole numbers, ignoring case and spacing."""
     if not phrase.strip():
         return False
 
-    words = phrase.split()
-    pattern = r"(?<!\w)" + r"\s+".join(map(re.escape, words)) + r"(?!\w)"
+    text, phrase = (each.lower().translate(DASHES) for each in (text, phrase))
+    pattern = r"\s+".join(map(re.escape, phrase.split()))
+    words = list(WORD.finditer(text))
 
-    return re.search(pattern, text, flags=re.IGNORECASE) is not None
+    # A match that cuts a word or a number in two, as "350" cuts "1,350", covers other words.
+    return any(
+        [word[0] for word in words if word.start() < match.end() and match.start() < word.end()]
+        == WORD.findall(phrase)
+        for match in re.finditer(pattern, text)
+    )
 
 
 def _satisfies_groups(

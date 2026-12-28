@@ -75,6 +75,36 @@ def test_a_phrase_is_not_found(text: str, phrase: str) -> None:
     assert not mentions(text, phrase)
 
 
+@pytest.mark.parametrize(
+    ("text", "phrase", "found"),
+    [
+        ("It holds 1,350 bar.", "350 bar", False),
+        ("It took 3.5 s.", "5 s", False),
+        ("Store at -40 C.", "40 C", False),
+        ("Store at \u221240 C.", "40 C", False),
+        ("The limit is 350.5", "350", False),
+        ("The limit is 350.", "350", True),
+        ("Between 300-350 bar", "350 bar", True),
+        ("Add .5 mg.", "5 mg", False),
+        ("Store at \u221240 C.", "-40 C", True),
+        ("Limits: 200, 350, 500", "350", True),
+        ("It uses qwen3-4b", "4b", True),
+        ("It holds 350,000", "350", False),
+        ("Keep 40%-60%", "60%", True),
+        ("The values are [1,2,3]", "2", True),
+        ("Store at -40 C.", "\u221240 C", True),
+        ("Store it at 20-40 C.", "-40 C", False),
+    ],
+    ids=[
+        *("thousands", "decimal", "minus", "typeset-minus", "longer-decimal"),
+        *("end-of-sentence", "range", "no-leading-zero", "same-minus", "list", "hyphen"),
+        *("longer-thousands", "percent", "list-without-spaces", "typeset-fact", "minus-in-a-range"),
+    ],
+)
+def test_a_number_only_matches_whole(text: str, phrase: str, found: bool) -> None:
+    assert mentions(text, phrase) is found
+
+
 def test_a_good_answer_passes_every_check() -> None:
     assert score(should_answer(), answer(2)) == Score(
         behaved=True, found=True, cited=True, correct=True
