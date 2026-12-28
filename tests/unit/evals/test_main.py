@@ -111,3 +111,14 @@ def test_a_model_that_is_missing_stops_the_run(
 
     assert result.exit_code == 1
     assert "Error: Ollama doesn't have small:4b" in result.stderr
+
+
+def test_a_wrong_address_stops_the_run(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("OLLAMA_BASE_URL", "localhost:11434")
+    result = run(tmp_path, CASE, "small:4b")
+
+    assert result.exit_code == 1
+    assert result.stderr == (
+        "Error: an Ollama address looks like http://127.0.0.1:11434; "
+        "check --ollama-url or OLLAMA_BASE_URL\n"
+    )

@@ -8,7 +8,6 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated
 
-import httpx
 import typer
 
 import agent_platform
@@ -17,7 +16,13 @@ from agent_platform.evals.cases import load_cases
 from agent_platform.evals.corpus import Corpus, load_corpus, unknown_sources
 from agent_platform.evals.report import Run, passed, rate, report
 from agent_platform.evals.runner import Result, run_case
-from agent_platform.models.ollama import OPTIONS, OllamaModel
+from agent_platform.models.ollama import (
+    DEFAULT_ADDRESS,
+    OPTIONS,
+    OllamaModel,
+    connect,
+    ollama_address,
+)
 from agent_platform.models.prompt import PROMPT_VERSION
 
 
@@ -43,9 +48,13 @@ def main(
     model: Annotated[list[str], typer.Option(help="Repeat to run more than one.")],
     dataset: Annotated[Path, typer.Option(exists=True, file_okay=False)] = Path("evals/repo-docs"),
     out: Path = Path("evals/results"),
-    ollama_url: Annotated[str, typer.Option(envvar="OLLAMA_BASE_URL")] = "http://127.0.0.1:11434",
+    ollama_url: Annotated[str, typer.Option(envvar="OLLAMA_BASE_URL")] = DEFAULT_ADDRESS,
 ) -> None:
     """Ask every question in a case set, score the answers, and save a report per model."""
+    try:
+        address = ollama_address(ollama_url)
+    except ValueError as exc:
+        raise _fail(f"{exc}; check --ollama-url or OLLAMA_BASE_URL") from exc
     cases_file = dataset / "cases.jsonl"
     cases = load_cases(cases_file)
     corpus = Corpus.model_validate_json((dataset / "corpus.json").read_bytes())
@@ -61,7 +70,7 @@ def main(
 
     async def run(name: str) -> Run:
         started = datetime.now(UTC)
-        async with httpx.AsyncClient(base_url=ollama_url, timeout=180, trust_env=False) as client:
+        async with connect(address) as client:
             ollama = OllamaModel(client, name)
             digest = await ollama.digest()
             results: list[Result] = []

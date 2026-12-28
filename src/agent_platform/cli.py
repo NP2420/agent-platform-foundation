@@ -9,9 +9,8 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Annotated, NoReturn
 
-import httpx
 import typer
-from pydantic import ValidationError
+from pydantic import TypeAdapter, ValidationError
 
 from agent_platform.adapters.run_files import (
     NoRunFiles,
@@ -30,6 +29,7 @@ from agent_platform.domain.events import (
     BrokenHistoryError,
     Event,
     ModelCompleted,
+    ModelName,
     ModelRequested,
     replay,
 )
@@ -44,7 +44,7 @@ from agent_platform.domain.runs import (
     Lifecycle,
 )
 from agent_platform.domain.timings import timings
-from agent_platform.models.ollama import OllamaModel
+from agent_platform.models.ollama import DEFAULT_ADDRESS, OllamaModel, connect, ollama_address
 from agent_platform.models.prompt import PROMPT_VERSION
 from agent_platform.retrieval.markdown import load_markdown
 
@@ -52,7 +52,6 @@ app = typer.Typer(no_args_is_help=True)
 
 # Search and the prompt are sized for a question, not a pasted document.
 MAX_QUESTION = 2_000
-MAX_MODEL_NAME = 200
 RUNS = Path(".data/runs")
 _PROBLEMS = {
     QuoteProblem.NOT_FOUND: "these words aren't in this passage",
@@ -259,7 +258,7 @@ def ask(
         Path, typer.Option(exists=True, file_okay=False, help="Folder of Markdown files.")
     ] = Path("docs"),
     model: Annotated[str, typer.Option(envvar="AGENT_MODEL")] = "qwen3:4b-q4_K_M",
-    ollama_url: Annotated[str, typer.Option(envvar="OLLAMA_BASE_URL")] = "http://127.0.0.1:11434",
+    ollama_url: Annotated[str, typer.Option(envvar="OLLAMA_BASE_URL")] = DEFAULT_ADDRESS,
     save: Annotated[
         bool, typer.Option(help=f"Keep the question and answer in {RUNS} for 90 days.")
     ] = True,
@@ -271,8 +270,16 @@ def ask(
         raise typer.BadParameter(f"keep the question to {MAX_QUESTION:,} characters")
     if any(unicodedata.category(c) == "Cs" for c in question):
         raise typer.BadParameter("the question has characters that aren't readable text")
-    if not 0 < len(model) <= MAX_MODEL_NAME:
-        raise typer.BadParameter(f"a model name has 1 to {MAX_MODEL_NAME} characters")
+    try:
+        TypeAdapter(ModelName).validate_python(model)
+    except ValidationError as exc:
+        why = "a model's name can't be empty, very long, or unreadable"
+        raise typer.BadParameter(why, param_hint="--model or AGENT_MODEL") from exc
+    try:
+        address = ollama_address(ollama_url)
+    except ValueError as exc:
+        hint = "--ollama-url or OLLAMA_BASE_URL"
+        raise typer.BadParameter(str(exc), param_hint=hint) from exc
 
     clock = SystemClock()
     _delete_old_content(clock)
@@ -280,9 +287,7 @@ def ask(
     log = RunLog(files, clock, Uuid7Factory())
 
     async def run() -> Answer:
-        # The first call also loads the model into memory. Proxy settings are ignored, so
-        # documents only ever go to the address given.
-        async with httpx.AsyncClient(base_url=ollama_url, timeout=180, trust_env=False) as client:
+        async with connect(address) as client:
             recorded = RecordedModel(OllamaModel(client, model), log, model, PROMPT_VERSION)
             return await record_run(question, lambda: _load(docs), recorded, log)
 

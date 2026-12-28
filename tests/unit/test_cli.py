@@ -10,7 +10,7 @@ from typer.testing import CliRunner, Result
 
 from agent_platform import cli
 from agent_platform.application.ports import ModelError, ModelReply, ModelUsage
-from agent_platform.cli import MAX_MODEL_NAME, MAX_QUESTION, RUNS, app
+from agent_platform.cli import MAX_QUESTION, RUNS, app
 from agent_platform.domain.answers import Draft
 from agent_platform.domain.evidence import Quote
 from agent_platform.domain.passages import Passage
@@ -28,6 +28,7 @@ def elsewhere(tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.Monk
     """Runs are saved under the current folder, so tests must not run in the project's."""
     # Nothing is wrapped, whatever the terminal the tests run in.
     monkeypatch.setenv("COLUMNS", "1000")
+    monkeypatch.setenv("TERM", "xterm")
     monkeypatch.chdir(tmp_path_factory.mktemp("cwd"))
 
 
@@ -345,11 +346,29 @@ def test_an_old_question_that_cannot_be_deleted_is_mentioned(
         assert result.stderr == f"Couldn't delete an old question: {first}{rest}.\n"
 
 
-@pytest.mark.parametrize("name", ["", "m" * (MAX_MODEL_NAME + 1)], ids=["empty", "long"])
-def test_a_model_name_has_a_sensible_length(
+@pytest.mark.parametrize("name", ["", "m" * 201, "m\udcff"], ids=["empty", "long", "unreadable"])
+def test_a_model_name_that_could_not_be_saved_is_refused(
     monkeypatch: pytest.MonkeyPatch, docs: Path, name: str
 ) -> None:
-    assert ask(monkeypatch, docs, FINE, "--model", name).exit_code == 2
+    result = ask(monkeypatch, docs, FINE, "--model", name)
+
+    assert result.exit_code == 2
+    # GitHub's checks print in colour, so only words of one colour can be looked for.
+    assert "AGENT_MODEL" in result.stderr
+    assert "a model's name can't be empty, very long, or unreadable" in result.stderr
+    assert not RUNS.exists()
+
+
+def test_a_wrong_address_is_explained_without_repeating_it(
+    monkeypatch: pytest.MonkeyPatch, docs: Path
+) -> None:
+    result = ask(monkeypatch, docs, FINE, "--ollama-url", "me:secret@localhost:11434")
+
+    assert result.exit_code == 2
+    assert "OLLAMA_BASE_URL" in result.stderr
+    assert "an Ollama address looks like http://127.0.0.1:11434" in result.stderr
+    assert "secret" not in result.stderr
+    assert not RUNS.exists()
 
 
 def test_a_question_with_broken_characters_is_refused(docs: Path) -> None:
