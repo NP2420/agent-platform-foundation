@@ -72,8 +72,13 @@ def changed(event: Event, **fields: object) -> Event:
             Failed(failure=ErrorFailure(error=ERROR)),
         ),
         (["run.accepted", "run.failed"], Failed(failure=ErrorFailure(error=ERROR))),
+        # The run stopped waiting for the model, and then the program died.
+        ([*ANSWERED[:3], "attempt.outcome_unknown"], Active(status=RunStatus.RUNNING)),
     ],
-    ids=["accepted", "started", "crashed", "answered", "no model call", "failed", "never started"],
+    ids=[
+        *("accepted", "started", "crashed", "answered", "no model call", "failed"),
+        *("never started", "stopped waiting"),
+    ],
 )
 def test_replay_gives_the_state_after_the_last_event(types: list[str], expected: Lifecycle) -> None:
     assert replay(history(*types)) == expected
@@ -129,7 +134,9 @@ def test_an_event_from_another_run_is_noticed() -> None:
         replay(events)
 
 
-@pytest.mark.parametrize("late", ["model.requested", "model.completed", "model.failed"])
+@pytest.mark.parametrize(
+    "late", ["model.requested", "model.completed", "model.failed", "attempt.outcome_unknown"]
+)
 def test_the_model_is_only_used_while_the_run_is_running(late: str) -> None:
     with pytest.raises(BrokenHistoryError):
         replay(history("run.accepted", late))

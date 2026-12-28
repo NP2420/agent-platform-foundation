@@ -13,13 +13,17 @@ from agent_platform.application.ports import RunContent
 from agent_platform.domain.answers import Answer, AnswerStatus
 from agent_platform.domain.events import Event, ModelCompleted, ModelRequested
 from agent_platform.domain.evidence import QuoteProblem
-from agent_platform.domain.runs import Active, ErrorFailure, Failed, Lifecycle
+from agent_platform.domain.runs import Active, ErrorFailure, Failed, FailureReason, Lifecycle
 from agent_platform.domain.timings import timings
 
 _PROBLEMS = {
     QuoteProblem.NOT_FOUND: "these words aren't in this passage",
     QuoteProblem.UNKNOWN_PASSAGE: "there is no passage with this number",
     QuoteProblem.EMPTY: "the quote is empty",
+}
+_LIMITS = {
+    FailureReason.DEADLINE_EXCEEDED: "It took longer than the time limit.",
+    FailureReason.BUDGET_EXHAUSTED: "It used up its budget.",
 }
 _DIRECTION_MARKS = frozenset("\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
 
@@ -118,9 +122,13 @@ def print_run(events: Sequence[Event], state: Lifecycle, content: RunContent | N
     if isinstance(state, Active):
         _heading("NOT FINISHED")
         typer.echo("It's still running, was cut short, or couldn't be fully saved.")
-    elif isinstance(state, Failed) and isinstance(state.failure, ErrorFailure):
+    elif isinstance(state, Failed):
         _heading("FAILED")
-        typer.echo(one_line(state.failure.error.message))
+        failure = state.failure
+        if isinstance(failure, ErrorFailure):
+            typer.echo(one_line(failure.error.message))
+        else:
+            typer.echo(_LIMITS[failure.reason])
 
     if answer is not None and answer.passages:
         _heading("PASSAGES THE MODEL WAS GIVEN")

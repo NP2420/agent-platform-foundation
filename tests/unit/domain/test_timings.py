@@ -38,6 +38,11 @@ ASKED = [(0, "run.accepted"), (0.5, "run.started"), (2, "model.requested")]
             [*ASKED, (5, "model.failed"), (6, "run.failed")],
             Timings(total_ms=6_000, search_ms=1_500, model_ms=3_000),
         ),
+        # The time limit ended the wait for the model.
+        (
+            [*ASKED, (60, "attempt.outcome_unknown"), (60, "run.failed")],
+            Timings(total_ms=60_000, search_ms=1_500, model_ms=58_000),
+        ),
         (ASKED, Timings(total_ms=2_000, search_ms=1_500, model_ms=None)),
         (
             [*ASKED[:2], (3, "run.completed")],
@@ -50,7 +55,15 @@ ASKED = [(0, "run.accepted"), (0.5, "run.started"), (2, "model.requested")]
             Timings(total_ms=0, search_ms=0, model_ms=None),
         ),
     ],
-    ids=["answered", "failed", "cut-short", "no-model", "accepted", "clock-set-back"],
+    ids=[
+        "answered",
+        "failed",
+        "out-of-time",
+        "cut-short",
+        "no-model",
+        "accepted",
+        "clock-set-back",
+    ],
 )
 def test_the_time_goes_to_the_right_stage(
     moments: list[tuple[float, str]], expected: Timings

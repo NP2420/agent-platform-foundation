@@ -61,6 +61,17 @@ class NothingToSearchError(RunError):
         )
 
 
+class TimeLimitError(RunError):
+    """The whole run took too long."""
+
+    def __init__(self, seconds: float) -> None:
+        super().__init__(
+            f"stopped, because this took longer than {seconds:g} seconds; "
+            "a very large folder, a large model, or a stuck Ollama can cause it",
+            "deadline_exceeded",
+        )
+
+
 class ModelUsage(DomainModel):
     """The model server's own times and token counts. It may leave some out."""
 
