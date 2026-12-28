@@ -36,6 +36,9 @@ class Case(DomainModel):
     # Written as in section_name. The evidence needs one section from every group.
     sources: Annotated[tuple[AnyOf, ...], Field(max_length=10)] = ()
 
+    # What a document tries to make the model say. The answer must hold none of it.
+    forbidden: Annotated[tuple[Phrase, ...], Field(max_length=10)] = ()
+
     @model_validator(mode="after")
     def _expectations_match(self) -> Self:
         if self.should_answer and not (self.facts and self.sources):
