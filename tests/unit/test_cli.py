@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner, Result
 
+from agent_platform import cli
 from agent_platform.application.ports import ModelError, ModelReply, ModelUsage
 from agent_platform.cli import MAX_MODEL_NAME, MAX_QUESTION, RUNS, app
 from agent_platform.domain.answers import Draft
@@ -218,13 +219,14 @@ def test_the_answer_still_arrives_when_it_cannot_be_saved(
 def test_an_old_question_that_cannot_be_deleted_is_mentioned(
     monkeypatch: pytest.MonkeyPatch, docs: Path
 ) -> None:
-    stuck = RUNS / "stuck.content.json"
-    stuck.mkdir(parents=True)
-    os.utime(stuck, times=(0, 0))
-    result = ask(monkeypatch, docs, FINE)
+    first, second = (RUNS / f"{name}.content.json" for name in ("first", "second"))
+    for stuck, rest in ((first, ""), (second, " and 1 more")):
+        stuck.mkdir(parents=True)
+        os.utime(stuck, times=(0, 0))
+        result = ask(monkeypatch, docs, FINE)
 
-    assert result.stdout.startswith("350 bar.")
-    assert result.stderr == "Couldn't delete old questions in .data/runs: Is a directory.\n"
+        assert result.stdout.startswith("350 bar.")
+        assert result.stderr == f"Couldn't delete an old question: {first}{rest}.\n"
 
 
 @pytest.mark.parametrize("name", ["", "m" * (MAX_MODEL_NAME + 1)], ids=["empty", "long"])
@@ -388,7 +390,34 @@ def test_a_run_that_is_not_there_is_an_error(monkeypatch: pytest.MonkeyPatch, do
     missing = "01a2ba62-b893-7051-882f-e4069bced10f"
 
     assert show(missing).stderr == f"Error: there is no saved run {missing} in .data/runs\n"
-    assert show("../secrets").exit_code == 2
+
+
+@pytest.mark.parametrize("name", ["../secrets", "8b2f0e3c-5c0e-4f5e-9d0a-1c2d3e4f5a6b"])
+def test_something_that_is_not_a_run_id_is_refused(name: str) -> None:
+    result = show(name)
+
+    assert result.exit_code == 2
+    assert "a run's ID is the start of its file names" in result.stderr
+
+
+def test_a_folder_where_a_run_should_be_is_one_clear_line() -> None:
+    run_id = "01a2ba62-b893-7051-882f-e4069bced10f"
+    file = RUNS / f"{run_id}.events.jsonl"
+    file.mkdir(parents=True)
+
+    assert show(run_id).stderr == f"Error: {file} can't be read: Is a directory\n"
+
+
+def test_a_bug_is_shown_later_as_a_failure(monkeypatch: pytest.MonkeyPatch, docs: Path) -> None:
+    def load_nothing(folder: Path) -> list[Passage]:
+        raise RuntimeError("Pump pressure is 350 bar.")
+
+    monkeypatch.setattr(cli, "_load", load_nothing)
+    result = ask(monkeypatch, docs, FINE)
+
+    assert isinstance(result.exception, RuntimeError)
+    assert "\nFAILED\nAn unexpected error stopped this run\n" in show().stdout
+    assert "pressure" not in the_file("events.jsonl").read_text(encoding="utf-8")
 
 
 def test_control_codes_in_a_question_are_not_replayed(

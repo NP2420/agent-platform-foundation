@@ -8,7 +8,13 @@ import pytest
 from fakes import SequentialIds
 from pydantic import TypeAdapter
 
-from agent_platform.adapters.run_files import CONTENT_LIFETIME, RunFiles, delete_old_content
+from agent_platform.adapters.run_files import (
+    CONTENT_LIFETIME,
+    RunFiles,
+    delete_old_content,
+    newest_run,
+    read_events,
+)
 from agent_platform.application.ports import RunContent
 from agent_platform.domain.events import Event, RunAccepted, RunStarted
 from agent_platform.domain.ids import EventId, RunId
@@ -44,10 +50,13 @@ def test_each_event_is_on_disk_as_soon_as_it_is_added(folder: Path) -> None:
 def test_saving_content_again_replaces_it(folder: Path) -> None:
     files = RunFiles(folder)
     files.save_content(CONTENT)
+    first = (folder / f"{RUN}.content.json").stat().st_ino
     files.save_content(RunContent(run_id=RUN, question="shorter"))
 
     saved = (folder / f"{RUN}.content.json").read_bytes()
     assert RunContent.model_validate_json(saved).question == "shorter"
+    # A new file took its place. Written over, it could be left damaged.
+    assert (folder / f"{RUN}.content.json").stat().st_ino != first
 
 
 def test_accents_and_line_breaks_come_back_the_same(folder: Path) -> None:
@@ -87,6 +96,54 @@ def test_a_failed_write_is_reported_and_nothing_more_is_saved(folder: Path) -> N
     assert file.read_bytes() == before
 
 
+def test_a_full_disk_leaves_what_was_already_saved(folder: Path) -> None:
+    files = RunFiles(folder)
+    files.save_content(CONTENT)
+    file = folder / f"{RUN}.content.json"
+    unfinished = folder / f"{RUN}.content.json.tmp"
+    # Linux's own stand-in for a full disk: every write to it fails with the real error.
+    unfinished.symlink_to("/dev/full")
+
+    files.save_content(RunContent(run_id=RUN, question="the answer would go here"))
+
+    assert files.problem == "No space left on device"
+    assert RunContent.model_validate_json(file.read_bytes()) == CONTENT
+    assert sorted(folder.iterdir()) == [folder / ".gitignore", file]
+
+
+def test_a_line_cut_off_by_a_full_disk_is_left_out(folder: Path) -> None:
+    RunFiles(folder).add_event(ACCEPTED)
+    with (folder / f"{RUN}.events.jsonl").open("a") as file:
+        file.write('{"seq": 2, "ty')
+
+    assert read_events(folder, RUN) == [ACCEPTED]
+
+
+def make_old(*files: Path) -> None:
+    long_ago = (NOW - CONTENT_LIFETIME * 2).timestamp()
+    for file in files:
+        os.utime(file, times=(long_ago, long_ago))
+
+
+def test_the_newest_run_is_found_among_other_files(folder: Path) -> None:
+    RunFiles(folder).add_event(ACCEPTED)
+    make_old(folder / f"{RUN}.events.jsonl")
+    # All of these are newer, and none of them is a run.
+    (folder / f"copy of {RUN}.events.jsonl").touch()
+    (folder / f"{RUN}.backup.events.jsonl").touch()
+    (folder / "01a2ba62-b893-7051-882f-e4069bced10f.events.jsonl").mkdir()
+    (folder / "gone.events.jsonl").symlink_to("nowhere")
+
+    assert newest_run(folder) == RUN
+
+
+def test_no_run_is_newest_when_there_are_none(folder: Path) -> None:
+    folder.mkdir(parents=True)
+    (folder / "notes.events.jsonl").touch()
+
+    assert newest_run(folder) is None
+
+
 def test_old_content_is_deleted_and_events_stay(folder: Path) -> None:
     files = RunFiles(folder)
     files.add_event(ACCEPTED)
@@ -110,7 +167,25 @@ def test_old_content_is_deleted_and_events_stay(folder: Path) -> None:
     assert kept == {".gitignore", "fresh.content.json", "notes.txt", f"{RUN}.events.jsonl"}
 
 
-def test_there_may_be_nothing_to_delete_yet(folder: Path) -> None:
-    delete_old_content(folder, NOW)
+def test_one_stuck_file_does_not_save_the_others(folder: Path) -> None:
+    folder.mkdir(parents=True)
+    # A folder can't be deleted like a file, so it stands in for one that won't go.
+    stuck = folder / "b.content.json"
+    stuck.mkdir()
+    others = [folder / name for name in ("a.content.json", "c.content.json", "d.content.json.tmp")]
+    for file in others:
+        file.touch()
+    make_old(stuck, *others)
 
+    assert delete_old_content(folder, NOW) == [stuck]
+    assert list(folder.iterdir()) == [stuck]
+
+
+def test_there_may_be_nothing_to_delete_yet(folder: Path) -> None:
+    assert delete_old_content(folder, NOW) == []
     assert not folder.exists()
+
+    # A file that another run deletes first looks like this: it's listed, but not there.
+    folder.mkdir(parents=True)
+    (folder / "gone.content.json").symlink_to("nowhere")
+    assert delete_old_content(folder, NOW) == []

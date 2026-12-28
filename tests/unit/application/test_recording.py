@@ -4,6 +4,7 @@ from datetime import timedelta
 
 import pytest
 from fakes import FakeClock, SequentialIds
+from pydantic import ValidationError
 
 from agent_platform.application.ports import ModelError, ModelReply, ModelUsage, RunContent
 from agent_platform.application.recording import RecordedModel, RunLog, record_run
@@ -81,6 +82,7 @@ class Recorded:
         self,
         reply: Draft | BaseException,
         load: Callable[[], Sequence[Passage]] = lambda: [PUMP],
+        name: str = "small:4b",
     ) -> None:
         self.store = MemoryStore()
         self.clock = FakeClock()
@@ -88,10 +90,10 @@ class Recorded:
         self.log = RunLog(self.store, self.clock, SequentialIds())
         self.answer: Answer | None = None
         self.error: BaseException | None = None
-        model = RecordedModel(self.model, self.log, "small:4b", "abc123")
+        model = RecordedModel(self.model, self.log, name, "abc123")
         try:
             self.answer = asyncio.run(record_run(QUESTION, load, model, self.log))
-        except (ModelError, RuntimeError) as exc:
+        except (ModelError, RuntimeError, ValidationError, asyncio.CancelledError) as exc:
             self.error = exc
 
     @property
@@ -184,10 +186,35 @@ def test_any_error_message_can_be_recorded(message: str) -> None:
     assert ended.failure.error.message == (message[:1_024] or "model_failed")
 
 
-def test_a_crash_during_the_call_leaves_the_question_and_an_unfinished_history() -> None:
-    run = Recorded(RuntimeError("a bug"))
+UNEXPECTED = ErrorDetails(
+    error_class=ErrorClass.INTERNAL,
+    code="internal_error",
+    message="An unexpected error stopped this run",
+)
 
-    assert isinstance(run.error, RuntimeError)
+
+def test_a_bug_ends_the_run_as_failed_without_repeating_its_words() -> None:
+    bug = RuntimeError("pump pressure is 350")
+    run = Recorded(bug)
+
+    assert run.error is bug
+    assert run.types[2:] == ["model.requested", "model.failed", "run.failed"]
+    assert replay(run.store.events) == Failed(failure=ErrorFailure(error=UNEXPECTED))
+    assert run.store.content.question == QUESTION
+
+
+def test_an_event_that_cannot_be_made_leaves_no_gap() -> None:
+    run = Recorded(ANSWERED, name="m" * 201)
+
+    assert isinstance(run.error, ValidationError)
+    assert run.types == ["run.accepted", "run.started", "run.failed"]
+    assert replay(run.store.events) == Failed(failure=ErrorFailure(error=UNEXPECTED))
+
+
+def test_stopping_during_the_call_leaves_the_question_and_an_unfinished_history() -> None:
+    run = Recorded(asyncio.CancelledError())
+
+    assert isinstance(run.error, asyncio.CancelledError)
     assert run.types == ["run.accepted", "run.started", "model.requested"]
     assert replay(run.store.events) == Active(status=RunStatus.RUNNING)
     assert run.store.content.question == QUESTION

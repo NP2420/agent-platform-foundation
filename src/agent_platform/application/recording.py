@@ -27,7 +27,7 @@ from agent_platform.domain.events import (
 )
 from agent_platform.domain.ids import AttemptId, EventId, RunId
 from agent_platform.domain.passages import Passage
-from agent_platform.domain.runs import ErrorDetails, ErrorFailure, Outcome
+from agent_platform.domain.runs import ErrorClass, ErrorDetails, ErrorFailure, Outcome
 
 
 class Stamp(TypedDict):
@@ -48,22 +48,30 @@ class RunLog:
         self._last = 0
 
     def stamp(self) -> Stamp:
-        self._last += 1
         return Stamp(
             event_id=EventId(self._ids.new_id()),
             run_id=self.run_id,
-            seq=self._last,
+            seq=self._last + 1,
             recorded_at=self._clock.now(),
         )
 
     def add(self, event: Event) -> None:
+        # Counted here, so an event that couldn't be made leaves no gap in the numbers.
+        self._last = event.seq
         self.store.add_event(event)
 
     def new_attempt(self) -> AttemptId:
         return AttemptId(self._ids.new_id())
 
 
-def _details(error: ModelError) -> ErrorDetails:
+def _details(error: Exception) -> ErrorDetails:
+    if not isinstance(error, ModelError):
+        # Never the error's own words: they could quote a document.
+        return ErrorDetails(
+            error_class=ErrorClass.INTERNAL,
+            code="internal_error",
+            message="An unexpected error stopped this run",
+        )
     # The message can hold a model name of any length.
     return ErrorDetails(
         error_class=error.error_class, code=error.code, message=str(error)[:1_024] or error.code
@@ -92,7 +100,7 @@ class RecordedModel:
         )
         try:
             reply = await self._model.draft(question, passages)
-        except ModelError as exc:
+        except Exception as exc:
             self._log.add(ModelFailed(**self._log.stamp(), attempt_id=attempt, error=_details(exc)))
             raise
         self._log.add(
@@ -106,17 +114,17 @@ async def record_run(
 ) -> Answer:
     """Answers the question, leaving a history that says how the run ended.
 
-    Any error but ModelError is a bug or a stop, and the history then ends where the run did.
+    If the program is killed, or stopped with Ctrl+C, the history ends where the run did.
     """
     log.store.save_content(RunContent(run_id=log.run_id, question=question))
     log.add(RunAccepted(**log.stamp()))
     log.add(RunStarted(**log.stamp()))
     try:
         answer = await answer_question(question, load(), model)
-    except ModelError as exc:
+        log.store.save_content(RunContent(run_id=log.run_id, question=question, answer=answer))
+    except Exception as exc:
         log.add(RunFailed(**log.stamp(), failure=ErrorFailure(error=_details(exc))))
         raise
-    log.store.save_content(RunContent(run_id=log.run_id, question=question, answer=answer))
     # An unverified answer is still an answer; the content says that its quotes didn't check out.
     declined = answer.status is AnswerStatus.DECLINED
     outcome = Outcome.ABSTAINED if declined else Outcome.ANSWERED
