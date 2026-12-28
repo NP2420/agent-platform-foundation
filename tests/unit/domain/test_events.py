@@ -90,6 +90,13 @@ def test_a_history_starts_with_run_accepted(first: str) -> None:
         replay(history(first))
 
 
+def test_the_first_event_is_number_one() -> None:
+    [accepted] = history("run.accepted")
+
+    with pytest.raises(BrokenHistoryError):
+        replay([changed(accepted, seq=2)])
+
+
 @pytest.mark.parametrize("missing", range(4))
 def test_a_missing_event_is_noticed(missing: int) -> None:
     events = history(*ANSWERED)

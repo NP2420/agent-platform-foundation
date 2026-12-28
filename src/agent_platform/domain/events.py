@@ -137,12 +137,12 @@ def replay(events: Sequence[Event]) -> Lifecycle:
 
     run_id = events[0].run_id
 
-    if not isinstance(events[0], RunAccepted):
-        raise BrokenHistoryError("A run's history must start with run.accepted.")
+    if not isinstance(events[0], RunAccepted) or events[0].seq != 1:
+        raise BrokenHistoryError("A run's history must start with run.accepted, numbered 1.")
 
-    state: Lifecycle | None = None
+    state: Lifecycle = Active(status=RunStatus.QUEUED)
 
-    for expected_seq, event in enumerate(events, start=1):
+    for expected_seq, event in enumerate(events[1:], start=2):
         if event.run_id != run_id:
             raise BrokenHistoryError("Events belong to different runs.")
 
@@ -152,11 +152,8 @@ def replay(events: Sequence[Event]) -> Lifecycle:
         next_lifecycle = new_state(event)
 
         if next_lifecycle is not None:
-            state = next_lifecycle if state is None else transition(state, next_lifecycle)
+            state = transition(state, next_lifecycle)
         elif state != Active(status=RunStatus.RUNNING):
             raise BrokenHistoryError("Model events are only allowed while the run is running.")
-
-    if state is None:
-        raise BrokenHistoryError("History did not produce a lifecycle state.")
 
     return state
