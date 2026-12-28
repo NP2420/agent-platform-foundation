@@ -73,7 +73,8 @@ def test_a_rate_shows_how_uncertain_it_is(good: int, total: int, expected: str) 
 def test_the_headline_counts_every_case_including_errors() -> None:
     text = show(GOOD, WRONG, DECLINED, BROKEN)
 
-    assert "**Passed 1/4 = 25% (5% to 70%).** Wrong with no warning: 1. Median time 1.5 s." in text
+    assert "**Passed 1/4 = 25% (5% to 70%).** Wrong with no warning: 1. " in text
+    assert "Median time 1.5 s, longest 9.0 s." in text
     assert [passed(r) for r in (GOOD, WRONG, DECLINED, BROKEN)] == [True, False, False, False]
     assert "| Passed | 1 |\n| Declined | 1 |\n| Warned | 0 |\n| Misled | 1 |\n| Error | 1 |" in text
 
@@ -143,3 +144,14 @@ def test_the_settings_say_what_produced_the_numbers() -> None:
 
     for setting in ("2026-12-23 18:05 UTC", "abcdef012345\n", "seed 42", "p1", "c1-dirty", "e1"):
         assert setting in text
+
+
+def test_a_failed_case_shows_what_the_loop_searched_for() -> None:
+    searched = WRONG.reply
+    assert isinstance(searched, Reply)
+    searches = ("wrong?", "pump [limit]")
+    text = show(result("wrong", searched.model_copy(update={"searches": searches})))
+
+    assert "**Searched:** pump \\[limit]\n" in text
+    assert "**Searched:**" not in show(WRONG)
+    assert "- Passages per search: 6\n- Searches allowed: 1\n" in text

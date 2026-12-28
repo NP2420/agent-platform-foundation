@@ -24,6 +24,6 @@ Written before its first scored run. All of these must hold in each of three run
 - It is wrong with no warning no more often than the pipeline.
 - It meets every objective above.
 
-The pipeline is first run once with 6 passages and once with 15, and the loop is compared with whichever passes more. Otherwise the loop could win only by showing the model more text.
+The pipeline is first run once with 6 passages and once with 15, and the loop is compared with whichever passes more. If they tie, it is compared with the one that is wrong with no warning less often. Otherwise the loop could win only by showing the model more text.
 
 If it doesn't win, the pipeline stays the default, the loop stays available as an option, and the two are compared again in step 6 on the full dev set.

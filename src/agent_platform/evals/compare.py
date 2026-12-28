@@ -10,7 +10,10 @@ from agent_platform.evals.report import Run, passed
 from agent_platform.evals.runner import Result
 from agent_platform.evals.scoring import Outcome
 
-SETTINGS = ("model", "model_digest", "options", "prompt_version", "code", "corpus")
+SETTINGS = (
+    *("model", "model_digest", "options", "prompt_version", "search_version", "settings"),
+    *("code", "corpus"),
+)
 
 
 def _outcome(result: Result) -> str:
