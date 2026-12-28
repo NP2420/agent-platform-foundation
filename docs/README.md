@@ -29,6 +29,7 @@ Start here. Read the first three in order; the rest when the phase you're workin
 | [Observability](design/observability.md) | Logs, traces, metrics, audit chain, retention |
 | [API](design/api.md) | Endpoints, the event envelope, SSE delivery, idempotency, versioning |
 | [Evaluation](design/evaluation.md) | Test layers, eval cases, metrics, grading, regression gates |
+| [Service objectives](design/service-objectives.md) | How good and how fast answers must be, and when the agent loop becomes the default |
 | [Coding practices](design/coding-practices.md) | What good code means here, why each rule exists, and its source |
 | [Tech stack](design/tech-stack.md) | Every technology choice, its alternatives, and when to revisit it |
 
