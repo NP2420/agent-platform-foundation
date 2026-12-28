@@ -20,8 +20,8 @@ This table is the single place that tracks project status.
 [Step 4](#build-order), in this order:
 
 1. The [rule for what counts as winning](../design/service-objectives.md#when-the-agent-loop-becomes-the-default), and a [trial](../research/research-log.md#2026-12-28-can-the-local-model-search-again) of whether the local model searches again sensibly. Done.
-2. The [threat model](../design/security.md#prompt-injection), done, and the first injected-content cases.
-3. The loop with one tool, search, and its limits. Then the comparison with step 1 on the same cases.
+2. The [threat model](../design/security.md#prompt-injection), done, and the first injected-content cases. Done: [one attack of four worked](../research/research-log.md#2026-12-28-the-agent-loop-against-the-pipeline).
+3. The loop with one tool, search, and its limits. Then the comparison with step 1 on the same cases. Compared: [the pipeline stays the default](../research/research-log.md#2026-12-28-the-agent-loop-against-the-pipeline). The time limit and cancellation are next.
 4. Opening whole files, with the permission checks, risk tiers, and lists of allowed and blocked files that a second tool needs.
 
 Giving the model 15 passages instead of 6 waits for step 5, which compares search settings anyway. On the 31 dev questions that have an answer, 15 finds the needed sections for 29 and 6 finds them for 26. Three more is too few to pass the usual rule, which needs at least five fixed and none broken, and the prompt more than doubles.
@@ -149,6 +149,12 @@ The model decides when and what to search. Bounded loop, context assembly, hard 
 CLI client (Typer); per-answer feedback with a script that turns bad answers into draft cases; the LLM judge, checked against the owner's labels; the four-way comparison (pipeline vs agent × two tool-call methods); cases grown to ~20 per category, after an error-analysis pass on the M1.7 failures; about ten existing questions asked again in different words, because wording alone moves a search result between 2nd and 12th place; a private eval set over a personal folder in `evals/private/`; the system card.
 
 **The answer checker, as a test.** Every quote can be real while the answer isn't supported by it ([first run](../research/2026-12-21-first-end-to-end-run.md)). A small ready-made model that reads the passages and the answer, and says whether they support it, is run over answers the owner has already marked. Before the run, write down how many wrong answers it must catch and how many right ones it may flag. It becomes a live warning only if it passes; otherwise it is dropped and the result recorded.
+
+The [first test](../research/research-log.md#2026-12-28-can-a-small-model-spot-the-wrong-answers) failed, narrowly for one model. Before that model is tried again:
+- measure an answer, a check, and the next answer in a row, because both models may not fit in memory together;
+- score what it adds to the quote check, on new questions, with the line for a warning fixed beforehand;
+- have at least 6 wrong answers. If it really catches three in four, that is enough to show it beats the quote check, which caught one in four. Showing that it beats a coin flip takes about 23.
+
 **Exit:** comparison report, system card, milestone review, and a release.
 
 ### After milestone 1: framework comparison
