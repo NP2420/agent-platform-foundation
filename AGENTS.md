@@ -50,7 +50,6 @@ Explanations happen in chat and in the phase's learning note ([docs/learning/](d
 
 ## Implementation
 
-- Small, coherent, reviewable chunks: one concept, interface, or behaviour at a time.
 - **Design first.** Before code, present the design for approval: objective, where it fits, types and signatures, the tests planned, and options where there's a real choice. Write code only after the owner approves.
 - One concept per PR, about 300 changed lines at most. PR descriptions fill every template section briefly and verb-led.
 - Name the exact files touched. Avoid unrelated refactors and speculative abstractions.
@@ -60,12 +59,13 @@ Explanations happen in chat and in the phase's learning note ([docs/learning/](d
 
 ## Engineering standards
 
+The [coding practices](docs/design/coding-practices.md) say what good code means here, and why. Also:
+
 - Simple, explicit, typed contracts, with dependencies pointing inward.
 - Domain logic independent of frameworks, providers, databases, and workflow engines.
-- Validate untrusted input at boundaries. Model output never authorises anything.
+- Model output never authorises anything.
 - Explicit side effects, retries, idempotency, cancellation, and failure states.
 - Bounded time, concurrency, memory, processes, output size, and model usage.
-- Structured errors; no swallowed exceptions.
 - Unit tests for deterministic logic; contract and integration tests at boundaries.
 - No new dependency, service, or datastore without a concrete requirement.
 - A container is not a sandbox for hostile code.
