@@ -8,7 +8,6 @@ import unicodedata
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Annotated, NoReturn
-from uuid import UUID
 
 import httpx
 import typer
@@ -35,7 +34,7 @@ from agent_platform.domain.events import (
     replay,
 )
 from agent_platform.domain.evidence import QuoteProblem
-from agent_platform.domain.ids import RunId
+from agent_platform.domain.ids import InvalidIdError, parse_run_id
 from agent_platform.domain.passages import Passage
 from agent_platform.domain.runs import (
     Active,
@@ -145,7 +144,7 @@ def _print_run(events: Sequence[Event], state: Lifecycle, content: RunContent | 
 
     if isinstance(state, Active):
         _heading("NOT FINISHED")
-        typer.echo("It's still running, or it was cut short.")
+        typer.echo("It's still running, was cut short, or couldn't be fully saved.")
     elif isinstance(state, Failed) and isinstance(state.failure, ErrorFailure):
         _heading("FAILED")
         typer.echo(_line(state.failure.error.message))
@@ -224,10 +223,10 @@ def _fail(text: str) -> NoReturn:
 
 
 def _delete_old_content(clock: SystemClock) -> None:
-    try:
-        delete_old_content(RUNS, clock.now())
-    except OSError as exc:
-        _warn(f"Couldn't delete old questions in {RUNS}: {exc.strerror}.")
+    stuck = delete_old_content(RUNS, clock.now())
+    if stuck:
+        more = f" and {len(stuck) - 1} more" if len(stuck) > 1 else ""
+        _warn(f"Couldn't delete an old question: {_line(str(stuck[0]))}{more}.")
 
 
 @app.command()
@@ -274,10 +273,13 @@ def ask(
 
 @app.command()
 def show(
-    run_id: Annotated[UUID | None, typer.Argument(help="The newest run, if left out.")] = None,
+    run_id: Annotated[str | None, typer.Argument(help="The newest run, if left out.")] = None,
 ) -> None:
     """Show a saved run: the question, the answer, what the model was given, and the times."""
-    wanted = newest_run(RUNS) if run_id is None else RunId(run_id)
+    try:
+        wanted = newest_run(RUNS) if run_id is None else parse_run_id(run_id)
+    except InvalidIdError as exc:
+        raise typer.BadParameter(f"a run's ID is the start of its file names in {RUNS}") from exc
     if wanted is None:
         _fail(f"there are no saved runs in {RUNS}, which is looked for in the current folder")
     try:

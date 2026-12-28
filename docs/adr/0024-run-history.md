@@ -238,7 +238,8 @@ Until M2.1, events carry no content references or digests. The run ID links the 
 
 **How a run is saved:**
 
-- The content file is written when the run starts, with the question alone, and again with the answer. A run that fails or is cut short keeps its question.
+- The content file is written when the run starts, with the question alone, and again with the answer. The second time, a finished copy is swapped in, so a full disk, or killing the program, can't damage the first. A run that fails or is cut short keeps its question.
+- A bug that stops a run is saved as `internal_error`, with a fixed message, because the error's own words could quote a document. Killing the program, or Ctrl+C, leaves the history unfinished, and so does a full disk.
 - An `UNVERIFIED` answer ends as `answered`, because the person was shown one. The status is in the content file.
 - If a file can't be written, the answer still appears, with a warning, and nothing more is saved for that run. Writing on would leave a gap in its history.
 - `agent show` replays the events before printing a run. A history that breaks the rules is refused, and so is a file that is damaged or from another version.

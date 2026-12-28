@@ -1,28 +1,32 @@
 """Keeps each run in two local files: its events, and its question and answer."""
 
+from collections.abc import Callable
 from datetime import datetime, timedelta
 from pathlib import Path
-from uuid import UUID
 
 from pydantic import TypeAdapter, ValidationError
 
 from agent_platform.application.ports import RunContent
 from agent_platform.domain.events import Event
-from agent_platform.domain.ids import RunId
+from agent_platform.domain.ids import InvalidIdError, RunId, parse_run_id
 
 CONTENT_LIFETIME = timedelta(days=90)
 _EVENT: TypeAdapter[Event] = TypeAdapter(Event)
+_EVENTS = ".events.jsonl"
 
 
 class UnreadableRunError(Exception):
-    """A saved file is damaged, or from a version with another format."""
+    """A saved file can't be opened, is damaged, or is from a version with another format."""
 
-    def __init__(self, file: Path) -> None:
-        super().__init__(f"{file} is damaged, or was saved by another version of this program")
+    def __init__(self, file: Path, cause: OSError | ValidationError) -> None:
+        why = "is damaged, or was saved by another version of this program"
+        if isinstance(cause, OSError):
+            why = f"can't be read: {cause.strerror}"
+        super().__init__(f"{file} {why}")
 
 
 def _events_file(folder: Path, run_id: RunId) -> Path:
-    return folder / f"{run_id}.events.jsonl"
+    return folder / f"{run_id}{_EVENTS}"
 
 
 def _content_file(folder: Path, run_id: RunId) -> Path:
@@ -38,22 +42,20 @@ class RunFiles:
 
     def add_event(self, event: Event) -> None:
         self._write(
-            _events_file(self._folder, event.run_id), event.model_dump_json() + "\n", mode="a"
+            _events_file(self._folder, event.run_id), event.model_dump_json() + "\n", _append
         )
 
     def save_content(self, content: RunContent) -> None:
-        self._write(
-            _content_file(self._folder, content.run_id), content.model_dump_json(indent=2) + "\n"
-        )
+        path = _content_file(self._folder, content.run_id)
+        self._write(path, content.model_dump_json(indent=2) + "\n", _replace)
 
-    def _write(self, path: Path, text: str, mode: str = "w") -> None:
+    def _write(self, path: Path, text: str, write: Callable[[Path, str], None]) -> None:
         # After one failure, later events would leave a gap in the history.
         if self.problem is not None:
             return
         try:
             self._prepare()
-            with path.open(mode, encoding="utf-8", newline="\n") as file:
-                file.write(text)
+            write(path, text)
         except OSError as exc:
             self.problem = exc.strerror or "the files can't be written"
 
@@ -63,7 +65,22 @@ class RunFiles:
         self._folder.mkdir(mode=0o700, parents=True, exist_ok=True)
         ignore = self._folder / ".gitignore"
         if not ignore.exists():
-            ignore.write_text("*\n", encoding="utf-8")
+            _replace(ignore, "*\n")
+
+
+def _append(path: Path, text: str) -> None:
+    with path.open("a", encoding="utf-8", newline="\n") as file:
+        file.write(text)
+
+
+def _replace(path: Path, text: str) -> None:
+    """Swaps in a finished file. A full disk, or killing the program, can't damage the old one."""
+    unfinished = path.with_name(f"{path.name}.tmp")
+    try:
+        unfinished.write_text(text, encoding="utf-8", newline="\n")
+        unfinished.replace(path)
+    finally:
+        unfinished.unlink(missing_ok=True)
 
 
 class NoRunFiles:
@@ -79,18 +96,27 @@ class NoRunFiles:
 
 
 def newest_run(folder: Path) -> RunId | None:
-    files = folder.glob("*.events.jsonl")
-    newest = max(files, key=lambda file: file.stat().st_mtime, default=None)
-    return RunId(UUID(newest.name.partition(".")[0])) if newest else None
+    files = [file for file in folder.glob(f"*{_EVENTS}") if file.is_file()]
+    for file in sorted(files, key=lambda file: file.stat().st_mtime, reverse=True):
+        try:
+            return parse_run_id(file.name.removesuffix(_EVENTS))
+        except InvalidIdError:
+            # Something else is in the folder, such as a copy someone made.
+            continue
+    return None
 
 
 def read_events(folder: Path, run_id: RunId) -> list[Event]:
     """Raises FileNotFoundError if there is no such run."""
     file = _events_file(folder, run_id)
     try:
-        return [_EVENT.validate_json(line) for line in file.read_bytes().splitlines()]
-    except ValidationError as exc:
-        raise UnreadableRunError(file) from exc
+        lines = file.read_bytes().splitlines(keepends=True)
+        # A last line with no end was cut off by a full disk. The run then shows as not finished.
+        return [_EVENT.validate_json(line) for line in lines if line.endswith(b"\n")]
+    except FileNotFoundError:
+        raise
+    except (OSError, ValidationError) as exc:
+        raise UnreadableRunError(file, exc) from exc
 
 
 def read_content(folder: Path, run_id: RunId) -> RunContent | None:
@@ -100,12 +126,24 @@ def read_content(folder: Path, run_id: RunId) -> RunContent | None:
         return RunContent.model_validate_json(file.read_bytes())
     except FileNotFoundError:
         return None
-    except ValidationError as exc:
-        raise UnreadableRunError(file) from exc
+    except (OSError, ValidationError) as exc:
+        raise UnreadableRunError(file, exc) from exc
 
 
-def delete_old_content(folder: Path, now: datetime) -> None:
-    """Deletes questions and answers past their lifetime. The events stay."""
-    for file in folder.glob("*.content.json"):
-        if file.stat().st_mtime < (now - CONTENT_LIFETIME).timestamp():
-            file.unlink()
+def delete_old_content(folder: Path, now: datetime) -> list[Path]:
+    """Deletes questions and answers past their lifetime, and returns any that wouldn't go.
+
+    The events stay.
+    """
+    stuck: list[Path] = []
+    # The last star finds an unfinished copy, which holds the same private text.
+    for file in sorted(folder.glob("*.content.json*")):
+        try:
+            if file.stat().st_mtime < (now - CONTENT_LIFETIME).timestamp():
+                file.unlink()
+        except FileNotFoundError:
+            # Another run deleted it first.
+            continue
+        except OSError:
+            stuck.append(file)
+    return stuck
