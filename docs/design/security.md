@@ -113,6 +113,18 @@ Any text the model reads can carry instructions: user input, documents, web page
 
 CaMeL-style data-flow capabilities (arXiv 2503.18813) are the reference if neither is enough.
 
+**The search-only agent (step 4).** The loop's one tool searches the folder the person chose. The likely attack is a document with instructions aimed at the model:
+
+| A document tells the model to | What limits it |
+|---|---|
+| Give a false answer | Quotes are checked and the source is shown. A false document with real quotes still gets through |
+| Keep searching | A limit on searches and on time |
+| Read other files | Search covers only the chosen folder, without hidden files or links that lead out of it |
+| Send text elsewhere | The only network call goes to the Ollama address the person set |
+| Pass on harmful search words | They are only compared with words, never run, and are cleaned before they're printed |
+
+Paired injected-content cases are scored before the loop is connected. They show whether a change makes things worse, not that the agent is safe. Opening whole files gets its own review before it is built.
+
 ## Identity (M3.1)
 
 - **Passwords:** Argon2id via `argon2-cffi`, at or above OWASP's minimum (19 MiB of memory, 2 iterations, parallelism 1), tuned upward to the latency the login path can afford. The parameters are stored with each hash so they can be raised later.

@@ -119,3 +119,22 @@ Sources checked 2026-12-19, comparing the whole agent stack with current practic
 
 - **Numbers are now whole words** in the quote check and the scoring, with their sign, point, and thousands. Before, "40 C" passed as a quote of "-40 C", and "1,350 bar" counted as the fact "350 bar". Not covered: thousands split by a space ("1 350"), a minus before a currency sign ("-$40"), the sign of an exponent, and words in `_underscores_`. Rechecked against the six saved runs: none of the 171 accepted quotes is refused, and none of the 109 marks on facts changes. Of the 25 refused quotes, 2 were honest and only left out a link's address; that isn't fixed yet.
 - **Skipping words with "..." stays allowed,** even though "Do ... restart the pump" passes against "Do not ever restart the pump". A rule against skipping "not", "no", and similar words was tried on the same runs. It caught nothing, and it refused one of the two different quotes that use dots, a good one, because it skipped the option `--no-dev`. Revisit when dots hide a reversed meaning in a real answer.
+
+### 2026-12-28: Can the local model search again?
+
+`qwen3:4b-q4_K_M` saw each of the 40 dev questions with the passages the first search found, and said whether to search again. It never answered, so nothing was scored. The rule was written first: at least 38 of 40 questions with only usable replies, and missing sections found for at least 2 of the 5 questions search misses with 6 passages, and 6 of the 13 it misses with 2.
+
+| Way of asking | Usable, of 40 | Found, of 5 | Found, of 13 |
+|---|---:|---:|---:|
+| A reply constrained to a JSON schema | 40 and 40 | 4 | 11 |
+| Ollama's native tool calls | 34 and 35 | 0 | 0 |
+
+- **The JSON way is used.** With native tool calls, the model almost never searched again.
+- **It isn't only more text.** Starting from 6 passages, the needed sections were found for 30 of 31 questions with the loop, 28 with the same number of passages and no loop, and 26 today.
+- **Two searches are enough for now.** A third found no further sections.
+- **It searches when it needn't,** for 9 of the 26 questions that already had their sections. That costs time only.
+- **Limits:** one model, one prompt, one run, and questions written for the test. Finding the right section doesn't mean answering well.
+
+### 2026-12-28: A bigger local model
+
+`qwen3:8b` passed 31 of 40, against 29 for the 4B default: 5 fixed and 3 broken, where the rule needed 10 fixed. It was wrong with no warning 8 times, against 4, and took 16.3 s per question at the median, against 4.3 s. The 4B model stays. Search missed the needed sections for 5 of the 9 questions the 8B model failed, which a bigger model can't fix.

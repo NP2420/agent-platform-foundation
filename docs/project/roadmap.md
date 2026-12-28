@@ -19,8 +19,8 @@ This table is the single place that tracks project status.
 
 [Step 4](#build-order), in this order:
 
-1. The rule for what counts as winning, and a quick try of whether the local model searches a second time sensibly.
-2. The threat model, and the first injected-content cases.
+1. The [rule for what counts as winning](../design/service-objectives.md#when-the-agent-loop-becomes-the-default), and a [trial](../research/research-log.md#2026-12-28-can-the-local-model-search-again) of whether the local model searches again sensibly. Done.
+2. The [threat model](../design/security.md#prompt-injection), done, and the first injected-content cases.
 3. The loop with one tool, search, and its limits. Then the comparison with step 1 on the same cases.
 4. Opening whole files, with the permission checks, risk tiers, and lists of allowed and blocked files that a second tool needs.
 
@@ -135,7 +135,7 @@ Always search, then answer from the retrieved passages. Rejects answers that cit
 
 ### M1.8: Agent loop
 
-**Service objectives first.** Before the loop is scored, `docs/design/service-objectives.md` sets a correctness floor, an abstention rate, and a time limit from the numbers step 2 measured.
+**Service objectives first.** Before the loop is scored, the [service objectives](../design/service-objectives.md) set a correctness floor, an abstention rate, and a time limit from the numbers step 2 measured.
 
 **The rule comes first.** Before the first scored run, write down what the loop must do to replace the fixed pipeline as the default for answering questions: enough cases fixed for the number broken (one-sided exact McNemar, α = 0.05), no rise in misled answers, and a limit on time per question. The pipeline it is compared with gets the best passage count found so far, so the loop can't win only by seeing more text. If it doesn't win, the pipeline stays the default and the two are compared again in step 6 on the full dev set. The loop is built either way, because later milestones need it.
 

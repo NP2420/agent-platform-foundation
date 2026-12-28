@@ -54,6 +54,10 @@ while run is RUNNING and budget remains:
 on a limit: end FAILED with deadline_exceeded or budget_exhausted
 ```
 
+**The first loop is smaller.** It has one tool, search, and it only gathers passages. A separate short call asks the model what is missing. Answering and checking quotes stay as they are in the fixed pipeline, so a comparison shows what the searches did.
+
+**Its search limit doesn't fail the run.** At the limit, the loop answers with what it has. In a [trial](../research/research-log.md#2026-12-28-can-the-local-model-search-again), the model wanted another search for 21 of 40 questions, so failing there would lose half of them. The time limit still ends the run with `deadline_exceeded`.
+
 This is illustrative. The exact ordering and transaction boundaries are designed with the code. The fixed rule: persist intent before any external side effect, then persist the outcome, and reconcile when the outcome is uncertain.
 
 **Context layout.** `context_manager.build` puts what is identical across calls first (system prompt, tool schemas, policy text) and what changes last (retrieved passages, history, the new message). Run IDs, timestamps, and other per-run values never go in that stable prefix. A local model server reuses its work for an exactly matching prefix while the model stays loaded, so each step after the first starts faster; the reuse also needs a constant context size, which profiles already fix. Measured through time to first token ([research log](../research/research-log.md#2026-12-19-agent-stack-production-review)).
