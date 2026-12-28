@@ -10,6 +10,12 @@ from pydantic import Field
 from agent_platform.domain.base import DomainModel
 from agent_platform.domain.passages import Passage
 
+# A number is one word, with its sign, point and thousands: "40" isn't "-40", nor "350" "1,350".
+# A dash after a value joins two words, as in "steps 3-4" and "40%-60%".
+WORD = re.compile(r"(?:(?<![\w.%°)\]])-?\.?(?=\d))?\w+(?:(?<=\d)(?:\.(?=\d)|,(?=\d{3}(?!\d)))\w+)*")
+# Hyphens that don't break a line, the typeset minus sign, and the longer dash used in its place.
+DASHES = str.maketrans("\u2010\u2011\u2212\u2013", "----")
+
 
 class Quote(DomainModel):
     # As the model sees it: the first passage is 1. It may be a number that was never given.
@@ -23,12 +29,16 @@ class QuoteProblem(StrEnum):
     NOT_FOUND = "not_found"
 
 
+def _words(text: str) -> list[str]:
+    return WORD.findall(text.lower().translate(DASHES))
+
+
 def quote_problem(quote: Quote, passages: Sequence[Passage]) -> QuoteProblem | None:
     """What is wrong with the quote, or None if its words are in the passage it cites.
 
-    Capitals, punctuation, and spacing may differ; words may not. Parts joined by "..." or
-    "…" must all appear, in order. This shows that a quote exists, not that it supports the
-    answer.
+    Capitals, punctuation, and spacing may differ; words and numbers may not. Parts joined by
+    "..." or "…" must all appear, in order. This shows that a quote exists, not that it supports
+    the answer.
     """
     if quote.passage < 1 or quote.passage > len(passages):
         return QuoteProblem.UNKNOWN_PASSAGE
@@ -37,8 +47,8 @@ def quote_problem(quote: Quote, passages: Sequence[Passage]) -> QuoteProblem | N
 
     parts = re.split(r"\.\.\.|…", quote.text)
 
-    quote_parts = [re.findall(r"\w+", part.lower()) for part in parts]
-    source = re.findall(r"\w+", passage.text.lower())
+    quote_parts = [_words(part) for part in parts]
+    source = _words(passage.text)
 
     quote_parts = [part for part in quote_parts if part]
 
