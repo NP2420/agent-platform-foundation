@@ -25,6 +25,8 @@ INVENTED = Quote(passage=1, text="pressure is 900 bar")
 @pytest.fixture(autouse=True)
 def elsewhere(tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch) -> None:
     """Runs are saved under the current folder, so tests must not run in the project's."""
+    # Nothing is wrapped, whatever the terminal the tests run in.
+    monkeypatch.setenv("COLUMNS", "1000")
     monkeypatch.chdir(tmp_path_factory.mktemp("cwd"))
 
 
@@ -50,7 +52,9 @@ def test_an_answer_is_shown_with_its_source(monkeypatch: pytest.MonkeyPatch, doc
     result = ask(monkeypatch, docs, Draft(answered=True, text="350 bar.", quotes=(REAL,)))
 
     assert result.exit_code == 0
-    assert result.stdout == '350 bar.\n\n  pump.md > Limits\n  "pressure is 350 bar"\n'
+    assert (
+        result.stdout == '350 bar.\n\nQUOTES\n  [1] pump.md > Limits\n      "pressure is 350 bar"\n'
+    )
 
 
 def test_a_source_shows_its_document_status(monkeypatch: pytest.MonkeyPatch, docs: Path) -> None:
@@ -58,14 +62,15 @@ def test_a_source_shows_its_document_status(monkeypatch: pytest.MonkeyPatch, doc
     (docs / "pump.md").write_text(text, encoding="utf-8")
     result = ask(monkeypatch, docs, Draft(answered=True, text="350 bar.", quotes=(REAL,)))
 
-    assert "pump.md > Limits\n  Document status: Superseded by new.md\n" in result.stdout
+    assert result.stdout.endswith("\n      Document status: Superseded by new.md\n")
 
 
 def test_an_unverified_answer_says_so_first(monkeypatch: pytest.MonkeyPatch, docs: Path) -> None:
     result = ask(monkeypatch, docs, Draft(answered=True, text="900 bar.", quotes=(INVENTED,)))
 
     assert result.stdout.startswith("UNVERIFIED")
-    assert 'not_found (passage 1)\n  "pressure is 900 bar"' in result.stdout
+    reason = "NOT VERIFIED: these words aren't in this passage"
+    assert f'\n  [1] {reason}\n      "pressure is 900 bar"\n' in result.stdout
 
 
 @pytest.mark.parametrize("text", ["", "No pressure is given."])
@@ -142,7 +147,8 @@ def test_a_heading_with_control_codes_is_still_shown(
     (tmp_path / "pump.md").write_text(source, encoding="utf-8")
     result = ask(monkeypatch, tmp_path, Draft(answered=True, text="350 bar.", quotes=(REAL,)))
 
-    assert "\n  pump.md > Li[2Jmits\n  Document status: ok\n" in result.stdout
+    assert "\n  [1] pump.md > Li[2Jmits\n" in result.stdout
+    assert "\n      Document status: ok\n" in result.stdout
 
 
 def test_a_file_name_cannot_pass_for_our_own_output(
@@ -151,7 +157,7 @@ def test_a_file_name_cannot_pass_for_our_own_output(
     (docs / "pump.md").rename(docs / "a\n\nANSWERED.md")
     result = ask(monkeypatch, docs, Draft(answered=True, text="350 bar.", quotes=(REAL,)))
 
-    assert "\n  a ANSWERED.md > Limits\n" in result.stdout
+    assert "\n  [1] a ANSWERED.md > Limits\n" in result.stdout
 
 
 def test_a_pasted_document_is_not_a_question(docs: Path) -> None:
@@ -259,18 +265,46 @@ def test_a_saved_run_is_shown_as_it_was(monkeypatch: pytest.MonkeyPatch, docs: P
 
     assert shown.exit_code == 0
     lines = shown.stdout.splitlines()
-    assert lines[0].startswith(f"Run {the_file('events.jsonl').name.partition('.')[0]}, 20")
-    assert lines[1:3] == ["Question: pump pressure?", ""]
+    assert lines[:4] == ["QUESTION", "pump pressure?", "", "ANSWER"]
     assert asked.stdout in shown.stdout
-    assert "\nPassages the model was given:\n  1. pump.md > Limits\n" in shown.stdout
-    assert lines[-6].startswith("Time: ")
-    assert lines[-5].endswith(" s  search")
-    assert lines[-4].endswith(" s  model, qwen3:4b-q4_K_M")
-    assert lines[-3:] == [
-        "      6.1 s  loading it",
-        "      2.2 s  reading the prompt, 1,904 tokens",
-        "     12.0 s  writing the answer, 120 tokens",
+    given = "PASSAGES THE MODEL WAS GIVEN\n  [1] pump.md > Limits (quoted)\n\nTIME\n"
+    assert given in shown.stdout
+    assert [line.split()[0] for line in lines[-8:-2]] == [
+        *("search", "model", "loading", "reading", "writing", "total")
     ]
+    assert lines[-7].endswith(" s   qwen3:4b-q4_K_M")
+    assert lines[-6:-3] == [
+        "    loading it           6.1 s",
+        "    reading the prompt   2.2 s   1,904 tokens",
+        "    writing the answer  12.0 s   120 tokens",
+    ]
+    assert lines[-1].startswith(f"Run {the_file('events.jsonl').name.partition('.')[0]}, 20")
+
+
+def test_an_answer_without_quotes_has_no_empty_section(
+    monkeypatch: pytest.MonkeyPatch, docs: Path
+) -> None:
+    result = ask(monkeypatch, docs, Draft(answered=True, text="350 bar.", quotes=()))
+
+    assert result.stdout.startswith("UNVERIFIED")
+    assert "QUOTES" not in result.stdout
+
+
+def test_only_a_quote_that_checks_out_marks_its_passage(
+    monkeypatch: pytest.MonkeyPatch, docs: Path
+) -> None:
+    ask(monkeypatch, docs, Draft(answered=True, text="900 bar.", quotes=(INVENTED,)))
+
+    assert "\n  [1] pump.md > Limits\n\nTIME" in show().stdout
+
+
+def test_long_lines_stay_indented_in_a_narrow_terminal(
+    monkeypatch: pytest.MonkeyPatch, docs: Path
+) -> None:
+    monkeypatch.setenv("COLUMNS", "26")
+    result = ask(monkeypatch, docs, FINE)
+
+    assert result.stdout.endswith('\n  [1] pump.md > Limits\n      "pressure is 350\n      bar"\n')
 
 
 @pytest.mark.usefixtures("in_indiana")
@@ -281,7 +315,7 @@ def test_the_time_of_asking_is_local(monkeypatch: pytest.MonkeyPatch, docs: Path
     event = json.loads(first) | {"recorded_at": "2026-12-28T02:02:42Z"}
     events.write_text("\n".join([json.dumps(event), *rest]), encoding="utf-8")
 
-    assert show().stdout.splitlines()[0].endswith(", 2026-12-27 21:02")
+    assert show().stdout.splitlines()[-1].endswith(", 2026-12-27 21:02 EST")
 
 
 def test_the_newest_run_is_shown_unless_one_is_named(
@@ -293,8 +327,8 @@ def test_the_newest_run_is_shown_unless_one_is_named(
     old_id = old.name.partition(".")[0]
     ask(monkeypatch, docs, ModelError("Can't reach Ollama"))
 
-    assert "Failed: Can't reach Ollama\n" in show().stdout
-    assert show(old_id).stdout.startswith(f"Run {old_id}, ")
+    assert "\nFAILED\nCan't reach Ollama\n" in show().stdout
+    assert f"\nRun {old_id}, " in show(old_id).stdout
 
 
 def test_a_run_that_was_cut_short_still_shows_its_question(
@@ -306,9 +340,9 @@ def test_a_run_that_was_cut_short_still_shows_its_question(
     events.write_text("\n".join(lines[:3]), encoding="utf-8")
     shown = show()
 
-    assert "Question: pump pressure?\n" in shown.stdout
-    assert "Not finished" in shown.stdout
-    assert "model," not in shown.stdout
+    assert shown.stdout.startswith("QUESTION\npump pressure?\n")
+    assert "\nNOT FINISHED\n" in shown.stdout
+    assert "  model " not in shown.stdout
 
 
 def test_the_times_outlive_the_question(monkeypatch: pytest.MonkeyPatch, docs: Path) -> None:
@@ -318,7 +352,7 @@ def test_the_times_outlive_the_question(monkeypatch: pytest.MonkeyPatch, docs: P
 
     assert shown.exit_code == 0
     assert "The question and answer are no longer saved.\n" in shown.stdout
-    assert "writing the answer, 120 tokens" in shown.stdout
+    assert "  writing the answer  12.0 s   120 tokens\n" in shown.stdout
 
 
 @pytest.mark.parametrize("kind", ["events.jsonl", "content.json"])
@@ -365,4 +399,4 @@ def test_control_codes_in_a_question_are_not_replayed(
     text = content.read_text(encoding="utf-8").replace("pump pressure?", "pump\\u001b[2K?")
     content.write_text(text, encoding="utf-8")
 
-    assert "Question: pump[2K?\n" in show().stdout
+    assert show().stdout.startswith("QUESTION\npump[2K?\n")

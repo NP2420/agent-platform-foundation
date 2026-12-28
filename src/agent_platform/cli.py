@@ -1,6 +1,9 @@
 """The `agent` command: reads arguments, runs the pipeline, prints the result."""
 
 import asyncio
+import shutil
+import sys
+import textwrap
 import unicodedata
 from collections.abc import Sequence
 from pathlib import Path
@@ -31,6 +34,7 @@ from agent_platform.domain.events import (
     ModelRequested,
     replay,
 )
+from agent_platform.domain.evidence import QuoteProblem
 from agent_platform.domain.ids import RunId
 from agent_platform.domain.passages import Passage
 from agent_platform.domain.runs import (
@@ -51,6 +55,11 @@ app = typer.Typer(no_args_is_help=True)
 MAX_QUESTION = 2_000
 MAX_MODEL_NAME = 200
 RUNS = Path(".data/runs")
+_PROBLEMS = {
+    QuoteProblem.NOT_FOUND: "these words aren't in this passage",
+    QuoteProblem.UNKNOWN_PASSAGE: "there is no passage with this number",
+    QuoteProblem.EMPTY: "the quote is empty",
+}
 _DIRECTION_MARKS = frozenset("\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
 
 
@@ -75,6 +84,24 @@ def _line(text: str) -> str:
     return " ".join(_safe(text).split())
 
 
+def _heading(text: str) -> None:
+    typer.secho(f"\n{text}", fg="cyan", bold=True)
+
+
+def _indented(text: str, by: int, first: str = "") -> None:
+    """Prints text to the right of the margin, on every line a narrow terminal wraps it to."""
+    # Unwrapped when the output goes to a file or another program.
+    width = shutil.get_terminal_size(fallback=(sys.maxsize, 0)).columns
+    typer.echo(
+        textwrap.fill(
+            _line(text),
+            width=max(width, by + 20),
+            initial_indent=first.ljust(by),
+            subsequent_indent=" " * by,
+        )
+    )
+
+
 def _print_answer(answer: Answer) -> None:
     if answer.status is AnswerStatus.DECLINED:
         typer.echo("The documents don't answer this.")
@@ -89,61 +116,75 @@ def _print_answer(answer: Answer) -> None:
             bold=True,
         )
     typer.echo(_safe(answer.text))
+    if answer.quotes:
+        _heading("QUOTES")
     for checked in answer.quotes:
-        number = checked.quote.passage
+        number = f"  [{checked.quote.passage}]"
+        words = f'"{checked.quote.text}"'
         if checked.problem is None:
-            source = answer.passages[number - 1]
-            typer.echo(f"\n  {_line(f'{source.file} > {source.heading}')}")
+            source = answer.passages[checked.quote.passage - 1]
+            _indented(f"{source.file} > {source.heading}", by=6, first=number)
+            _indented(words, by=6)
             if source.status:
-                typer.echo(f"  Document status: {_line(source.status)}")
-            typer.echo(_safe(f'  "{checked.quote.text}"'))
+                _indented(f"Document status: {source.status}", by=6)
         else:
-            typer.echo(_safe(f'\n  {checked.problem} (passage {number})\n  "{checked.quote.text}"'))
+            _indented(f"NOT VERIFIED: {_PROBLEMS[checked.problem]}", by=6, first=number)
+            _indented(words, by=6)
 
 
 def _print_run(events: Sequence[Event], state: Lifecycle, content: RunContent | None) -> None:
-    asked_at = events[0].recorded_at.astimezone()
-    typer.echo(f"Run {events[0].run_id}, {asked_at:%Y-%m-%d %H:%M}")
+    answer = content.answer if content else None
     if content is None:
         typer.echo("The question and answer are no longer saved.")
     else:
-        typer.echo(f"Question: {_safe(content.question)}\n")
-        if content.answer is not None:
-            _print_answer(content.answer)
+        typer.secho("QUESTION", fg="cyan", bold=True)
+        typer.echo(_safe(content.question))
+    if answer is not None:
+        _heading("ANSWER")
+        _print_answer(answer)
 
     if isinstance(state, Active):
-        typer.echo("Not finished: it's still running, or it was cut short.")
+        _heading("NOT FINISHED")
+        typer.echo("It's still running, or it was cut short.")
     elif isinstance(state, Failed) and isinstance(state.failure, ErrorFailure):
-        typer.echo(f"Failed: {_line(state.failure.error.message)}")
+        _heading("FAILED")
+        typer.echo(_line(state.failure.error.message))
 
-    if content is not None and content.answer is not None and content.answer.passages:
-        typer.echo("\nPassages the model was given:")
-        for number, passage in enumerate(content.answer.passages, start=1):
-            typer.echo(f"  {number}. {_line(f'{passage.file} > {passage.heading}')}")
+    if answer is not None and answer.passages:
+        _heading("PASSAGES THE MODEL WAS GIVEN")
+        quoted = {checked.quote.passage for checked in answer.quotes if checked.problem is None}
+        for number, passage in enumerate(answer.passages, start=1):
+            mark = " (quoted)" if number in quoted else ""
+            _indented(f"{passage.file} > {passage.heading}{mark}", by=6, first=f"  [{number}]")
     _print_times(events)
+
+    # The computer's own time zone, which WSL can have set differently from Windows.
+    asked_at = events[0].recorded_at.astimezone()
+    typer.echo(f"\nRun {events[0].run_id}, {asked_at:%Y-%m-%d %H:%M %Z}")
 
 
 def _print_times(events: Sequence[Event]) -> None:
     took = timings(events)
-    typer.echo(f"\nTime: {_seconds(took.total_ms)}")
-    typer.echo(f"  {_seconds(took.search_ms)}  search")
+    _heading("TIME")
+    _print_time("search", took.search_ms)
     for event in events:
         if isinstance(event, ModelRequested) and took.model_ms is not None:
-            typer.echo(f"  {_seconds(took.model_ms)}  model, {_line(event.model)}")
+            _print_time("model", took.model_ms, _line(event.model))
         if isinstance(event, ModelCompleted):
-            # The server may leave any of these out.
-            for name, ms, tokens in (
-                ("loading it", event.load_ms, None),
-                ("reading the prompt", event.prompt_ms, event.prompt_tokens),
-                ("writing the answer", event.answer_ms, event.answer_tokens),
-            ):
-                if ms is not None:
-                    count = "" if tokens is None else f", {tokens:,} tokens"
-                    typer.echo(f"    {_seconds(ms)}  {name}{count}")
+            _print_time("  loading it", event.load_ms)
+            _print_time("  reading the prompt", event.prompt_ms, _tokens(event.prompt_tokens))
+            _print_time("  writing the answer", event.answer_ms, _tokens(event.answer_tokens))
+    _print_time("total", took.total_ms)
 
 
-def _seconds(ms: int) -> str:
-    return f"{ms / 1_000:5.1f} s"
+def _print_time(name: str, ms: int | None, note: str = "") -> None:
+    # The model server may leave a time out.
+    if ms is not None:
+        typer.echo(f"  {name:<20}{ms / 1_000:6.1f} s   {note}".rstrip())
+
+
+def _tokens(count: int | None) -> str:
+    return "" if count is None else f"{count:,} tokens"
 
 
 def _load(folder: Path) -> list[Passage]:

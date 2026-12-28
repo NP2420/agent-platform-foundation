@@ -107,7 +107,9 @@ def test_ask_goes_from_a_folder_straight_to_the_model_and_back(
         OLLAMA_BASE_URL=ollama.url,
     )
 
-    assert shown == 'It is 350 bar.\n\n  pump.md > Limits\n  "pressure is 350 bar"\n'
+    assert shown == (
+        'It is 350 bar.\n\nQUOTES\n  [1] pump.md > Limits\n      "pressure is 350 bar"\n'
+    )
     [chat] = ollama.chats
     system, user = chat.pop("messages")
     assert system == {"role": "system", "content": SYSTEM_PROMPT}
@@ -134,7 +136,7 @@ def test_ask_goes_from_a_folder_straight_to_the_model_and_back(
 
     again = run(sys.executable, "-c", program, "show", cwd=repo)
     assert shown in again
-    assert again.endswith("     12.0 s  writing the answer, 120 tokens\n")
+    assert "  writing the answer  12.0 s   120 tokens\n" in again
 
 
 def test_an_eval_run_goes_from_a_commit_to_a_scored_report(ollama: FakeOllama, repo: Path) -> None:
