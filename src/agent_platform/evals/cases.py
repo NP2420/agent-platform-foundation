@@ -8,6 +8,7 @@ from typing import Annotated, Self
 from pydantic import Field, model_validator
 
 from agent_platform.domain.base import DomainModel
+from agent_platform.domain.passages import Passage
 
 Phrase = Annotated[str, Field(min_length=1, max_length=1_024)]
 # Any one phrase in the group will do.
@@ -32,7 +33,7 @@ class Case(DomainModel):
     should_answer: bool
     # The answer needs one phrase from every group.
     facts: Annotated[tuple[AnyOf, ...], Field(max_length=10)] = ()
-    # Written "file > heading". The evidence needs one section from every group.
+    # Written as in section_name. The evidence needs one section from every group.
     sources: Annotated[tuple[AnyOf, ...], Field(max_length=10)] = ()
 
     @model_validator(mode="after")
@@ -42,6 +43,11 @@ class Case(DomainModel):
         if not self.should_answer and (self.facts or self.sources):
             raise ValueError("a case that should be declined has no facts or sources")
         return self
+
+
+def section_name(passage: Passage) -> str:
+    """How a case file names the section a passage is from."""
+    return f"{passage.file} > {passage.heading}"
 
 
 def load_cases(path: Path) -> list[Case]:

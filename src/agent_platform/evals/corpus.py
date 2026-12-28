@@ -12,7 +12,7 @@ from pydantic import Field
 
 from agent_platform.domain.base import DomainModel
 from agent_platform.domain.passages import Passage
-from agent_platform.evals.cases import Case
+from agent_platform.evals.cases import Case, section_name
 from agent_platform.retrieval.markdown import load_markdown
 
 
@@ -43,7 +43,7 @@ def load_corpus(corpus: Corpus, repo: Path) -> list[Passage]:
 
 def unknown_sources(cases: Iterable[Case], passages: Sequence[Passage]) -> list[str]:
     """Expected sections that aren't in the documents: a typo would fail every model."""
-    sections = {f"{passage.file} > {passage.heading}" for passage in passages}
+    sections = {section_name(passage) for passage in passages}
     return [
         f"{case.id}: {source}"
         for case in cases

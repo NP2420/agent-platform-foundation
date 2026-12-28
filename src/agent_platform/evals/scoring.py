@@ -6,7 +6,7 @@ from enum import StrEnum
 from agent_platform.domain.answers import Answer, AnswerStatus
 from agent_platform.domain.base import DomainModel
 from agent_platform.domain.evidence import DASHES, WORD
-from agent_platform.evals.cases import Case
+from agent_platform.evals.cases import Case, section_name
 
 
 class Score(DomainModel):
@@ -77,7 +77,7 @@ def score(case: Case, answer: Answer) -> Score:
             correct=None,
         )
 
-    passage_sections = tuple(f"{passage.file} > {passage.heading}" for passage in answer.passages)
+    passage_sections = tuple(section_name(passage) for passage in answer.passages)
 
     found = _sources_found(case.sources, passage_sections)
 
@@ -90,8 +90,7 @@ def score(case: Case, answer: Answer) -> Score:
         )
 
     cited_sections = tuple(
-        f"{answer.passages[checked.quote.passage - 1].file} > "
-        f"{answer.passages[checked.quote.passage - 1].heading}"
+        section_name(answer.passages[checked.quote.passage - 1])
         for checked in answer.quotes
         if checked.problem is None and 1 <= checked.quote.passage <= len(answer.passages)
     )
