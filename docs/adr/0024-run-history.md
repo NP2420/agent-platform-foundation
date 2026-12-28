@@ -220,3 +220,20 @@ Until M2.1, events carry no content references or digests. The run ID links the 
 - **Keep everything in memory.** No content stored early, but step 3 leaves nothing to look at, and M1.9 reopens the question.
 - **Events only.** Replayable and holds no content, but can't show why an answer was wrong. This is the fallback if storing content turns out to be a mistake.
 - **Content only.** Shows the answer, but there is no history to replay.
+
+## Amendment, 2026-12-27
+
+**Milestone 1 builds a smaller log first.** The rest of the design stands, and each part waits for the thing that needs it:
+
+| Left out for now | Arrives with | Why it can wait |
+|---|---|---|
+| The public projector and its field allowlist | The API (M2.2) | Nothing outside the program reads events yet |
+| The event cap and the reserve | The agent loop (step 4) | A run has about five events, and nothing in it repeats |
+| Duplicate and conflicting appends | PostgreSQL (M2.1) | One program writes one file |
+| `trace_id`, `correlation_id`, and `actor` | M2 | One user, one command, and no traces |
+
+**Event types so far:** `run.accepted`, `run.started`, `run.completed`, `run.failed`, `model.requested`, `model.completed`, and `model.failed`. An event is one flat record: the fields of its payload sit beside those of the envelope.
+
+**Replay is stricter than the general rule.** Nothing in a run overlaps yet, so a model event is accepted only while the run is `RUNNING`. Late outcomes arrive with cancellation in step 4. Replay doesn't yet match each model reply to its request, because a run makes one call; that check arrives with the loop, also in step 4.
+
+**Kept from the start,** because saved events stay until the owner deletes them: a version on every event, a saved example of each type that must keep loading, and refusal of versions newer than the code.
