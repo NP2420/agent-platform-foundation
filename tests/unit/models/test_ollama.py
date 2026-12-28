@@ -11,7 +11,7 @@ from agent_platform.domain.answers import Draft
 from agent_platform.domain.evidence import Quote
 from agent_platform.domain.passages import Passage
 from agent_platform.domain.runs import ErrorClass
-from agent_platform.models.ollama import OllamaModel
+from agent_platform.models.ollama import OllamaModel, connect, ollama_address
 from agent_platform.models.prompt import REPLY_SCHEMA
 
 PASSAGES = [
@@ -104,12 +104,17 @@ def test_the_reply_format_asks_for_exactly_what_a_draft_holds() -> None:
     assert set(quote["required"]) == set(quote["properties"]) == set(Quote.model_fields)
 
 
+# How Ollama's own errors look: https://docs.ollama.com/api/errors
+NO_MODEL = """{"error": "model 'small-model' not found"}"""
+
+
 @pytest.mark.parametrize(
     ("handler", "message"),
     [
         (failing(httpx.ConnectError("refused")), "Can't reach Ollama at ollama$"),
         (failing(httpx.ReadTimeout("slow")), "too long"),
-        (returning(404), "ollama pull small-model"),
+        (returning(404, NO_MODEL), "ollama pull small-model"),
+        (returning(404, "404 page not found"), "server at ollama doesn't answer like Ollama"),
         (returning(500), "HTTP 500"),
         (returning(200, "not json"), "unexpected shape"),
         (replying('{"quotes": [', done_reason="length"), "ran out of room"),
@@ -118,7 +123,17 @@ def test_the_reply_format_asks_for_exactly_what_a_draft_holds() -> None:
         (replying(DRAFT, eval_duration=-1), "unexpected shape"),
     ],
     ids=[
-        *("down", "slow", "no-model", "error", "not-json", "cut-off", "prose", "wrong-type"),
+        *(
+            "down",
+            "slow",
+            "no-model",
+            "not-ollama",
+            "error",
+            "not-json",
+            "cut-off",
+            "prose",
+            "wrong-type",
+        ),
         "time-below-zero",
     ],
 )
@@ -132,12 +147,14 @@ def test_every_failure_becomes_a_model_error(handler: Handler, message: str) -> 
     [
         (failing(httpx.ConnectError("refused")), "unreachable", ErrorClass.TRANSIENT),
         (failing(httpx.ReadTimeout("slow")), "timeout", ErrorClass.PROVIDER_TIMEOUT),
-        (returning(404), "model_missing", ErrorClass.INVALID),
+        (returning(404, NO_MODEL), "model_missing", ErrorClass.INVALID),
+        (returning(404, '{"error": "model name is required"}'), "not_ollama", ErrorClass.INVALID),
+        (returning(404, '{"error": "route to model not found"}'), "not_ollama", ErrorClass.INVALID),
         (returning(500), "server_error", ErrorClass.INTERNAL),
         (replying("Sure!"), "bad_reply", ErrorClass.INTERNAL),
         (replying("{", done_reason="length"), "answer_cut_off", ErrorClass.INTERNAL),
     ],
-    ids=["down", "slow", "no-model", "error", "prose", "cut-off"],
+    ids=["down", "slow", "no-model", "half", "other-half", "error", "prose", "cut-off"],
 )
 def test_each_failure_has_a_code_to_save(
     handler: Handler, code: str, error_class: ErrorClass
@@ -181,3 +198,35 @@ def test_the_digest_identifies_the_weights(name: str) -> None:
 def test_a_model_that_was_never_pulled_has_no_digest() -> None:
     with pytest.raises(ModelError, match="ollama pull missing"):
         digest("missing")
+
+
+@pytest.mark.parametrize("text", ["http://127.0.0.1:11434", "https://me:secret@ollama.example/api"])
+def test_a_good_address_is_kept(text: str) -> None:
+    assert ollama_address(text) == httpx.URL(text)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        *("", "127.0.0.1:11434", "localhost:11434", "ftp://ollama", "http://", "http://[::1"),
+        *("http://me:secret@ollama:port", "http://me:secret@ollama:99999", "http://ollama:-1"),
+        *("http://ollama?key=secret", "http://ollama#secret", "http://me:12/secret@ollama"),
+        *("http://xn--a", "http://ollama/\udcff"),
+    ],
+)
+def test_a_wrong_address_is_refused_without_repeating_it(text: str) -> None:
+    with pytest.raises(ValueError, match="an Ollama address looks like") as caught:
+        ollama_address(text)
+
+    assert str(caught.value) == "an Ollama address looks like http://127.0.0.1:11434"
+
+
+def test_an_address_from_a_windows_file_works() -> None:
+    assert ollama_address("http://127.0.0.1:11434\r") == httpx.URL("http://127.0.0.1:11434")
+
+
+def test_the_connection_waits_a_while_and_uses_no_proxy() -> None:
+    client = connect(ollama_address("http://ollama"))
+
+    assert client.timeout == httpx.Timeout(180)
+    assert client.trust_env is False

@@ -13,8 +13,9 @@ from agent_platform.domain.passages import Passage
 from agent_platform.domain.runs import ErrorClass
 from agent_platform.models.prompt import REPLY_SCHEMA, SYSTEM_PROMPT, user_message
 
-# Fixed sampling, so the same question gives the same answer.
+# Fixed sampling, to keep answers as alike as possible. Two runs can still differ (ADR 0024).
 OPTIONS: dict[str, int] = {"temperature": 0, "seed": 42, "num_ctx": 8192, "num_predict": 1000}
+DEFAULT_ADDRESS = "http://127.0.0.1:11434"
 
 
 class _Message(BaseModel):
@@ -35,6 +36,10 @@ class _Reply(BaseModel):
     eval_count: Count | None = None
 
 
+class _Error(BaseModel):
+    error: str
+
+
 class _Tag(BaseModel):
     name: str
     digest: str
@@ -42,6 +47,34 @@ class _Tag(BaseModel):
 
 class _Tags(BaseModel):
     models: list[_Tag]
+
+
+def ollama_address(text: str) -> httpx.URL:
+    """Raises ValueError if this can't be an address. The message doesn't repeat it: an address
+    can hold a password.
+    """
+    wrong = ValueError(f"an Ollama address looks like {DEFAULT_ADDRESS}")
+    try:
+        # A line copied from a Windows file can end in an invisible character.
+        address = httpx.URL(text.strip())
+        works = (
+            address.scheme in ("http", "https")
+            and address.host != ""
+            and (address.port is None or 0 < address.port <= 65_535)
+            # Ollama's own paths are added at the end. An "@" out here is part of a password.
+            and not (address.query or address.fragment or "@" in address.path)
+        )
+    except httpx.InvalidURL, UnicodeError:
+        raise wrong from None
+    if not works:
+        raise wrong
+    return address
+
+
+def connect(address: httpx.URL) -> httpx.AsyncClient:
+    # The first call also loads the model into memory. Proxy settings are ignored, so documents
+    # only ever go to the address given.
+    return httpx.AsyncClient(base_url=address, timeout=180, trust_env=False)
 
 
 def _ms(nanoseconds: int | None) -> int | None:
@@ -94,6 +127,25 @@ class OllamaModel:
                 return tag.digest
         raise self._missing()
 
+    def _not_found(self, response: httpx.Response) -> ModelError:
+        # Ollama says which model is missing. Anything else came from a wrong address.
+        try:
+            error = _Error.model_validate_json(response.content).error
+        except ValidationError:
+            error = ""
+        if error.startswith("model ") and "not found" in error:
+            return self._missing()
+        return ModelError(
+            f"The server at {self._host()} doesn't answer like Ollama; check the address, "
+            "and any path in it, such as /v1",
+            "not_ollama",
+            ErrorClass.INVALID,
+        )
+
+    def _host(self) -> str:
+        # Only the host and port: an address can hold a password.
+        return self._client.base_url.netloc.decode()
+
     def _missing(self) -> ModelError:
         return ModelError(
             f"Ollama doesn't have {self._model}; run: ollama pull {self._model}",
@@ -110,19 +162,18 @@ class OllamaModel:
             return shape.model_validate_json(response.content)
         except httpx.HTTPStatusError as exc:
             if exc.response.status_code == 404:
-                raise self._missing() from exc
+                raise self._not_found(exc.response) from exc
             raise ModelError(
-                f"Ollama returned HTTP {exc.response.status_code}", "server_error"
+                f"The server at {self._host()} returned HTTP {exc.response.status_code}",
+                "server_error",
             ) from exc
         except httpx.TimeoutException as exc:
             raise ModelError(
                 "Ollama took too long to reply", "timeout", ErrorClass.PROVIDER_TIMEOUT
             ) from exc
         except httpx.HTTPError as exc:
-            # Only the host and port: an address can hold a password.
-            host = self._client.base_url.netloc.decode()
             raise ModelError(
-                f"Can't reach Ollama at {host}", "unreachable", ErrorClass.TRANSIENT
+                f"Can't reach Ollama at {self._host()}", "unreachable", ErrorClass.TRANSIENT
             ) from exc
         except ValidationError as exc:
             raise ModelError("Ollama's reply had an unexpected shape", "bad_reply") from exc

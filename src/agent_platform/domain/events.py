@@ -24,6 +24,8 @@ from agent_platform.domain.types import UtcDatetime
 
 Count = Annotated[int, Field(ge=0, le=1_000_000_000)]
 
+ModelName = Annotated[str, Field(min_length=1, max_length=200)]
+
 
 class EventType(StrEnum):
     RUN_ACCEPTED = "run.accepted"
@@ -60,7 +62,7 @@ class ModelRequested(EventBase):
 
     type: Literal[EventType.MODEL_REQUESTED] = EventType.MODEL_REQUESTED
     attempt_id: AttemptIdField
-    model: Annotated[str, Field(min_length=1, max_length=200)]
+    model: ModelName
     prompt_version: Annotated[str, Field(min_length=1, max_length=64)]
     passages: Count
 
