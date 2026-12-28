@@ -1,5 +1,6 @@
 """Records a run as it happens, around the same pipeline that answers the question."""
 
+import asyncio
 from collections.abc import Callable, Sequence
 from datetime import datetime
 from typing import TypedDict
@@ -13,9 +14,11 @@ from agent_platform.application.ports import (
     RunContent,
     RunError,
     RunStore,
+    TimeLimitError,
 )
 from agent_platform.domain.answers import Answer, AnswerStatus
 from agent_platform.domain.events import (
+    AttemptOutcomeUnknown,
     Event,
     ModelCompleted,
     ModelFailed,
@@ -27,7 +30,18 @@ from agent_platform.domain.events import (
 )
 from agent_platform.domain.ids import AttemptId, EventId, RunId
 from agent_platform.domain.passages import Passage
-from agent_platform.domain.runs import ErrorClass, ErrorDetails, ErrorFailure, Outcome
+from agent_platform.domain.runs import (
+    ErrorClass,
+    ErrorDetails,
+    ErrorFailure,
+    FailureReason,
+    LimitFailure,
+    Outcome,
+)
+
+# About twice the longest answer measured, which included loading the model
+# (docs/design/service-objectives.md).
+TIME_LIMIT = 60.0
 
 
 class Stamp(TypedDict):
@@ -100,6 +114,9 @@ class RecordedModel:
         )
         try:
             reply = await self._model.draft(question, passages)
+        except asyncio.CancelledError:
+            self._log.add(AttemptOutcomeUnknown(**self._log.stamp(), attempt_id=attempt))
+            raise
         except Exception as exc:
             self._log.add(ModelFailed(**self._log.stamp(), attempt_id=attempt, error=_details(exc)))
             raise
@@ -110,7 +127,11 @@ class RecordedModel:
 
 
 async def record_run(
-    question: str, load: Callable[[], Sequence[Passage]], model: RecordedModel, log: RunLog
+    question: str,
+    load: Callable[[], Sequence[Passage]],
+    model: RecordedModel,
+    log: RunLog,
+    seconds: float = TIME_LIMIT,
 ) -> Answer:
     """Answers the question, leaving a history that says how the run ended.
 
@@ -119,10 +140,20 @@ async def record_run(
     log.store.save_content(RunContent(run_id=log.run_id, question=question))
     log.add(RunAccepted(**log.stamp()))
     log.add(RunStarted(**log.stamp()))
+    limit = asyncio.timeout(seconds)
     try:
-        answer = await answer_question(question, load(), model)
+        async with limit:
+            passages = load()
+            # Reading can't be interrupted, so a limit that passed meanwhile takes effect here.
+            await asyncio.sleep(0.001)
+            answer = await answer_question(question, passages, model)
         log.store.save_content(RunContent(run_id=log.run_id, question=question, answer=answer))
     except Exception as exc:
+        # Asked of the limit, because a slow network folder can raise TimeoutError too.
+        if limit.expired():
+            out_of_time = LimitFailure(reason=FailureReason.DEADLINE_EXCEEDED)
+            log.add(RunFailed(**log.stamp(), failure=out_of_time))
+            raise TimeLimitError(seconds) from exc
         log.add(RunFailed(**log.stamp(), failure=ErrorFailure(error=_details(exc))))
         raise
     # An unverified answer is still an answer; the content says that its quotes didn't check out.

@@ -241,6 +241,8 @@ Per run: wall-clock time, model calls, tool calls, tool concurrency, tokens wher
 
 **Defaults.** Until the M1.7 baseline exists, defaults are provisional and generous, and reaching one is logged as a finding. After the baseline, each default is set to about twice the measured p99 for the eval set, and revisited when the workload changes. A budget that real runs never approach catches nothing; one set at the median fails healthy runs.
 
+**Built so far:** `agent ask` stops after 60 seconds, about twice the longest answer in the [baseline](service-objectives.md). Reading the folder can't be interrupted, so there the limit takes effect once reading ends. It doesn't wait for the model to settle, because dropping the connection is all it can do. Evals have no limit for a whole question, so a slow answer is measured instead of cut off.
+
 ## Cancellation
 
 A queued or waiting run has nothing in flight and goes straight to `CANCELLED`. A running one enters `CANCELLING`: no new work is dispatched, and cancellation propagates to pending model and tool tasks where the transport allows it. Each in-flight operation is recorded as completed, cancelled, or unknown.

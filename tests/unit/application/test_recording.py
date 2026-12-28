@@ -1,4 +1,5 @@
 import asyncio
+import time
 from collections.abc import Callable, Sequence
 from datetime import timedelta
 
@@ -6,10 +7,18 @@ import pytest
 from fakes import FakeClock, SequentialIds
 from pydantic import ValidationError
 
-from agent_platform.application.ports import ModelError, ModelReply, ModelUsage, RunContent
+from agent_platform.application.ports import (
+    ModelError,
+    ModelReply,
+    ModelUsage,
+    RunContent,
+    RunError,
+    TimeLimitError,
+)
 from agent_platform.application.recording import RecordedModel, RunLog, record_run
 from agent_platform.domain.answers import Answer, AnswerStatus, Draft
 from agent_platform.domain.events import (
+    AttemptOutcomeUnknown,
     Event,
     ModelCompleted,
     ModelFailed,
@@ -26,6 +35,8 @@ from agent_platform.domain.runs import (
     ErrorDetails,
     ErrorFailure,
     Failed,
+    FailureReason,
+    LimitFailure,
     Outcome,
     RunStatus,
 )
@@ -59,9 +70,11 @@ class MemoryStore:
 
 
 class Model:
-    """Takes 4 seconds, then gives this reply or error."""
+    """Takes 4 seconds, then gives this reply or error. With no reply, it hangs."""
 
-    def __init__(self, reply: Draft | BaseException, clock: FakeClock, store: MemoryStore) -> None:
+    def __init__(
+        self, reply: Draft | BaseException | None, clock: FakeClock, store: MemoryStore
+    ) -> None:
         self._reply = reply
         self._clock = clock
         self._store = store
@@ -70,6 +83,9 @@ class Model:
     async def draft(self, question: str, passages: Sequence[Passage]) -> ModelReply:
         self.kept_before_the_call = [event.type for event in self._store.events]
         self._clock.advance(timedelta(seconds=4))
+        if self._reply is None:
+            await asyncio.sleep(5)
+            raise AssertionError("the time limit didn't stop it")
         if isinstance(self._reply, BaseException):
             raise self._reply
         return ModelReply(draft=self._reply, usage=USAGE)
@@ -80,9 +96,10 @@ class Recorded:
 
     def __init__(
         self,
-        reply: Draft | BaseException,
+        reply: Draft | BaseException | None,
         load: Callable[[], Sequence[Passage]] = lambda: [PUMP],
         name: str = "small:4b",
+        seconds: float = 5,
     ) -> None:
         self.store = MemoryStore()
         self.clock = FakeClock()
@@ -92,8 +109,8 @@ class Recorded:
         self.error: BaseException | None = None
         model = RecordedModel(self.model, self.log, name, "abc123")
         try:
-            self.answer = asyncio.run(record_run(QUESTION, load, model, self.log))
-        except (ModelError, RuntimeError, ValidationError, asyncio.CancelledError) as exc:
+            self.answer = asyncio.run(record_run(QUESTION, load, model, self.log, seconds))
+        except (RunError, OSError, RuntimeError, ValidationError, asyncio.CancelledError) as exc:
             self.error = exc
 
     @property
@@ -215,6 +232,45 @@ def test_stopping_during_the_call_leaves_the_question_and_an_unfinished_history(
     run = Recorded(asyncio.CancelledError())
 
     assert isinstance(run.error, asyncio.CancelledError)
-    assert run.types == ["run.accepted", "run.started", "model.requested"]
+    assert run.types[2:] == ["model.requested", "attempt.outcome_unknown"]
     assert replay(run.store.events) == Active(status=RunStatus.RUNNING)
     assert run.store.content.question == QUESTION
+
+
+def test_a_run_past_its_time_limit_ends_and_says_why() -> None:
+    run = Recorded(None, seconds=0.01)
+
+    assert isinstance(run.error, TimeLimitError)
+    assert "longer than 0.01 seconds" in str(run.error)
+    assert run.types[2:] == ["model.requested", "attempt.outcome_unknown", "run.failed"]
+    [asked] = [e for e in run.store.events if isinstance(e, ModelRequested)]
+    [unknown] = [e for e in run.store.events if isinstance(e, AttemptOutcomeUnknown)]
+    assert unknown.attempt_id == asked.attempt_id
+    out_of_time = LimitFailure(reason=FailureReason.DEADLINE_EXCEEDED)
+    assert replay(run.store.events) == Failed(failure=out_of_time)
+    assert run.store.content == RunContent(run_id=run.log.run_id, question=QUESTION)
+
+
+def test_the_model_is_not_asked_once_reading_has_used_up_the_time() -> None:
+    def load() -> Sequence[Passage]:
+        time.sleep(0.05)
+        return [PUMP]
+
+    run = Recorded(ANSWERED, load=load, seconds=0.01)
+
+    assert isinstance(run.error, TimeLimitError)
+    assert run.types == ["run.accepted", "run.started", "run.failed"]
+
+
+def test_the_limit_is_the_one_in_the_service_objectives() -> None:
+    assert record_run.__defaults__ == (60,)
+
+
+def test_a_slow_folder_is_not_blamed_on_the_time_limit() -> None:
+    def load() -> Sequence[Passage]:
+        raise TimeoutError("the network folder didn't answer")
+
+    run = Recorded(ANSWERED, load=load)
+
+    assert type(run.error) is TimeoutError
+    assert replay(run.store.events) == Failed(failure=ErrorFailure(error=UNEXPECTED))

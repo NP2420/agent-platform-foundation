@@ -1,8 +1,10 @@
+import asyncio
 import json
 import os
 import re
 import time
 from collections.abc import Iterator, Sequence
+from functools import partial
 from pathlib import Path
 
 import pytest
@@ -10,6 +12,7 @@ from typer.testing import CliRunner, Result
 
 from agent_platform import cli
 from agent_platform.application.ports import ModelError, ModelReply, ModelUsage
+from agent_platform.application.recording import record_run
 from agent_platform.cli import MAX_QUESTION, RUNS, app
 from agent_platform.domain.answers import Draft
 from agent_platform.domain.evidence import Quote
@@ -416,6 +419,25 @@ def test_a_saved_run_is_shown_as_it_was(monkeypatch: pytest.MonkeyPatch, docs: P
         "    writing the answer  12.0 s   120 tokens",
     ]
     assert lines[-1].startswith(f"Run {the_file('events.jsonl').name.partition('.')[0]}, 20")
+
+
+def test_a_question_that_takes_too_long_is_stopped(
+    monkeypatch: pytest.MonkeyPatch, docs: Path
+) -> None:
+    async def never(self: OllamaModel, question: str, passages: Sequence[Passage]) -> ModelReply:
+        await asyncio.sleep(5)
+        raise AssertionError("the time limit didn't stop it")
+
+    monkeypatch.setattr(OllamaModel, "draft", never)
+    monkeypatch.setattr(cli, "record_run", partial(record_run, seconds=0.01))
+    asked = CliRunner().invoke(app, ["ask", "pump pressure?", "--docs", str(docs)])
+    shown = show()
+
+    assert asked.exit_code == 1
+    assert asked.stdout == ""
+    assert "Error: stopped, because this took longer than 0.01 seconds; a very" in asked.stderr
+    assert "\nFAILED\nIt took longer than the time limit.\n" in shown.stdout
+    assert re.search(r"\n  model +0\.\d s   qwen3:4b-q4_K_M\n", shown.stdout)
 
 
 def test_an_answer_without_quotes_has_no_empty_section(

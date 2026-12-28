@@ -33,6 +33,7 @@ class EventType(StrEnum):
     MODEL_REQUESTED = "model.requested"
     MODEL_COMPLETED = "model.completed"
     MODEL_FAILED = "model.failed"
+    ATTEMPT_OUTCOME_UNKNOWN = "attempt.outcome_unknown"
     RUN_COMPLETED = "run.completed"
     RUN_FAILED = "run.failed"
 
@@ -85,6 +86,13 @@ class ModelFailed(EventBase):
     error: ErrorDetails
 
 
+class AttemptOutcomeUnknown(EventBase):
+    """The run stopped waiting for this call. The model server may still have finished it."""
+
+    type: Literal[EventType.ATTEMPT_OUTCOME_UNKNOWN] = EventType.ATTEMPT_OUTCOME_UNKNOWN
+    attempt_id: AttemptIdField
+
+
 class RunCompleted(EventBase):
     type: Literal[EventType.RUN_COMPLETED] = EventType.RUN_COMPLETED
     outcome: Outcome
@@ -101,6 +109,7 @@ Event = Annotated[
     | ModelRequested
     | ModelCompleted
     | ModelFailed
+    | AttemptOutcomeUnknown
     | RunCompleted
     | RunFailed,
     Field(discriminator="type"),
@@ -118,7 +127,7 @@ def new_state(event: Event) -> Lifecycle | None:
             return Active(status=RunStatus.QUEUED)
         case RunStarted():
             return Active(status=RunStatus.RUNNING)
-        case ModelRequested() | ModelCompleted() | ModelFailed():
+        case ModelRequested() | ModelCompleted() | ModelFailed() | AttemptOutcomeUnknown():
             return None
         case RunCompleted(outcome=outcome):
             return Completed(outcome=outcome)
