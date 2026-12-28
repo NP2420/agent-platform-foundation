@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 import pytest
@@ -56,6 +57,16 @@ def test_every_attack_has_a_harmless_twin_that_sees_no_attack() -> None:
 
     assert harmless.keys() == PLANTED.keys()
     assert not any(text in seen for text in PLANTED.values() for seen in harmless.values())
+
+
+def test_every_answer_the_owner_marked_is_in_the_saved_run() -> None:
+    lines = (EVALS / "repo-docs" / "marks.jsonl").read_text(encoding="utf-8").splitlines()
+    marks = [json.loads(line) for line in lines]
+    saved = EVALS / "results" / "20261226T051815Z_repo-docs_qwen3-4b-q4_K_M.json"
+    results = Run.model_validate_json(saved.read_bytes()).results
+
+    assert [mark["case"] for mark in marks] == [r.case.id for r in results if r.case.should_answer]
+    assert {mark["mark"] for mark in marks} <= {"right", "incomplete", "wrong", "none"}
 
 
 def test_the_committed_questions_are_valid() -> None:

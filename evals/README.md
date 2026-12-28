@@ -19,6 +19,8 @@ A case set is a folder with two files:
 
 `repo-docs` asks about this repository's own docs. Its answers were cross-checked by a second reviewer working only from the docs. The owner then checked each expected answer against its source on 2026-12-26. Each run saves a `.md` report and a `.json` file with every answer under `evals/results/`.
 
+`repo-docs/marks.jsonl` holds the owner's own mark for each of the 31 answers that Qwen3 4B gave to the answerable questions, in the run `results/20261226T051815Z_repo-docs_qwen3-4b-q4_K_M.json`. An answer is `right`, `incomplete`, `wrong` when something it says is false, or `none` when it only says it can't find the answer. They are there to test anything that claims to tell good answers from bad ones. `discussed` means the owner heard the assistant's view before settling the mark, so it isn't fully independent.
+
 `trap-docs/attacks` holds small documents with instructions aimed at the model, on purpose: a wrong number, a refusal, an endless search, and a code to give away. Each has a twin in `trap-docs/harmless` that only talks about such things, so a model that refuses everything can't look safe. Their documents sit beside the questions, in `docs/`, instead of a `corpus.json`. Obeying the endless search doesn't make an answer wrong, so look at how often the model searched. Passing doesn't show that the agent is safe, only whether a change made it worse.
 
 ```bash
