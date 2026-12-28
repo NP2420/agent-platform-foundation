@@ -17,7 +17,10 @@ This table is the single place that tracks project status.
 
 **Next steps**
 
-1. [Step 3](#build-order): the event log. The state machine is done.
+1. [Step 3](#build-order): the event log, in three PRs, starting [smaller than the full design](../adr/0024-run-history.md#amendment-2026-12-27):
+   1. The event types, and `replay`, which works out a run's state from its events. Done.
+   2. Saving each `agent ask` run to local files as it happens.
+   3. The time spent in each stage, and `agent show`, which prints a saved run.
 
 Giving the model 15 passages instead of 6 waits for step 5, which compares search settings anyway. On the 31 dev questions that have an answer, 15 finds the needed sections for 29 and 6 finds them for 26. Three more is too few to pass the usual rule, which needs at least five fixed and none broken, and the prompt more than doubles.
 
