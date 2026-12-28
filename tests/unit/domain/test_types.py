@@ -14,7 +14,7 @@ class Stamped(DomainModel):
 
 
 def test_naive_datetime_is_rejected() -> None:
-    naive = datetime(2026, 11, 28, 0, 0)
+    naive = datetime(2026, 11, 28, 0, 0)  # noqa: DTZ001
 
     with pytest.raises(ValidationError) as exc_info:
         Stamped(at=naive)

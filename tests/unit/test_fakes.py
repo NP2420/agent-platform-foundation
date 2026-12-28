@@ -35,7 +35,7 @@ def test_fake_clock_never_moves_backwards() -> None:
 @pytest.mark.parametrize(
     "start",
     [
-        datetime(2026, 1, 1),
+        datetime(2026, 1, 1),  # noqa: DTZ001
         datetime(2026, 1, 1, tzinfo=timezone(timedelta(hours=1))),
         datetime(2026, 1, 1, tzinfo=timezone(timedelta(0), name="not UTC")),
     ],

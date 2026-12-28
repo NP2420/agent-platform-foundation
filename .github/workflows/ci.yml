@@ -48,11 +48,15 @@ jobs:
       - name: Tests, with branch coverage
         run: uv run coverage run -m pytest
 
-      # Reported, not gated (ADR 0022). Markdown table in the job summary.
+      # Reported for everything. Markdown table in the job summary.
       - name: Coverage report
         run: |
           uv run coverage report
           uv run coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"
+
+      # The core rules are small and pure, so every branch of them is tested (ADR 0022).
+      - name: Coverage of the domain package must be 100%
+        run: uv run coverage report --include="src/agent_platform/domain/*" --fail-under=100
 
   audit:
     name: audit

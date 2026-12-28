@@ -60,7 +60,7 @@ uv run ruff format --check .
 uv run ruff check .
 uv run pyright
 uv run pytest
-uv run coverage run -m pytest && uv run coverage report   # with branch coverage
+uv run coverage run -m pytest && uv run coverage report   # with branches; CI needs 100% of `domain`
 ```
 
 The pre-commit hooks run only Ruff and a final-newline fixer, to keep commits fast. CI runs the same fixer on every tracked text file, so a missed hook is still caught. Line endings are handled by `.gitattributes` (`eol=lf`), not a hook. Pyright and tests run in CI and whenever you run them yourself.
