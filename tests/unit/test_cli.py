@@ -28,6 +28,7 @@ def elsewhere(tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.Monk
     """Runs are saved under the current folder, so tests must not run in the project's."""
     # Nothing is wrapped, whatever the terminal the tests run in.
     monkeypatch.setenv("COLUMNS", "1000")
+    monkeypatch.setenv("TERM", "xterm")
     monkeypatch.chdir(tmp_path_factory.mktemp("cwd"))
 
 
@@ -352,7 +353,9 @@ def test_a_model_name_that_could_not_be_saved_is_refused(
     result = ask(monkeypatch, docs, FINE, "--model", name)
 
     assert result.exit_code == 2
-    assert "Invalid value for --model or AGENT_MODEL" in result.stderr
+    # GitHub's checks print in colour, so only words of one colour can be looked for.
+    assert "AGENT_MODEL" in result.stderr
+    assert "a model's name can't be empty, very long, or unreadable" in result.stderr
     assert not RUNS.exists()
 
 
@@ -362,7 +365,7 @@ def test_a_wrong_address_is_explained_without_repeating_it(
     result = ask(monkeypatch, docs, FINE, "--ollama-url", "me:secret@localhost:11434")
 
     assert result.exit_code == 2
-    assert "Invalid value for --ollama-url or OLLAMA_BASE_URL" in result.stderr
+    assert "OLLAMA_BASE_URL" in result.stderr
     assert "an Ollama address looks like http://127.0.0.1:11434" in result.stderr
     assert "secret" not in result.stderr
     assert not RUNS.exists()
