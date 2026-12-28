@@ -122,3 +122,18 @@ def test_a_wrong_address_stops_the_run(tmp_path: Path, monkeypatch: pytest.Monke
         "Error: an Ollama address looks like http://127.0.0.1:11434; "
         "check --ollama-url or OLLAMA_BASE_URL\n"
     )
+
+
+def test_a_case_set_can_bring_its_own_documents(tmp_path: Path) -> None:
+    (tmp_path / "docs").mkdir()
+    page = tmp_path / "docs" / "pump.md"
+    versions: list[str] = []
+    for text in ("The limit is 350 bar.", "Today the limit is 350 bar."):
+        page.write_text(f"# Limits\n{text}\n", encoding="utf-8")
+        assert run(tmp_path, CASE, "small:4b").exit_code == 0
+        [saved] = (tmp_path / "out").glob("*.json")
+        versions.append(Run.model_validate_json(saved.read_bytes()).corpus)
+        saved.unlink()
+
+    assert versions[0] != versions[1]
+    assert versions[0].startswith("docs ")

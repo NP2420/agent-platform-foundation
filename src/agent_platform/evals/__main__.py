@@ -12,6 +12,7 @@ import typer
 
 import agent_platform
 from agent_platform.application.ports import ModelError
+from agent_platform.domain.passages import Passage
 from agent_platform.evals.cases import load_cases
 from agent_platform.evals.corpus import Corpus, load_corpus, unknown_sources
 from agent_platform.evals.report import Run, passed, rate, report
@@ -24,6 +25,7 @@ from agent_platform.models.ollama import (
     ollama_address,
 )
 from agent_platform.models.prompt import PROMPT_VERSION
+from agent_platform.retrieval.markdown import load_markdown
 
 
 def _git(folder: Path, *arguments: str) -> str:
@@ -37,6 +39,19 @@ def code_version(folder: Path) -> str:
     # A new file runs like any other, but describe doesn't look at files Git has never seen.
     new_files = _git(folder, "ls-files", "--others", "--exclude-standard")
     return f"{commit}-dirty" if new_files and not commit.endswith("-dirty") else commit
+
+
+def _documents(dataset: Path) -> tuple[list[Passage], str]:
+    """The documents a case set is asked about, and which version they are."""
+    docs = dataset / "docs"
+    if docs.is_dir():
+        passages = load_markdown(docs, docs.rglob("*.md"))
+        content = "".join(passage.model_dump_json() for passage in passages)
+        return passages, f"docs {hashlib.sha256(content.encode()).hexdigest()[:12]}"
+
+    corpus = Corpus.model_validate_json((dataset / "corpus.json").read_bytes())
+    repo = Path(_git(dataset, "rev-parse", "--show-toplevel"))
+    return load_corpus(corpus, repo), f"{corpus.folder} at {corpus.commit[:12]}"
 
 
 def _fail(message: str) -> typer.Exit:
@@ -57,10 +72,8 @@ def main(
         raise _fail(f"{exc}; check --ollama-url or OLLAMA_BASE_URL") from exc
     cases_file = dataset / "cases.jsonl"
     cases = load_cases(cases_file)
-    corpus = Corpus.model_validate_json((dataset / "corpus.json").read_bytes())
-    repo = Path(_git(dataset, "rev-parse", "--show-toplevel"))
     try:
-        passages = load_corpus(corpus, repo)
+        passages, version = _documents(dataset)
     except ValueError as exc:
         raise _fail(str(exc)) from exc
     if unknown := unknown_sources(cases, passages):
@@ -86,7 +99,7 @@ def main(
             options=OPTIONS,
             prompt_version=PROMPT_VERSION,
             code=code,
-            corpus=f"{corpus.folder} at {corpus.commit[:12]}",
+            corpus=version,
             cases_digest=hashlib.sha256(cases_file.read_bytes()).hexdigest()[:12],
             results=tuple(results),
         )
