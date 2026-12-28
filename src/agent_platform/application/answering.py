@@ -13,7 +13,8 @@ MAX_PASSAGES = 6
 MAX_CHARACTERS = 20_000
 
 
-def _that_fit(passages: Sequence[Passage]) -> list[Passage]:
+def that_fit(passages: Sequence[Passage]) -> list[Passage]:
+    """The passages in order, without any that would overflow the prompt."""
     chosen: list[Passage] = []
     left = MAX_CHARACTERS
     for passage in passages:
@@ -34,7 +35,12 @@ def _check(quote: Quote, passages: Sequence[Passage]) -> CheckedQuote:
 
 
 async def answer_question(question: str, passages: Sequence[Passage], model: AnswerModel) -> Answer:
-    found = _that_fit(rank(question, passages, limit=MAX_PASSAGES))
+    found = that_fit(rank(question, passages, limit=MAX_PASSAGES))
+    return await answer_from(question, found, model)
+
+
+async def answer_from(question: str, found: Sequence[Passage], model: AnswerModel) -> Answer:
+    """Answers from these passages alone, and checks every quote against them."""
     if not found:
         return Answer(status=AnswerStatus.DECLINED, text="", quotes=(), passages=())
 
