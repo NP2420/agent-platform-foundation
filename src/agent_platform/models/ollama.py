@@ -6,15 +6,30 @@ from typing import Annotated, Any
 import httpx
 from pydantic import BaseModel, Field, ValidationError
 
-from agent_platform.application.ports import ModelError, ModelReply, ModelUsage
+from agent_platform.application.ports import (
+    ModelError,
+    ModelReply,
+    ModelUsage,
+    NextSearch,
+    UnusableReplyError,
+)
 from agent_platform.domain.answers import Draft
 from agent_platform.domain.events import Count
 from agent_platform.domain.passages import Passage
 from agent_platform.domain.runs import ErrorClass
-from agent_platform.models.prompt import REPLY_SCHEMA, SYSTEM_PROMPT, user_message
+from agent_platform.models.prompt import (
+    REPLY_SCHEMA,
+    SEARCH_PROMPT,
+    SEARCH_SCHEMA,
+    SYSTEM_PROMPT,
+    search_message,
+    user_message,
+)
 
 # Fixed sampling, to keep answers as alike as possible. Two runs can still differ (ADR 0024).
 OPTIONS: dict[str, int] = {"temperature": 0, "seed": 42, "num_ctx": 8192, "num_predict": 1000}
+# A few words are enough, and a model that rambles is stopped sooner.
+SEARCH_OPTIONS = OPTIONS | {"num_predict": 300}
 DEFAULT_ADDRESS = "http://127.0.0.1:11434"
 
 
@@ -34,6 +49,11 @@ class _Reply(BaseModel):
     prompt_eval_count: Count | None = None
     eval_duration: _Nanoseconds | None = None
     eval_count: Count | None = None
+
+
+class _Search(BaseModel):
+    search_again: bool
+    query: str
 
 
 class _Error(BaseModel):
@@ -81,24 +101,24 @@ def _ms(nanoseconds: int | None) -> int | None:
     return None if nanoseconds is None else nanoseconds // 1_000_000
 
 
+def _usage(reply: _Reply) -> ModelUsage:
+    return ModelUsage(
+        load_ms=_ms(reply.load_duration),
+        prompt_ms=_ms(reply.prompt_eval_duration),
+        prompt_tokens=reply.prompt_eval_count,
+        answer_ms=_ms(reply.eval_duration),
+        answer_tokens=reply.eval_count,
+    )
+
+
 class OllamaModel:
     def __init__(self, client: httpx.AsyncClient, model: str) -> None:
         self._client = client
         self._model = model
 
     async def draft(self, question: str, passages: Sequence[Passage]) -> ModelReply:
-        request: dict[str, Any] = {
-            "model": self._model,
-            "stream": False,
-            "think": False,
-            "format": REPLY_SCHEMA,
-            "options": OPTIONS,
-            "messages": [
-                {"role": "system", "content": SYSTEM_PROMPT},
-                {"role": "user", "content": user_message(question, passages)},
-            ],
-        }
-        reply = await self._call("POST", "/api/chat", _Reply, request)
+        user = user_message(question, passages)
+        reply = await self._chat(SYSTEM_PROMPT, user, REPLY_SCHEMA, OPTIONS)
         if reply.done_reason == "length":
             raise ModelError(
                 f"{self._model} ran out of room before finishing its answer", "answer_cut_off"
@@ -109,14 +129,39 @@ class OllamaModel:
             raise ModelError(
                 f"{self._model} didn't reply in the requested format", "bad_reply"
             ) from exc
-        usage = ModelUsage(
-            load_ms=_ms(reply.load_duration),
-            prompt_ms=_ms(reply.prompt_eval_duration),
-            prompt_tokens=reply.prompt_eval_count,
-            answer_ms=_ms(reply.eval_duration),
-            answer_tokens=reply.eval_count,
-        )
-        return ModelReply(draft=draft, usage=usage)
+        return ModelReply(draft=draft, usage=_usage(reply))
+
+    async def next_search(
+        self, question: str, searches: Sequence[str], passages: Sequence[Passage]
+    ) -> NextSearch:
+        user = search_message(question, searches, passages)
+        reply = await self._chat(SEARCH_PROMPT, user, SEARCH_SCHEMA, SEARCH_OPTIONS)
+        try:
+            # A reply cut off partway isn't whole JSON, so it ends up here too.
+            search = _Search.model_validate_json(reply.message.content)
+            # One line, because it's shown to the model again in a list of searches.
+            query = " ".join(search.query.split()) if search.search_again else None
+            return NextSearch(query=query, usage=_usage(reply))
+        except ValidationError as exc:
+            raise UnusableReplyError(
+                f"{self._model} didn't say what to search for", "bad_reply"
+            ) from exc
+
+    async def _chat(
+        self, system: str, user: str, schema: dict[str, Any], options: dict[str, int]
+    ) -> _Reply:
+        request: dict[str, Any] = {
+            "model": self._model,
+            "stream": False,
+            "think": False,
+            "format": schema,
+            "options": options,
+            "messages": [
+                {"role": "system", "content": system},
+                {"role": "user", "content": user},
+            ],
+        }
+        return await self._call("POST", "/api/chat", _Reply, request)
 
     async def digest(self) -> str:
         """Identifies the exact weights: a tag can point to new ones after a pull."""

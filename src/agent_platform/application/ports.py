@@ -5,7 +5,7 @@ from datetime import datetime
 from typing import Annotated, Protocol
 from uuid import UUID
 
-from pydantic import Field
+from pydantic import AfterValidator, Field
 
 from agent_platform.domain.answers import Answer, Draft
 from agent_platform.domain.base import DomainModel
@@ -45,6 +45,10 @@ class ModelError(RunError):
     """The model gave no usable reply."""
 
 
+class UnusableReplyError(ModelError):
+    """The model answered, but not with anything we can use."""
+
+
 class NothingToSearchError(RunError):
     """The folder holds no text to search, so any answer would be untrue."""
 
@@ -75,6 +79,29 @@ class ModelReply(DomainModel):
 class AnswerModel(Protocol):
     async def draft(self, question: str, passages: Sequence[Passage]) -> ModelReply:
         """An unchecked reply using only these passages. Raises ModelError if there is none."""
+        ...
+
+
+def _printable(text: str) -> str:
+    if not text.isprintable():
+        raise ValueError("search words can't hold control or invisible characters")
+    return text
+
+
+class NextSearch(DomainModel):
+    # The words to search for, or None if the model says nothing is missing.
+    query: Annotated[str, Field(min_length=1, max_length=500), AfterValidator(_printable)] | None
+    usage: ModelUsage = ModelUsage()
+
+
+class SearchModel(Protocol):
+    async def next_search(
+        self, question: str, searches: Sequence[str], passages: Sequence[Passage]
+    ) -> NextSearch:
+        """What to search for next, given the searches so far and what they found.
+
+        Raises UnusableReplyError if the reply makes no sense, and ModelError if there is none.
+        """
         ...
 
 
