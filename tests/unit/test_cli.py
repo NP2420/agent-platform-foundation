@@ -84,12 +84,51 @@ def test_declining_is_a_normal_result(
     assert result.stdout == "\n".join(["The documents don't answer this.", text]).rstrip() + "\n"
 
 
-def test_hidden_folders_are_not_searched(monkeypatch: pytest.MonkeyPatch, docs: Path) -> None:
-    (docs / ".venv").mkdir()
-    (docs / "pump.md").rename(docs / ".venv" / "pump.md")
+NOTHING = (
+    "Error: nothing to search: found no text in .md files in the --docs folder "
+    "(hidden files and linked folders are skipped)\n"
+)
+
+
+@pytest.mark.parametrize("folder", [".venv", "guides/.private", ".git/guides"])
+def test_hidden_folders_are_not_searched(
+    monkeypatch: pytest.MonkeyPatch, docs: Path, folder: str
+) -> None:
+    (docs / folder).mkdir(parents=True)
+    (docs / "pump.md").rename(docs / folder / "pump.md")
     result = ask(monkeypatch, docs, Draft(answered=True, text="350 bar.", quotes=(REAL,)))
 
-    assert result.stdout == "The documents don't answer this.\n"
+    assert (result.exit_code, result.stdout, result.stderr) == (1, "", NOTHING)
+
+
+@pytest.mark.parametrize(
+    ("name", "text", "skipped"),
+    [
+        ("pump.txt", b"Pump pressure is 350 bar.", ""),
+        ("blank.md", b"# Limits\n\n", ""),
+        ("old.md", b"caf\xe9", "Skipped old.md: it isn't UTF-8 text.\n"),
+    ],
+    ids=["no Markdown", "no text", "all skipped"],
+)
+def test_nothing_to_search_is_never_an_answer(
+    monkeypatch: pytest.MonkeyPatch, docs: Path, name: str, text: bytes, skipped: str
+) -> None:
+    (docs / "pump.md").unlink()
+    (docs / name).write_bytes(text)
+    result = ask(monkeypatch, docs, Draft(answered=True, text="350 bar.", quotes=(REAL,)))
+
+    assert (result.exit_code, result.stdout, result.stderr) == (1, "", skipped + NOTHING)
+    assert "\nFAILED\nnothing to search: " in show().stdout
+    assert '"error_class":"invalid"' in the_file("events.jsonl").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("question", ["", "  \n "], ids=["empty", "spaces"])
+def test_a_blank_question_is_refused(docs: Path, question: str) -> None:
+    result = CliRunner().invoke(app, ["ask", question, "--docs", str(docs)])
+
+    assert result.exit_code == 2
+    assert "the question is empty" in result.stderr
+    assert not RUNS.exists()
 
 
 def test_a_model_failure_exits_with_an_error(monkeypatch: pytest.MonkeyPatch, docs: Path) -> None:
@@ -123,7 +162,7 @@ def test_a_file_that_cannot_be_opened_says_why(monkeypatch: pytest.MonkeyPatch, 
     monkeypatch.setattr(Path, "read_text", refuse)
     result = ask(monkeypatch, docs, Draft(answered=False, text="", quotes=()))
 
-    assert result.stderr == "Skipped pump.md: Permission denied.\n"
+    assert result.stderr == f"Skipped pump.md: Permission denied.\n{NOTHING}"
 
 
 def test_control_codes_never_reach_the_terminal(

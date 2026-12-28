@@ -9,9 +9,9 @@ from agent_platform.application.ports import (
     AnswerModel,
     Clock,
     IdFactory,
-    ModelError,
     ModelReply,
     RunContent,
+    RunError,
     RunStore,
 )
 from agent_platform.domain.answers import Answer, AnswerStatus
@@ -65,7 +65,7 @@ class RunLog:
 
 
 def _details(error: Exception) -> ErrorDetails:
-    if not isinstance(error, ModelError):
+    if not isinstance(error, RunError):
         # Never the error's own words: they could quote a document.
         return ErrorDetails(
             error_class=ErrorClass.INTERNAL,

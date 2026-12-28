@@ -23,7 +23,7 @@ from agent_platform.adapters.run_files import (
     read_events,
 )
 from agent_platform.adapters.system import SystemClock, Uuid7Factory
-from agent_platform.application.ports import ModelError, RunContent
+from agent_platform.application.ports import NothingToSearchError, RunContent, RunError
 from agent_platform.application.recording import RecordedModel, RunLog, record_run
 from agent_platform.domain.answers import Answer, AnswerStatus
 from agent_platform.domain.events import (
@@ -187,7 +187,10 @@ def _tokens(count: int | None) -> str:
 
 
 def _load(folder: Path) -> list[Passage]:
-    """Every passage in the folder. A file that can't be used is named on stderr."""
+    """Every passage in the folder. A file that can't be used is named on stderr.
+
+    Raises NothingToSearchError if there are none.
+    """
     passages: list[Passage] = []
     inside = folder.resolve()
     for file in sorted(folder.rglob("*.md")):
@@ -206,6 +209,8 @@ def _load(folder: Path) -> list[Passage]:
             _skipped(name, exc.strerror or "it can't be read")
         except ValidationError:
             _skipped(name, "its name can't be used")
+    if not passages:
+        raise NothingToSearchError
     return passages
 
 
@@ -242,6 +247,8 @@ def ask(
     ] = True,
 ) -> None:
     """Answer one question from the documents in a folder."""
+    if not question.strip():
+        raise typer.BadParameter("the question is empty")
     if len(question) > MAX_QUESTION:
         raise typer.BadParameter(f"keep the question to {MAX_QUESTION:,} characters")
     if any(unicodedata.category(c) == "Cs" for c in question):
@@ -263,7 +270,7 @@ def ask(
 
     try:
         answer = asyncio.run(run())
-    except ModelError as exc:
+    except RunError as exc:
         _fail(str(exc))
     finally:
         if files.problem is not None:
