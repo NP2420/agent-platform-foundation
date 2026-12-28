@@ -38,7 +38,7 @@ async def answer_question(question: str, passages: Sequence[Passage], model: Ans
     if not found:
         return Answer(status=AnswerStatus.DECLINED, text="", quotes=(), passages=())
 
-    draft = await model.draft(question, found)
+    draft = (await model.draft(question, found)).draft
     quotes = tuple(_check(quote, found) for quote in draft.quotes)
     if not draft.answered:
         status = AnswerStatus.DECLINED

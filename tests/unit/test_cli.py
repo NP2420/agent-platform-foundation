@@ -1,11 +1,14 @@
+import json
 import os
-from collections.abc import Sequence
+import re
+import time
+from collections.abc import Iterator, Sequence
 from pathlib import Path
 
 import pytest
 from typer.testing import CliRunner, Result
 
-from agent_platform.application.ports import ModelError
+from agent_platform.application.ports import ModelError, ModelReply, ModelUsage
 from agent_platform.cli import MAX_MODEL_NAME, MAX_QUESTION, RUNS, app
 from agent_platform.domain.answers import Draft
 from agent_platform.domain.evidence import Quote
@@ -13,6 +16,9 @@ from agent_platform.domain.passages import Passage
 from agent_platform.models.ollama import OllamaModel
 
 REAL = Quote(passage=1, text="pressure is 350 bar")
+USAGE = ModelUsage(
+    load_ms=6_100, prompt_ms=2_249, prompt_tokens=1_904, answer_ms=12_000, answer_tokens=120
+)
 INVENTED = Quote(passage=1, text="pressure is 900 bar")
 
 
@@ -31,10 +37,10 @@ def docs(tmp_path: Path) -> Path:
 def ask(
     monkeypatch: pytest.MonkeyPatch, docs: Path, reply: Draft | ModelError, *options: str
 ) -> Result:
-    async def draft(self: OllamaModel, question: str, passages: Sequence[Passage]) -> Draft:
+    async def draft(self: OllamaModel, question: str, passages: Sequence[Passage]) -> ModelReply:
         if isinstance(reply, ModelError):
             raise reply
-        return reply
+        return ModelReply(draft=reply, usage=USAGE)
 
     monkeypatch.setattr(OllamaModel, "draft", draft)
     return CliRunner().invoke(app, ["ask", "pump pressure?", "--docs", str(docs), *options])
@@ -227,3 +233,136 @@ def test_a_question_with_broken_characters_is_refused(docs: Path) -> None:
 
     assert result.exit_code == 2
     assert not RUNS.exists()
+
+
+@pytest.fixture
+def in_indiana(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    monkeypatch.setenv("TZ", "America/Indiana/Indianapolis")
+    time.tzset()
+    yield
+    monkeypatch.undo()
+    time.tzset()
+
+
+def show(*arguments: str) -> Result:
+    return CliRunner().invoke(app, ["show", *arguments])
+
+
+def the_file(kind: str) -> Path:
+    [file] = RUNS.glob(f"*.{kind}")
+    return file
+
+
+def test_a_saved_run_is_shown_as_it_was(monkeypatch: pytest.MonkeyPatch, docs: Path) -> None:
+    asked = ask(monkeypatch, docs, FINE)
+    shown = show()
+
+    assert shown.exit_code == 0
+    lines = shown.stdout.splitlines()
+    assert lines[0].startswith(f"Run {the_file('events.jsonl').name.partition('.')[0]}, 20")
+    assert lines[1:3] == ["Question: pump pressure?", ""]
+    assert asked.stdout in shown.stdout
+    assert "\nPassages the model was given:\n  1. pump.md > Limits\n" in shown.stdout
+    assert lines[-6].startswith("Time: ")
+    assert lines[-5].endswith(" s  search")
+    assert lines[-4].endswith(" s  model, qwen3:4b-q4_K_M")
+    assert lines[-3:] == [
+        "      6.1 s  loading it",
+        "      2.2 s  reading the prompt, 1,904 tokens",
+        "     12.0 s  writing the answer, 120 tokens",
+    ]
+
+
+@pytest.mark.usefixtures("in_indiana")
+def test_the_time_of_asking_is_local(monkeypatch: pytest.MonkeyPatch, docs: Path) -> None:
+    ask(monkeypatch, docs, FINE)
+    events = the_file("events.jsonl")
+    first, *rest = events.read_text(encoding="utf-8").splitlines()
+    event = json.loads(first) | {"recorded_at": "2026-12-28T02:02:42Z"}
+    events.write_text("\n".join([json.dumps(event), *rest]), encoding="utf-8")
+
+    assert show().stdout.splitlines()[0].endswith(", 2026-12-27 21:02")
+
+
+def test_the_newest_run_is_shown_unless_one_is_named(
+    monkeypatch: pytest.MonkeyPatch, docs: Path
+) -> None:
+    ask(monkeypatch, docs, FINE)
+    old = the_file("events.jsonl")
+    os.utime(old, times=(0, 0))
+    old_id = old.name.partition(".")[0]
+    ask(monkeypatch, docs, ModelError("Can't reach Ollama"))
+
+    assert "Failed: Can't reach Ollama\n" in show().stdout
+    assert show(old_id).stdout.startswith(f"Run {old_id}, ")
+
+
+def test_a_run_that_was_cut_short_still_shows_its_question(
+    monkeypatch: pytest.MonkeyPatch, docs: Path
+) -> None:
+    ask(monkeypatch, docs, ModelError("Can't reach Ollama"))
+    events = the_file("events.jsonl")
+    lines = events.read_text(encoding="utf-8").splitlines()
+    events.write_text("\n".join(lines[:3]), encoding="utf-8")
+    shown = show()
+
+    assert "Question: pump pressure?\n" in shown.stdout
+    assert "Not finished" in shown.stdout
+    assert "model," not in shown.stdout
+
+
+def test_the_times_outlive_the_question(monkeypatch: pytest.MonkeyPatch, docs: Path) -> None:
+    ask(monkeypatch, docs, FINE)
+    the_file("content.json").unlink()
+    shown = show()
+
+    assert shown.exit_code == 0
+    assert "The question and answer are no longer saved.\n" in shown.stdout
+    assert "writing the answer, 120 tokens" in shown.stdout
+
+
+@pytest.mark.parametrize("kind", ["events.jsonl", "content.json"])
+@pytest.mark.parametrize(
+    ("old", "new"), [(r'version":( ?)1', r'version":\g<1>2'), ("{", "")], ids=["newer", "damaged"]
+)
+def test_a_file_that_cannot_be_read_is_refused(
+    monkeypatch: pytest.MonkeyPatch, docs: Path, kind: str, old: str, new: str
+) -> None:
+    ask(monkeypatch, docs, FINE)
+    file = the_file(kind)
+    text, changes = re.subn(old, new, file.read_text(encoding="utf-8"), count=1)
+    assert changes == 1
+    file.write_text(text, encoding="utf-8")
+    shown = show()
+
+    assert (shown.exit_code, shown.stdout) == (1, "")
+    assert shown.stderr.startswith(f"Error: {file} is damaged, or was saved by another version")
+
+
+def test_a_history_with_a_gap_is_refused(monkeypatch: pytest.MonkeyPatch, docs: Path) -> None:
+    ask(monkeypatch, docs, FINE)
+    events = the_file("events.jsonl")
+    first, _, *rest = events.read_text(encoding="utf-8").splitlines()
+    events.write_text("\n".join([first, *rest]), encoding="utf-8")
+
+    assert show().stderr == "Error: Event sequence numbers must be consecutive, starting at 1.\n"
+
+
+def test_a_run_that_is_not_there_is_an_error(monkeypatch: pytest.MonkeyPatch, docs: Path) -> None:
+    assert "there are no saved runs in .data/runs" in show().stderr
+    ask(monkeypatch, docs, FINE)
+    missing = "01a2ba62-b893-7051-882f-e4069bced10f"
+
+    assert show(missing).stderr == f"Error: there is no saved run {missing} in .data/runs\n"
+    assert show("../secrets").exit_code == 2
+
+
+def test_control_codes_in_a_question_are_not_replayed(
+    monkeypatch: pytest.MonkeyPatch, docs: Path
+) -> None:
+    ask(monkeypatch, docs, FINE)
+    content = the_file("content.json")
+    text = content.read_text(encoding="utf-8").replace("pump pressure?", "pump\\u001b[2K?")
+    content.write_text(text, encoding="utf-8")
+
+    assert "Question: pump[2K?\n" in show().stdout

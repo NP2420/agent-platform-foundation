@@ -49,7 +49,14 @@ class _Handler(BaseHTTPRequestHandler):
         assert isinstance(self.server, FakeOllama)
         body = self.rfile.read(int(self.headers["Content-Length"]))
         self.server.chats.append(json.loads(body))
-        self._reply({"message": {"content": json.dumps(REPLY)}, "done_reason": "stop"})
+        self._reply(
+            {
+                "message": {"content": json.dumps(REPLY)},
+                "done_reason": "stop",
+                "eval_count": 120,
+                "eval_duration": 12_000_000_000,
+            }
+        )
 
     def _reply(self, body: object) -> None:
         content = json.dumps(body).encode()
@@ -124,6 +131,10 @@ def test_ask_goes_from_a_folder_straight_to_the_model_and_back(
     assert content.question == "What is the pump pressure?"
     assert content.answer is not None
     assert content.answer.text == "It is 350 bar."
+
+    again = run(sys.executable, "-c", program, "show", cwd=repo)
+    assert shown in again
+    assert again.endswith("     12.0 s  writing the answer, 120 tokens\n")
 
 
 def test_an_eval_run_goes_from_a_commit_to_a_scored_report(ollama: FakeOllama, repo: Path) -> None:

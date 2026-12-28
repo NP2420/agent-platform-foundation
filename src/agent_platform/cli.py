@@ -2,19 +2,45 @@
 
 import asyncio
 import unicodedata
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, NoReturn
+from uuid import UUID
 
 import httpx
 import typer
 from pydantic import ValidationError
 
-from agent_platform.adapters.run_files import NoRunFiles, RunFiles, delete_old_content
+from agent_platform.adapters.run_files import (
+    NoRunFiles,
+    RunFiles,
+    UnreadableRunError,
+    delete_old_content,
+    newest_run,
+    read_content,
+    read_events,
+)
 from agent_platform.adapters.system import SystemClock, Uuid7Factory
-from agent_platform.application.ports import ModelError
+from agent_platform.application.ports import ModelError, RunContent
 from agent_platform.application.recording import RecordedModel, RunLog, record_run
 from agent_platform.domain.answers import Answer, AnswerStatus
+from agent_platform.domain.events import (
+    BrokenHistoryError,
+    Event,
+    ModelCompleted,
+    ModelRequested,
+    replay,
+)
+from agent_platform.domain.ids import RunId
 from agent_platform.domain.passages import Passage
+from agent_platform.domain.runs import (
+    Active,
+    ErrorFailure,
+    Failed,
+    IllegalTransitionError,
+    Lifecycle,
+)
+from agent_platform.domain.timings import timings
 from agent_platform.models.ollama import OllamaModel
 from agent_platform.models.prompt import PROMPT_VERSION
 from agent_platform.retrieval.markdown import load_markdown
@@ -49,7 +75,7 @@ def _line(text: str) -> str:
     return " ".join(_safe(text).split())
 
 
-def _show(answer: Answer) -> None:
+def _print_answer(answer: Answer) -> None:
     if answer.status is AnswerStatus.DECLINED:
         typer.echo("The documents don't answer this.")
         if answer.text:
@@ -73,6 +99,51 @@ def _show(answer: Answer) -> None:
             typer.echo(_safe(f'  "{checked.quote.text}"'))
         else:
             typer.echo(_safe(f'\n  {checked.problem} (passage {number})\n  "{checked.quote.text}"'))
+
+
+def _print_run(events: Sequence[Event], state: Lifecycle, content: RunContent | None) -> None:
+    asked_at = events[0].recorded_at.astimezone()
+    typer.echo(f"Run {events[0].run_id}, {asked_at:%Y-%m-%d %H:%M}")
+    if content is None:
+        typer.echo("The question and answer are no longer saved.")
+    else:
+        typer.echo(f"Question: {_safe(content.question)}\n")
+        if content.answer is not None:
+            _print_answer(content.answer)
+
+    if isinstance(state, Active):
+        typer.echo("Not finished: it's still running, or it was cut short.")
+    elif isinstance(state, Failed) and isinstance(state.failure, ErrorFailure):
+        typer.echo(f"Failed: {_line(state.failure.error.message)}")
+
+    if content is not None and content.answer is not None and content.answer.passages:
+        typer.echo("\nPassages the model was given:")
+        for number, passage in enumerate(content.answer.passages, start=1):
+            typer.echo(f"  {number}. {_line(f'{passage.file} > {passage.heading}')}")
+    _print_times(events)
+
+
+def _print_times(events: Sequence[Event]) -> None:
+    took = timings(events)
+    typer.echo(f"\nTime: {_seconds(took.total_ms)}")
+    typer.echo(f"  {_seconds(took.search_ms)}  search")
+    for event in events:
+        if isinstance(event, ModelRequested) and took.model_ms is not None:
+            typer.echo(f"  {_seconds(took.model_ms)}  model, {_line(event.model)}")
+        if isinstance(event, ModelCompleted):
+            # The server may leave any of these out.
+            for name, ms, tokens in (
+                ("loading it", event.load_ms, None),
+                ("reading the prompt", event.prompt_ms, event.prompt_tokens),
+                ("writing the answer", event.answer_ms, event.answer_tokens),
+            ):
+                if ms is not None:
+                    count = "" if tokens is None else f", {tokens:,} tokens"
+                    typer.echo(f"    {_seconds(ms)}  {name}{count}")
+
+
+def _seconds(ms: int) -> str:
+    return f"{ms / 1_000:5.1f} s"
 
 
 def _load(folder: Path) -> list[Passage]:
@@ -104,6 +175,11 @@ def _skipped(name: Path, why: str) -> None:
 
 def _warn(text: str) -> None:
     typer.secho(text, fg="yellow", err=True)
+
+
+def _fail(text: str) -> NoReturn:
+    typer.secho(f"Error: {text}", fg="red", err=True)
+    raise typer.Exit(1)
 
 
 def _delete_old_content(clock: SystemClock) -> None:
@@ -148,9 +224,27 @@ def ask(
     try:
         answer = asyncio.run(run())
     except ModelError as exc:
-        typer.secho(f"Error: {exc}", fg="red", err=True)
-        raise typer.Exit(1) from exc
+        _fail(str(exc))
     finally:
         if files.problem is not None:
             _warn(f"This run wasn't fully saved: {files.problem}.")
-    _show(answer)
+    _print_answer(answer)
+
+
+@app.command()
+def show(
+    run_id: Annotated[UUID | None, typer.Argument(help="The newest run, if left out.")] = None,
+) -> None:
+    """Show a saved run: the question, the answer, what the model was given, and the times."""
+    wanted = newest_run(RUNS) if run_id is None else RunId(run_id)
+    if wanted is None:
+        _fail(f"there are no saved runs in {RUNS}, which is looked for in the current folder")
+    try:
+        events = read_events(RUNS, wanted)
+        state = replay(events)
+        content = read_content(RUNS, wanted)
+    except FileNotFoundError:
+        _fail(f"there is no saved run {wanted} in {RUNS}")
+    except (UnreadableRunError, BrokenHistoryError, IllegalTransitionError) as exc:
+        _fail(str(exc))
+    _print_run(events, state, content)

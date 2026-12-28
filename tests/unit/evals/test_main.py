@@ -6,7 +6,7 @@ import pytest
 import typer
 from typer.testing import CliRunner, Result
 
-from agent_platform.application.ports import ModelError
+from agent_platform.application.ports import ModelError, ModelReply
 from agent_platform.domain.answers import Draft
 from agent_platform.domain.evidence import Quote
 from agent_platform.domain.passages import Passage
@@ -27,9 +27,9 @@ CASE: dict[str, object] = {
 
 @pytest.fixture(autouse=True)
 def fakes(monkeypatch: pytest.MonkeyPatch) -> None:
-    async def draft(self: OllamaModel, question: str, passages: Sequence[Passage]) -> Draft:
+    async def draft(self: OllamaModel, question: str, passages: Sequence[Passage]) -> ModelReply:
         quote = Quote(passage=1, text="limit is 350 bar")
-        return Draft(answered=True, text="350 bar.", quotes=(quote,))
+        return ModelReply(draft=Draft(answered=True, text="350 bar.", quotes=(quote,)))
 
     async def digest(self: OllamaModel) -> str:
         return "abc"

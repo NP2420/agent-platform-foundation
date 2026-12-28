@@ -6,7 +6,7 @@ from typing import Any
 import httpx
 import pytest
 
-from agent_platform.application.ports import AnswerModel, ModelError
+from agent_platform.application.ports import AnswerModel, ModelError, ModelReply, ModelUsage
 from agent_platform.domain.answers import Draft
 from agent_platform.domain.evidence import Quote
 from agent_platform.domain.passages import Passage
@@ -23,8 +23,8 @@ DRAFT = {"quotes": [{"passage": 1, "text": "350 bar"}], "answered": True, "text"
 Handler = Callable[[httpx.Request], httpx.Response]
 
 
-def draft(handler: Handler, base_url: str = "http://ollama") -> Draft:
-    async def run() -> Draft:
+def draft(handler: Handler, base_url: str = "http://ollama") -> ModelReply:
+    async def run() -> ModelReply:
         transport = httpx.MockTransport(handler)
         async with httpx.AsyncClient(base_url=base_url, transport=transport) as client:
             model: AnswerModel = OllamaModel(client, "small-model")
@@ -50,9 +50,30 @@ def failing(error: Exception) -> Handler:
 
 
 def test_a_reply_becomes_a_draft() -> None:
-    assert draft(replying(DRAFT, done_reason="stop")) == Draft(
+    assert draft(replying(DRAFT, done_reason="stop")).draft == Draft(
         answered=True, text="350 bar.", quotes=(Quote(passage=1, text="350 bar"),)
     )
+
+
+def test_the_server_says_where_the_time_went() -> None:
+    reply = draft(
+        replying(
+            DRAFT,
+            load_duration=6_100_999_999,
+            prompt_eval_count=1_904,
+            prompt_eval_duration=2_249_000_000,
+            eval_count=120,
+            eval_duration=12_000_000_000,
+        )
+    )
+
+    assert reply.usage == ModelUsage(
+        load_ms=6_100, prompt_ms=2_249, prompt_tokens=1_904, answer_ms=12_000, answer_tokens=120
+    )
+
+
+def test_the_server_may_leave_the_times_out() -> None:
+    assert draft(replying(DRAFT)).usage == ModelUsage()
 
 
 def test_the_request_shows_the_model_numbered_passages_and_their_status() -> None:
@@ -94,8 +115,12 @@ def test_the_reply_format_asks_for_exactly_what_a_draft_holds() -> None:
         (replying('{"quotes": [', done_reason="length"), "ran out of room"),
         (replying("Sure! It is 350."), "requested format"),
         (replying(DRAFT | {"answered": "yes"}), "requested format"),
+        (replying(DRAFT, eval_duration=-1), "unexpected shape"),
     ],
-    ids=["down", "slow", "no-model", "error", "not-json", "cut-off", "prose", "wrong-type"],
+    ids=[
+        *("down", "slow", "no-model", "error", "not-json", "cut-off", "prose", "wrong-type"),
+        "time-below-zero",
+    ],
 )
 def test_every_failure_becomes_a_model_error(handler: Handler, message: str) -> None:
     with pytest.raises(ModelError, match=message):
