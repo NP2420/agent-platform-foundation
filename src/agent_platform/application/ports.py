@@ -27,18 +27,34 @@ class IdFactory(Protocol):
         ...
 
 
-class ModelError(Exception):
-    """The model gave no usable reply. The message is safe to show to a person, and to save."""
+class RunError(Exception):
+    """Something we expected could stop a run. The message is safe to show, and to save."""
 
     def __init__(
         self,
         message: str,
-        code: str = "model_failed",
+        code: str = "run_failed",
         error_class: ErrorClass = ErrorClass.INTERNAL,
     ) -> None:
         super().__init__(message)
         self.code = code
         self.error_class = error_class
+
+
+class ModelError(RunError):
+    """The model gave no usable reply."""
+
+
+class NothingToSearchError(RunError):
+    """The folder holds no text to search, so any answer would be untrue."""
+
+    def __init__(self) -> None:
+        super().__init__(
+            "nothing to search: found no text in .md files in the --docs folder "
+            "(hidden files and linked folders are skipped)",
+            "nothing_to_search",
+            ErrorClass.INVALID,
+        )
 
 
 class ModelUsage(DomainModel):

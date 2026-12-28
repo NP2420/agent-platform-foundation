@@ -183,7 +183,7 @@ def test_any_error_message_can_be_recorded(message: str) -> None:
     [ended] = [e for e in Recorded(ModelError(message)).store.events if isinstance(e, RunFailed)]
 
     assert isinstance(ended.failure, ErrorFailure)
-    assert ended.failure.error.message == (message[:1_024] or "model_failed")
+    assert ended.failure.error.message == (message[:1_024] or "run_failed")
 
 
 UNEXPECTED = ErrorDetails(
