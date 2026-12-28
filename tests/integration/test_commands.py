@@ -10,7 +10,12 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from pydantic import TypeAdapter
 
+from agent_platform.application.ports import RunContent
+from agent_platform.cli import RUNS
+from agent_platform.domain.events import Event, replay
+from agent_platform.domain.runs import Completed
 from agent_platform.evals.report import Run
 from agent_platform.evals.scoring import Outcome
 from agent_platform.models.prompt import REPLY_SCHEMA, SYSTEM_PROMPT
@@ -109,6 +114,17 @@ def test_ask_goes_from_a_folder_straight_to_the_model_and_back(
         "options": {"temperature": 0, "seed": 42, "num_ctx": 8192, "num_predict": 1000},
     }
 
+    [events_file] = (repo / RUNS).glob("*.events.jsonl")
+    [content_file] = (repo / RUNS).glob("*.content.json")
+    lines = events_file.read_bytes().splitlines()
+    events = [TypeAdapter[Event](Event).validate_json(line) for line in lines]
+    assert isinstance(replay(events), Completed)
+    content = RunContent.model_validate_json(content_file.read_bytes())
+    assert content.run_id == events[0].run_id
+    assert content.question == "What is the pump pressure?"
+    assert content.answer is not None
+    assert content.answer.text == "It is 350 bar."
+
 
 def test_an_eval_run_goes_from_a_commit_to_a_scored_report(ollama: FakeOllama, repo: Path) -> None:
     who = ("-c", "user.name=T", "-c", "user.email=t@example.com")
@@ -160,3 +176,4 @@ def test_an_eval_run_goes_from_a_commit_to_a_scored_report(ollama: FakeOllama, r
     assert outcomes == [Outcome.PASSED, Outcome.MISLED]
     [report] = (repo / "new" / "out").glob("*.md")
     assert "Wrong with no warning: 1." in report.read_text(encoding="utf-8")
+    assert not (repo / RUNS).exists()

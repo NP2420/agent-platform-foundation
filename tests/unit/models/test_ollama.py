@@ -10,6 +10,7 @@ from agent_platform.application.ports import AnswerModel, ModelError
 from agent_platform.domain.answers import Draft
 from agent_platform.domain.evidence import Quote
 from agent_platform.domain.passages import Passage
+from agent_platform.domain.runs import ErrorClass
 from agent_platform.models.ollama import OllamaModel
 from agent_platform.models.prompt import REPLY_SCHEMA
 
@@ -22,10 +23,10 @@ DRAFT = {"quotes": [{"passage": 1, "text": "350 bar"}], "answered": True, "text"
 Handler = Callable[[httpx.Request], httpx.Response]
 
 
-def draft(handler: Handler) -> Draft:
+def draft(handler: Handler, base_url: str = "http://ollama") -> Draft:
     async def run() -> Draft:
         transport = httpx.MockTransport(handler)
-        async with httpx.AsyncClient(base_url="http://ollama", transport=transport) as client:
+        async with httpx.AsyncClient(base_url=base_url, transport=transport) as client:
             model: AnswerModel = OllamaModel(client, "small-model")
             return await model.draft("What is the limit?", PASSAGES)
 
@@ -85,7 +86,7 @@ def test_the_reply_format_asks_for_exactly_what_a_draft_holds() -> None:
 @pytest.mark.parametrize(
     ("handler", "message"),
     [
-        (failing(httpx.ConnectError("refused")), "Can't reach Ollama at http://ollama"),
+        (failing(httpx.ConnectError("refused")), "Can't reach Ollama at ollama$"),
         (failing(httpx.ReadTimeout("slow")), "too long"),
         (returning(404), "ollama pull small-model"),
         (returning(500), "HTTP 500"),
@@ -99,6 +100,36 @@ def test_the_reply_format_asks_for_exactly_what_a_draft_holds() -> None:
 def test_every_failure_becomes_a_model_error(handler: Handler, message: str) -> None:
     with pytest.raises(ModelError, match=message):
         draft(handler)
+
+
+@pytest.mark.parametrize(
+    ("handler", "code", "error_class"),
+    [
+        (failing(httpx.ConnectError("refused")), "unreachable", ErrorClass.TRANSIENT),
+        (failing(httpx.ReadTimeout("slow")), "timeout", ErrorClass.PROVIDER_TIMEOUT),
+        (returning(404), "model_missing", ErrorClass.INVALID),
+        (returning(500), "server_error", ErrorClass.INTERNAL),
+        (replying("Sure!"), "bad_reply", ErrorClass.INTERNAL),
+        (replying("{", done_reason="length"), "answer_cut_off", ErrorClass.INTERNAL),
+    ],
+    ids=["down", "slow", "no-model", "error", "prose", "cut-off"],
+)
+def test_each_failure_has_a_code_to_save(
+    handler: Handler, code: str, error_class: ErrorClass
+) -> None:
+    with pytest.raises(ModelError) as caught:
+        draft(handler)
+
+    assert (caught.value.code, caught.value.error_class) == (code, error_class)
+
+
+def test_a_password_in_the_address_is_never_shown() -> None:
+    handler = failing(httpx.ConnectError("refused"))
+
+    with pytest.raises(ModelError) as caught:
+        draft(handler, base_url="http://me:secret@ollama:1234")
+
+    assert str(caught.value) == "Can't reach Ollama at ollama:1234"
 
 
 def digest(name: str) -> str:

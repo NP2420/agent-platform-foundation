@@ -9,6 +9,7 @@ from pydantic import BaseModel, ValidationError
 from agent_platform.application.ports import ModelError
 from agent_platform.domain.answers import Draft
 from agent_platform.domain.passages import Passage
+from agent_platform.domain.runs import ErrorClass
 from agent_platform.models.prompt import REPLY_SCHEMA, SYSTEM_PROMPT, user_message
 
 # Fixed sampling, so the same question gives the same answer.
@@ -52,11 +53,15 @@ class OllamaModel:
         }
         reply = await self._call("POST", "/api/chat", _Reply, request)
         if reply.done_reason == "length":
-            raise ModelError(f"{self._model} ran out of room before finishing its answer")
+            raise ModelError(
+                f"{self._model} ran out of room before finishing its answer", "answer_cut_off"
+            )
         try:
             return Draft.model_validate_json(reply.message.content)
         except ValidationError as exc:
-            raise ModelError(f"{self._model} didn't reply in the requested format") from exc
+            raise ModelError(
+                f"{self._model} didn't reply in the requested format", "bad_reply"
+            ) from exc
 
     async def digest(self) -> str:
         """Identifies the exact weights: a tag can point to new ones after a pull."""
@@ -65,10 +70,14 @@ class OllamaModel:
             # Ollama fills in ":latest" when a name has no tag.
             if tag.name in (self._model, f"{self._model}:latest"):
                 return tag.digest
-        raise ModelError(self._missing())
+        raise self._missing()
 
-    def _missing(self) -> str:
-        return f"Ollama doesn't have {self._model}; run: ollama pull {self._model}"
+    def _missing(self) -> ModelError:
+        return ModelError(
+            f"Ollama doesn't have {self._model}; run: ollama pull {self._model}",
+            "model_missing",
+            ErrorClass.INVALID,
+        )
 
     async def _call[T: BaseModel](
         self, method: str, path: str, shape: type[T], body: dict[str, Any] | None = None
@@ -79,11 +88,19 @@ class OllamaModel:
             return shape.model_validate_json(response.content)
         except httpx.HTTPStatusError as exc:
             if exc.response.status_code == 404:
-                raise ModelError(self._missing()) from exc
-            raise ModelError(f"Ollama returned HTTP {exc.response.status_code}") from exc
+                raise self._missing() from exc
+            raise ModelError(
+                f"Ollama returned HTTP {exc.response.status_code}", "server_error"
+            ) from exc
         except httpx.TimeoutException as exc:
-            raise ModelError("Ollama took too long to reply") from exc
+            raise ModelError(
+                "Ollama took too long to reply", "timeout", ErrorClass.PROVIDER_TIMEOUT
+            ) from exc
         except httpx.HTTPError as exc:
-            raise ModelError(f"Can't reach Ollama at {self._client.base_url}") from exc
+            # Only the host and port: an address can hold a password.
+            host = self._client.base_url.netloc.decode()
+            raise ModelError(
+                f"Can't reach Ollama at {host}", "unreachable", ErrorClass.TRANSIENT
+            ) from exc
         except ValidationError as exc:
-            raise ModelError("Ollama's reply had an unexpected shape") from exc
+            raise ModelError("Ollama's reply had an unexpected shape", "bad_reply") from exc

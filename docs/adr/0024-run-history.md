@@ -236,4 +236,11 @@ Until M2.1, events carry no content references or digests. The run ID links the 
 
 **Replay is stricter than the general rule.** Nothing in a run overlaps yet, so a model event is accepted only while the run is `RUNNING`. Late outcomes arrive with cancellation in step 4. Replay doesn't yet match each model reply to its request, because a run makes one call; that check arrives with the loop, also in step 4.
 
+**How a run is saved:**
+
+- The content file is written when the run starts, with the question alone, and again with the answer. A run that fails or is cut short keeps its question.
+- An `UNVERIFIED` answer ends as `answered`, because the person was shown one. The status is in the content file.
+- If a file can't be written, the answer still appears, with a warning, and nothing more is saved for that run. Writing on would leave a gap in its history.
+- A content file's age is the time since it was last written.
+
 **Kept from the start,** because saved events stay until the owner deletes them: a version on every event, a saved example of each type that must keep loading, and refusal of versions newer than the code.
