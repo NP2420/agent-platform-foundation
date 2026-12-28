@@ -102,68 +102,29 @@ class IllegalTransitionError(Exception):
 
 
 NEXT_STATES: Mapping[RunStatus, frozenset[RunStatus]] = {
-    RunStatus.QUEUED: frozenset(
-        {
-            RunStatus.RUNNING,
-            RunStatus.CANCELLED,
-            RunStatus.FAILED,
-        }
-    ),
-    RunStatus.RUNNING: frozenset(
-        {
-            RunStatus.CANCELLING,
-            RunStatus.COMPLETED,
-            RunStatus.FAILED,
-        }
-    ),
-    RunStatus.CANCELLING: frozenset(
-        {
-            RunStatus.CANCELLED,
-            RunStatus.FAILED,
-        }
-    ),
+    RunStatus.QUEUED: frozenset({RunStatus.RUNNING, RunStatus.CANCELLED, RunStatus.FAILED}),
+    RunStatus.RUNNING: frozenset({RunStatus.CANCELLING, RunStatus.COMPLETED, RunStatus.FAILED}),
+    RunStatus.CANCELLING: frozenset({RunStatus.CANCELLED, RunStatus.FAILED}),
     RunStatus.COMPLETED: frozenset(),
     RunStatus.FAILED: frozenset(),
     RunStatus.CANCELLED: frozenset(),
 }
 
-
+# One entry for each state above that can fail.
 FAILURE_REASONS: Mapping[RunStatus, frozenset[FailureReason]] = {
     # A queued run has spent nothing, so it can't run out of budget.
-    RunStatus.QUEUED: frozenset(
-        {
-            FailureReason.DEADLINE_EXCEEDED,
-            FailureReason.ERROR,
-        }
-    ),
+    RunStatus.QUEUED: frozenset({FailureReason.ERROR, FailureReason.DEADLINE_EXCEEDED}),
     RunStatus.RUNNING: frozenset(
-        {
-            FailureReason.ERROR,
-            FailureReason.DEADLINE_EXCEEDED,
-            FailureReason.BUDGET_EXHAUSTED,
-        }
+        {FailureReason.ERROR, FailureReason.DEADLINE_EXCEEDED, FailureReason.BUDGET_EXHAUSTED}
     ),
-    RunStatus.CANCELLING: frozenset(
-        {
-            FailureReason.ERROR,
-        }
-    ),
+    RunStatus.CANCELLING: frozenset({FailureReason.ERROR}),
 }
 
 
 def transition(current: Lifecycle, new: Lifecycle) -> Lifecycle:
     """The new state, if the run may move to it. Raises IllegalTransitionError if not."""
-
     if new.status not in NEXT_STATES[current.status]:
         raise IllegalTransitionError(current, new)
-
-    if isinstance(new, Failed):
-        allowed_reasons = FAILURE_REASONS.get(
-            current.status,
-            frozenset(),
-        )
-
-        if new.failure.reason not in allowed_reasons:
-            raise IllegalTransitionError(current, new)
-
+    if isinstance(new, Failed) and new.failure.reason not in FAILURE_REASONS[current.status]:
+        raise IllegalTransitionError(current, new)
     return new

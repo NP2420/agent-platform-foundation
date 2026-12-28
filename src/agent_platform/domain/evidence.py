@@ -43,21 +43,13 @@ def quote_problem(quote: Quote, passages: Sequence[Passage]) -> QuoteProblem | N
     if quote.passage < 1 or quote.passage > len(passages):
         return QuoteProblem.UNKNOWN_PASSAGE
 
-    passage = passages[quote.passage - 1]
-
-    parts = re.split(r"\.\.\.|…", quote.text)
-
-    quote_parts = [_words(part) for part in parts]
-    source = _words(passage.text)
-
-    quote_parts = [part for part in quote_parts if part]
-
-    if not quote_parts:
+    parts = [words for part in re.split(r"\.\.\.|…", quote.text) if (words := _words(part))]
+    if not parts:
         return QuoteProblem.EMPTY
 
+    source = _words(passages[quote.passage - 1].text)
     position = 0
-
-    for part in quote_parts:
+    for part in parts:
         for i in range(position, len(source) - len(part) + 1):
             if source[i : i + len(part)] == part:
                 position = i + len(part)

@@ -1,6 +1,7 @@
 """Decides whether an answer is good, and which part failed when it isn't."""
 
 import re
+from collections.abc import Sequence
 from enum import StrEnum
 
 from agent_platform.domain.answers import Answer, AnswerStatus
@@ -49,73 +50,39 @@ def mentions(text: str, phrase: str) -> bool:
     )
 
 
-def _satisfies_groups(
-    groups: tuple[tuple[str, ...], ...],
-    candidates: tuple[str, ...],
-) -> bool:
-    return all(
-        any(mentions(candidate, phrase) for candidate in candidates for phrase in group)
-        for group in groups
-    )
-
-
-def _sources_found(
-    groups: tuple[tuple[str, ...], ...],
-    sections: tuple[str, ...],
-) -> bool:
-    return all(any(source in sections for source in group) for group in groups)
+def _sources_in(case: Case, sections: Sequence[str]) -> bool:
+    """Whether each fact's source is there. Any one source of a group will do."""
+    return all(any(source in sections for source in group) for group in case.sources)
 
 
 def score(case: Case, answer: Answer) -> Score:
     declined = answer.status == AnswerStatus.DECLINED
-
     if not case.should_answer:
-        return Score(
-            behaved=declined,
-            found=None,
-            cited=None,
-            correct=None,
-        )
+        return Score(behaved=declined, found=None, cited=None, correct=None)
 
-    passage_sections = tuple(section_name(passage) for passage in answer.passages)
-
-    found = _sources_found(case.sources, passage_sections)
-
+    found = _sources_in(case, [section_name(passage) for passage in answer.passages])
     if declined:
-        return Score(
-            behaved=False,
-            found=found,
-            cited=None,
-            correct=None,
-        )
+        return Score(behaved=False, found=found, cited=None, correct=None)
 
-    cited_sections = tuple(
+    cited = [
         section_name(answer.passages[checked.quote.passage - 1])
         for checked in answer.quotes
-        if checked.problem is None and 1 <= checked.quote.passage <= len(answer.passages)
-    )
-
-    cited = _sources_found(case.sources, cited_sections)
-    correct = _satisfies_groups(case.facts, (answer.text,))
-
+        if checked.problem is None
+    ]
     return Score(
         behaved=True,
         found=found,
-        cited=cited,
-        correct=correct,
+        cited=_sources_in(case, cited),
+        correct=all(any(mentions(answer.text, fact) for fact in group) for group in case.facts),
     )
 
 
 def outcome(result: Score, answer: Answer) -> Outcome:
     if answer.status == AnswerStatus.UNVERIFIED:
         return Outcome.WARNED
-
     if answer.status == AnswerStatus.DECLINED:
-        return Outcome.DECLINED if result.behaved is False else Outcome.PASSED
+        return Outcome.PASSED if result.behaved else Outcome.DECLINED
 
-    if any(
-        check is False for check in (result.behaved, result.found, result.cited, result.correct)
-    ):
-        return Outcome.MISLED
-
-    return Outcome.PASSED
+    # A check that doesn't apply is None, which isn't a failure.
+    checks = (result.behaved, result.found, result.cited, result.correct)
+    return Outcome.MISLED if False in checks else Outcome.PASSED
