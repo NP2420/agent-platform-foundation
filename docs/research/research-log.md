@@ -138,3 +138,12 @@ Sources checked 2026-12-19, comparing the whole agent stack with current practic
 ### 2026-12-28: A bigger local model
 
 `qwen3:8b` passed 31 of 40, against 29 for the 4B default: 5 fixed and 3 broken, where the rule needed 10 fixed. It was wrong with no warning 8 times, against 4, and took 16.3 s per question at the median, against 4.3 s. The 4B model stays. Search missed the needed sections for 5 of the 9 questions the 8B model failed, which a bigger model can't fix.
+
+### 2026-12-28: The owner's marks against the scoring code
+
+The owner marked the 31 answers `qwen3:4b-q4_K_M` gave to the answerable questions on 2026-12-26 ([marks](../../evals/repo-docs/marks.jsonl)): 23 right, 2 incomplete, 4 wrong, and 2 that only said the answer couldn't be found.
+
+- **The four answers the code called wrong with no warning** in that run were 3 wrong and 1 incomplete. None was right.
+- **Of the four the code warned about,** 2 were right, 1 was incomplete, and 1 was wrong. Correcting passage numbers has since cleared the two right ones.
+- **The code was too strict on three.** It counted `classifier-blocking`, `firewall-port`, and `model-fallback` as declined, because the model set `answered` to false. Their text corrects the question's false assumption, and the owner marked them right. Fixing how the model fills in the form could be worth up to 3 more cases.
+- **Limits:** one person marked them, and 10 of the 31 were discussed with the assistant before they were settled.
