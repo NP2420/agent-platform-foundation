@@ -9,17 +9,22 @@ import httpx
 import typer
 from pydantic import ValidationError
 
-from agent_platform.application.answering import answer_question
+from agent_platform.adapters.run_files import NoRunFiles, RunFiles, delete_old_content
+from agent_platform.adapters.system import SystemClock, Uuid7Factory
 from agent_platform.application.ports import ModelError
+from agent_platform.application.recording import RecordedModel, RunLog, record_run
 from agent_platform.domain.answers import Answer, AnswerStatus
 from agent_platform.domain.passages import Passage
 from agent_platform.models.ollama import OllamaModel
+from agent_platform.models.prompt import PROMPT_VERSION
 from agent_platform.retrieval.markdown import load_markdown
 
 app = typer.Typer(no_args_is_help=True)
 
 # Search and the prompt are sized for a question, not a pasted document.
 MAX_QUESTION = 2_000
+MAX_MODEL_NAME = 200
+RUNS = Path(".data/runs")
 _DIRECTION_MARKS = frozenset("\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
 
 
@@ -94,7 +99,18 @@ def _load(folder: Path) -> list[Passage]:
 
 
 def _skipped(name: Path, why: str) -> None:
-    typer.secho(f"Skipped {_line(name.as_posix())}: {why}.", fg="yellow", err=True)
+    _warn(f"Skipped {_line(name.as_posix())}: {why}.")
+
+
+def _warn(text: str) -> None:
+    typer.secho(text, fg="yellow", err=True)
+
+
+def _delete_old_content(clock: SystemClock) -> None:
+    try:
+        delete_old_content(RUNS, clock.now())
+    except OSError as exc:
+        _warn(f"Couldn't delete old questions in {RUNS}: {exc.strerror}.")
 
 
 @app.command()
@@ -105,21 +121,36 @@ def ask(
     ] = Path("docs"),
     model: Annotated[str, typer.Option(envvar="AGENT_MODEL")] = "qwen3:4b-q4_K_M",
     ollama_url: Annotated[str, typer.Option(envvar="OLLAMA_BASE_URL")] = "http://127.0.0.1:11434",
+    save: Annotated[
+        bool, typer.Option(help=f"Keep the question and answer in {RUNS} for 90 days.")
+    ] = True,
 ) -> None:
     """Answer one question from the documents in a folder."""
     if len(question) > MAX_QUESTION:
         raise typer.BadParameter(f"keep the question to {MAX_QUESTION:,} characters")
+    if any(unicodedata.category(c) == "Cs" for c in question):
+        raise typer.BadParameter("the question has characters that aren't readable text")
+    if not 0 < len(model) <= MAX_MODEL_NAME:
+        raise typer.BadParameter(f"a model name has 1 to {MAX_MODEL_NAME} characters")
+
+    clock = SystemClock()
+    _delete_old_content(clock)
+    files = RunFiles(RUNS) if save else NoRunFiles()
+    log = RunLog(files, clock, Uuid7Factory())
 
     async def run() -> Answer:
-        passages = _load(docs)
         # The first call also loads the model into memory. Proxy settings are ignored, so
         # documents only ever go to the address given.
         async with httpx.AsyncClient(base_url=ollama_url, timeout=180, trust_env=False) as client:
-            return await answer_question(question, passages, OllamaModel(client, model))
+            recorded = RecordedModel(OllamaModel(client, model), log, model, PROMPT_VERSION)
+            return await record_run(question, lambda: _load(docs), recorded, log)
 
     try:
         answer = asyncio.run(run())
     except ModelError as exc:
         typer.secho(f"Error: {exc}", fg="red", err=True)
         raise typer.Exit(1) from exc
+    finally:
+        if files.problem is not None:
+            _warn(f"This run wasn't fully saved: {files.problem}.")
     _show(answer)

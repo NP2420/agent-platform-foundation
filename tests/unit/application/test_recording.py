@@ -1,0 +1,191 @@
+import asyncio
+from collections.abc import Callable, Sequence
+from datetime import timedelta
+
+import pytest
+from fakes import FakeClock, SequentialIds
+
+from agent_platform.application.ports import ModelError, RunContent
+from agent_platform.application.recording import RecordedModel, RunLog, record_run
+from agent_platform.domain.answers import Answer, AnswerStatus, Draft
+from agent_platform.domain.events import (
+    Event,
+    ModelCompleted,
+    ModelFailed,
+    ModelRequested,
+    RunFailed,
+    replay,
+)
+from agent_platform.domain.evidence import Quote
+from agent_platform.domain.passages import Passage
+from agent_platform.domain.runs import (
+    Active,
+    Completed,
+    ErrorClass,
+    ErrorDetails,
+    ErrorFailure,
+    Failed,
+    Outcome,
+    RunStatus,
+)
+
+QUESTION = "pump pressure?"
+PUMP = Passage(file="a.md", heading="H", status=None, text="Pump pressure is 350 bar.")
+REAL = Quote(passage=1, text="pressure is 350 bar")
+INVENTED = Quote(passage=1, text="pressure is 900 bar")
+
+
+class MemoryStore:
+    """Keeps everything it's given, in order."""
+
+    def __init__(self) -> None:
+        self.kept: list[Event | RunContent] = []
+
+    def add_event(self, event: Event) -> None:
+        self.kept.append(event)
+
+    def save_content(self, content: RunContent) -> None:
+        self.kept.append(content)
+
+    @property
+    def events(self) -> list[Event]:
+        return [item for item in self.kept if not isinstance(item, RunContent)]
+
+    @property
+    def content(self) -> RunContent:
+        return [item for item in self.kept if isinstance(item, RunContent)][-1]
+
+
+class Model:
+    """Takes 4 seconds, then gives this reply or error."""
+
+    def __init__(self, reply: Draft | BaseException, clock: FakeClock, store: MemoryStore) -> None:
+        self._reply = reply
+        self._clock = clock
+        self._store = store
+        self.kept_before_the_call: list[str] = []
+
+    async def draft(self, question: str, passages: Sequence[Passage]) -> Draft:
+        self.kept_before_the_call = [event.type for event in self._store.events]
+        self._clock.advance(timedelta(seconds=4))
+        if isinstance(self._reply, BaseException):
+            raise self._reply
+        return self._reply
+
+
+class Recorded:
+    """One recorded run: what it kept, and the answer or error it gave."""
+
+    def __init__(
+        self,
+        reply: Draft | BaseException,
+        load: Callable[[], Sequence[Passage]] = lambda: [PUMP],
+    ) -> None:
+        self.store = MemoryStore()
+        self.clock = FakeClock()
+        self.model = Model(reply, self.clock, self.store)
+        self.log = RunLog(self.store, self.clock, SequentialIds())
+        self.answer: Answer | None = None
+        self.error: BaseException | None = None
+        model = RecordedModel(self.model, self.log, "small:4b", "abc123")
+        try:
+            self.answer = asyncio.run(record_run(QUESTION, load, model, self.log))
+        except (ModelError, RuntimeError) as exc:
+            self.error = exc
+
+    @property
+    def types(self) -> list[str]:
+        return [event.type for event in self.store.events]
+
+
+ANSWERED = Draft(answered=True, text="350 bar.", quotes=(REAL,))
+
+
+def test_an_answered_run_leaves_its_whole_history() -> None:
+    run = Recorded(ANSWERED)
+
+    assert run.types == [
+        "run.accepted",
+        "run.started",
+        "model.requested",
+        "model.completed",
+        "run.completed",
+    ]
+    assert replay(run.store.events) == Completed(outcome=Outcome.ANSWERED)
+    assert {event.run_id for event in run.store.events} == {run.log.run_id}
+
+
+def test_the_question_and_answer_are_kept_apart_from_the_events() -> None:
+    run = Recorded(ANSWERED)
+
+    assert run.answer is not None
+    assert run.answer.status is AnswerStatus.ANSWERED
+    assert run.store.content == RunContent(
+        run_id=run.log.run_id, question=QUESTION, answer=run.answer
+    )
+    saved = "".join(event.model_dump_json() for event in run.store.events).lower()
+    assert "pump" not in saved
+    assert "350" not in saved
+
+
+def test_the_model_call_is_recorded_before_it_is_made() -> None:
+    run = Recorded(ANSWERED)
+    [asked] = [e for e in run.store.events if isinstance(e, ModelRequested)]
+    [replied] = [e for e in run.store.events if isinstance(e, ModelCompleted)]
+
+    assert run.model.kept_before_the_call == ["run.accepted", "run.started", "model.requested"]
+    assert (asked.model, asked.prompt_version, asked.passages) == ("small:4b", "abc123", 1)
+    assert replied.attempt_id == asked.attempt_id
+    assert replied.recorded_at - asked.recorded_at == timedelta(seconds=4)
+
+
+@pytest.mark.parametrize(
+    ("reply", "outcome"),
+    [
+        (Draft(answered=False, text="", quotes=()), Outcome.ABSTAINED),
+        # The person was shown an answer, with a warning.
+        (Draft(answered=True, text="900 bar.", quotes=(INVENTED,)), Outcome.ANSWERED),
+    ],
+    ids=["declined", "unverified"],
+)
+def test_the_outcome_says_whether_there_was_an_answer(reply: Draft, outcome: Outcome) -> None:
+    assert replay(Recorded(reply).store.events) == Completed(outcome=outcome)
+
+
+def test_a_run_that_never_needs_the_model_says_so() -> None:
+    run = Recorded(ANSWERED, load=lambda: [])
+
+    assert run.types == ["run.accepted", "run.started", "run.completed"]
+    assert replay(run.store.events) == Completed(outcome=Outcome.ABSTAINED)
+
+
+def test_a_model_failure_ends_the_run_and_still_reaches_the_caller() -> None:
+    error = ModelError("Can't reach Ollama", "unreachable", ErrorClass.TRANSIENT)
+    run = Recorded(error)
+    details = ErrorDetails(
+        error_class=ErrorClass.TRANSIENT, code="unreachable", message="Can't reach Ollama"
+    )
+
+    assert run.error is error
+    assert run.types[2:] == ["model.requested", "model.failed", "run.failed"]
+    [failed] = [e for e in run.store.events if isinstance(e, ModelFailed)]
+    assert failed.error == details
+    assert replay(run.store.events) == Failed(failure=ErrorFailure(error=details))
+    assert run.store.content == RunContent(run_id=run.log.run_id, question=QUESTION)
+
+
+@pytest.mark.parametrize("message", ["", "x" * 5_000], ids=["empty", "long"])
+def test_any_error_message_can_be_recorded(message: str) -> None:
+    [ended] = [e for e in Recorded(ModelError(message)).store.events if isinstance(e, RunFailed)]
+
+    assert isinstance(ended.failure, ErrorFailure)
+    assert ended.failure.error.message == (message[:1_024] or "model_failed")
+
+
+def test_a_crash_during_the_call_leaves_the_question_and_an_unfinished_history() -> None:
+    run = Recorded(RuntimeError("a bug"))
+
+    assert isinstance(run.error, RuntimeError)
+    assert run.types == ["run.accepted", "run.started", "model.requested"]
+    assert replay(run.store.events) == Active(status=RunStatus.RUNNING)
+    assert run.store.content.question == QUESTION

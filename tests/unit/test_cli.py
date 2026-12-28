@@ -1,3 +1,4 @@
+import os
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -5,7 +6,7 @@ import pytest
 from typer.testing import CliRunner, Result
 
 from agent_platform.application.ports import ModelError
-from agent_platform.cli import MAX_QUESTION, app
+from agent_platform.cli import MAX_MODEL_NAME, MAX_QUESTION, RUNS, app
 from agent_platform.domain.answers import Draft
 from agent_platform.domain.evidence import Quote
 from agent_platform.domain.passages import Passage
@@ -15,20 +16,28 @@ REAL = Quote(passage=1, text="pressure is 350 bar")
 INVENTED = Quote(passage=1, text="pressure is 900 bar")
 
 
+@pytest.fixture(autouse=True)
+def elsewhere(tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Runs are saved under the current folder, so tests must not run in the project's."""
+    monkeypatch.chdir(tmp_path_factory.mktemp("cwd"))
+
+
 @pytest.fixture
 def docs(tmp_path: Path) -> Path:
     (tmp_path / "pump.md").write_text("# Limits\nPump pressure is 350 bar.\n", encoding="utf-8")
     return tmp_path
 
 
-def ask(monkeypatch: pytest.MonkeyPatch, docs: Path, reply: Draft | ModelError) -> Result:
+def ask(
+    monkeypatch: pytest.MonkeyPatch, docs: Path, reply: Draft | ModelError, *options: str
+) -> Result:
     async def draft(self: OllamaModel, question: str, passages: Sequence[Passage]) -> Draft:
         if isinstance(reply, ModelError):
             raise reply
         return reply
 
     monkeypatch.setattr(OllamaModel, "draft", draft)
-    return CliRunner().invoke(app, ["ask", "pump pressure?", "--docs", str(docs)])
+    return CliRunner().invoke(app, ["ask", "pump pressure?", "--docs", str(docs), *options])
 
 
 def test_an_answer_is_shown_with_its_source(monkeypatch: pytest.MonkeyPatch, docs: Path) -> None:
@@ -144,3 +153,77 @@ def test_a_pasted_document_is_not_a_question(docs: Path) -> None:
 
     assert result.exit_code == 2
     assert "2,000 characters" in result.stderr
+
+
+def saved() -> list[str]:
+    """The endings of the saved files' names, without the run ID."""
+    return sorted(file.name.partition(".")[2] for file in RUNS.glob("[!.]*"))
+
+
+FINE = Draft(answered=True, text="350 bar.", quotes=(REAL,))
+
+
+def test_a_run_is_saved_unless_told_not_to(monkeypatch: pytest.MonkeyPatch, docs: Path) -> None:
+    unsaved = ask(monkeypatch, docs, FINE, "--no-save")
+    assert not RUNS.exists()
+
+    shown = ask(monkeypatch, docs, FINE)
+    assert saved() == ["content.json", "events.jsonl"]
+    assert (shown.stdout, shown.stderr) == (unsaved.stdout, unsaved.stderr)
+
+
+def test_a_failed_run_is_saved_too(monkeypatch: pytest.MonkeyPatch, docs: Path) -> None:
+    ask(monkeypatch, docs, ModelError("Can't reach Ollama"))
+
+    [events] = RUNS.glob("*.events.jsonl")
+    assert '"type":"run.failed"' in events.read_text(encoding="utf-8").splitlines()[-1]
+
+
+@pytest.mark.parametrize("option", ["--save", "--no-save"])
+def test_old_questions_are_deleted_at_the_start(
+    monkeypatch: pytest.MonkeyPatch, docs: Path, option: str
+) -> None:
+    RUNS.mkdir(parents=True)
+    old = RUNS / "old.content.json"
+    old.touch()
+    os.utime(old, times=(0, 0))
+    ask(monkeypatch, docs, FINE, option)
+
+    assert not old.exists()
+
+
+def test_the_answer_still_arrives_when_it_cannot_be_saved(
+    monkeypatch: pytest.MonkeyPatch, docs: Path
+) -> None:
+    RUNS.parent.touch()
+    result = ask(monkeypatch, docs, FINE)
+
+    assert result.exit_code == 0
+    assert result.stdout.startswith("350 bar.")
+    assert result.stderr == "This run wasn't fully saved: Not a directory.\n"
+
+
+def test_an_old_question_that_cannot_be_deleted_is_mentioned(
+    monkeypatch: pytest.MonkeyPatch, docs: Path
+) -> None:
+    stuck = RUNS / "stuck.content.json"
+    stuck.mkdir(parents=True)
+    os.utime(stuck, times=(0, 0))
+    result = ask(monkeypatch, docs, FINE)
+
+    assert result.stdout.startswith("350 bar.")
+    assert result.stderr == "Couldn't delete old questions in .data/runs: Is a directory.\n"
+
+
+@pytest.mark.parametrize("name", ["", "m" * (MAX_MODEL_NAME + 1)], ids=["empty", "long"])
+def test_a_model_name_has_a_sensible_length(
+    monkeypatch: pytest.MonkeyPatch, docs: Path, name: str
+) -> None:
+    assert ask(monkeypatch, docs, FINE, "--model", name).exit_code == 2
+
+
+def test_a_question_with_broken_characters_is_refused(docs: Path) -> None:
+    result = CliRunner().invoke(app, ["ask", "caf\udce9", "--docs", str(docs)])
+
+    assert result.exit_code == 2
+    assert not RUNS.exists()
