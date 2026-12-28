@@ -95,7 +95,7 @@ If a tool can check a rule, a tool does. Each rule names its check, and a check 
 **Treat the model like a stranger.** Check what a model says before showing it, saving it or acting on it.
 
 - Why: the model reads documents, and a document can tell it what to say.
-- Check: tests where the model sends control codes. Planned: where it fakes our own headings.
+- Check: tests where the model sends control codes, or fakes our own headings.
 - Sources: [Improper output handling, LLM10:2026](https://genai.owasp.org/llm2026/llm102026-improper-output-handling/).
 
 **Test the thing you ship.** The eval runs the same code a person runs.

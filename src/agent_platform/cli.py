@@ -72,7 +72,7 @@ def _safe(text: str) -> str:
     return "".join(
         c
         for c in text
-        if c in "\n\t"
+        if c == "\t"
         # Control codes, broken characters, and marks that reverse the reading direction.
         or (unicodedata.category(c) not in ("Cc", "Cs") and c not in _DIRECTION_MARKS)
     )
@@ -80,7 +80,7 @@ def _safe(text: str) -> str:
 
 def _line(text: str) -> str:
     """A name from a file, kept to one line so it can't pass for our own output."""
-    return " ".join(_safe(text).split())
+    return _safe(" ".join(text.split()))
 
 
 def _heading(text: str) -> None:
@@ -88,24 +88,40 @@ def _heading(text: str) -> None:
 
 
 def _indented(text: str, by: int, first: str = "") -> None:
-    """Prints text to the right of the margin, on every line a narrow terminal wraps it to."""
+    """Prints one line of text to the right of the margin, wrapped to fit the terminal."""
     # Unwrapped when the output goes to a file or another program.
-    width = shutil.get_terminal_size(fallback=(sys.maxsize, 0)).columns
+    columns = shutil.get_terminal_size(fallback=(sys.maxsize, 0)).columns
+    by = min(by, columns // 2)
+    # Chinese letters and many symbols fill two columns, and textwrap counts one.
+    wide = sum(unicodedata.east_asian_width(c) in "WF" for c in text)
+    width = by + max(columns - by - wide, (columns - by) // 2)
     typer.echo(
         textwrap.fill(
-            _line(text),
-            width=max(width, by + 20),
+            text,
+            width=width,
             initial_indent=first.ljust(by),
             subsequent_indent=" " * by,
+            # Keeps a path, an address, or an option such as --no-save whole.
+            break_on_hyphens=False,
         )
     )
+
+
+def _print_theirs(text: str) -> None:
+    """Prints a model's or a person's own words.
+
+    In a terminal only our headings start at the margin, so nothing in here can pass for one.
+    """
+    for line in text.splitlines():
+        words = _safe(line).expandtabs()
+        own_indent = len(words) - len(words.lstrip(" "))
+        _indented(words.lstrip(" "), by=2 + own_indent)
 
 
 def _print_answer(answer: Answer) -> None:
     if answer.status is AnswerStatus.DECLINED:
         typer.echo("The documents don't answer this.")
-        if answer.text:
-            typer.echo(_safe(answer.text))
+        _print_theirs(answer.text)
         return
 
     if answer.status is AnswerStatus.UNVERIFIED:
@@ -114,18 +130,18 @@ def _print_answer(answer: Answer) -> None:
             fg="yellow",
             bold=True,
         )
-    typer.echo(_safe(answer.text))
+    _print_theirs(answer.text)
     if answer.quotes:
         _heading("QUOTES")
     for checked in answer.quotes:
         number = f"  [{checked.quote.passage}]"
-        words = f'"{checked.quote.text}"'
+        words = _line(f'"{checked.quote.text}"')
         if checked.problem is None:
             source = answer.passages[checked.quote.passage - 1]
-            _indented(f"{source.file} > {source.heading}", by=6, first=number)
+            _indented(_line(f"{source.file} > {source.heading}"), by=6, first=number)
             _indented(words, by=6)
             if source.status:
-                _indented(f"Document status: {source.status}", by=6)
+                _indented(_line(f"Document status: {source.status}"), by=6)
         else:
             _indented(f"NOT VERIFIED: {_PROBLEMS[checked.problem]}", by=6, first=number)
             _indented(words, by=6)
@@ -137,7 +153,7 @@ def _print_run(events: Sequence[Event], state: Lifecycle, content: RunContent | 
         typer.echo("The question and answer are no longer saved.")
     else:
         typer.secho("QUESTION", fg="cyan", bold=True)
-        typer.echo(_safe(content.question))
+        _print_theirs(content.question)
     if answer is not None:
         _heading("ANSWER")
         _print_answer(answer)
@@ -154,7 +170,9 @@ def _print_run(events: Sequence[Event], state: Lifecycle, content: RunContent | 
         quoted = {checked.quote.passage for checked in answer.quotes if checked.problem is None}
         for number, passage in enumerate(answer.passages, start=1):
             mark = " (quoted)" if number in quoted else ""
-            _indented(f"{passage.file} > {passage.heading}{mark}", by=6, first=f"  [{number}]")
+            _indented(
+                _line(f"{passage.file} > {passage.heading}{mark}"), by=6, first=f"  [{number}]"
+            )
     _print_times(events)
 
     # The computer's own time zone, which WSL can have set differently from Windows.

@@ -108,7 +108,7 @@ def test_ask_goes_from_a_folder_straight_to_the_model_and_back(
     )
 
     assert shown == (
-        'It is 350 bar.\n\nQUOTES\n  [1] pump.md > Limits\n      "pressure is 350 bar"\n'
+        '  It is 350 bar.\n\nQUOTES\n  [1] pump.md > Limits\n      "pressure is 350 bar"\n'
     )
     [chat] = ollama.chats
     system, user = chat.pop("messages")

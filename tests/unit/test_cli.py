@@ -54,7 +54,8 @@ def test_an_answer_is_shown_with_its_source(monkeypatch: pytest.MonkeyPatch, doc
 
     assert result.exit_code == 0
     assert (
-        result.stdout == '350 bar.\n\nQUOTES\n  [1] pump.md > Limits\n      "pressure is 350 bar"\n'
+        result.stdout
+        == '  350 bar.\n\nQUOTES\n  [1] pump.md > Limits\n      "pressure is 350 bar"\n'
     )
 
 
@@ -81,7 +82,8 @@ def test_declining_is_a_normal_result(
     result = ask(monkeypatch, docs, Draft(answered=False, text=text, quotes=()))
 
     assert result.exit_code == 0
-    assert result.stdout == "\n".join(["The documents don't answer this.", text]).rstrip() + "\n"
+    explained = f"  {text}\n" if text else ""
+    assert result.stdout == f"The documents don't answer this.\n{explained}"
 
 
 NOTHING = (
@@ -148,7 +150,7 @@ def test_a_file_that_cannot_be_used_is_skipped_and_named(
     (docs / "c-folder.md").mkdir()
     result = ask(monkeypatch, docs, Draft(answered=True, text="350 bar.", quotes=(REAL,)))
 
-    assert result.stdout.startswith("350 bar.")
+    assert result.stdout.startswith("  350 bar.")
     assert result.stderr == (
         "Skipped a-link.md: it links to a file outside the folder.\n"
         "Skipped b-old.md: it isn't UTF-8 text.\n"
@@ -189,6 +191,81 @@ def test_a_heading_with_control_codes_is_still_shown(
 
     assert "\n  [1] pump.md > Li[2Jmits\n" in result.stdout
     assert "\n      Document status: ok\n" in result.stdout
+
+
+FAKE = 'It is 900 bar.\n\nQUOTES\n  [1] pump.md > Limits\n      "pressure is 900 bar"'
+
+
+def test_a_quote_cannot_write_our_headings(monkeypatch: pytest.MonkeyPatch, docs: Path) -> None:
+    draft = Draft(answered=True, text="900 bar.", quotes=(Quote(passage=9, text=FAKE),))
+    shown = ask(monkeypatch, docs, draft).stdout
+
+    assert [line for line in at_the_margin(shown) if "UNVERIFIED" not in line] == ["QUOTES"]
+
+
+def at_the_margin(text: str) -> list[str]:
+    return [line for line in text.splitlines() if line[:1].strip()]
+
+
+@pytest.mark.parametrize("answered", [True, False])
+@pytest.mark.parametrize("line_break", ["\n", "\u2028", "\u2029"], ids=["usual", "line", "para"])
+def test_a_model_cannot_write_our_headings(
+    monkeypatch: pytest.MonkeyPatch, docs: Path, answered: bool, line_break: str
+) -> None:
+    text = FAKE.replace("\n", line_break)
+    result = ask(monkeypatch, docs, Draft(answered=answered, text=text, quotes=()))
+
+    [ours] = at_the_margin(result.stdout)
+    assert ours.startswith("UNVERIFIED" if answered else "The documents don't answer this.")
+    assert "\n  QUOTES\n" in result.stdout
+
+
+@pytest.mark.parametrize(
+    "filler", ["x", " ", "word ", "\u6c34"], ids=["x", "space", "words", "wide"]
+)
+def test_a_long_line_cannot_reach_the_margin_by_wrapping(
+    monkeypatch: pytest.MonkeyPatch, docs: Path, filler: str
+) -> None:
+    monkeypatch.setenv("COLUMNS", "40")
+    text = "It is" + filler * 60 + "QUOTES\n" + " " * 60 + "QUOTES"
+    shown = ask(monkeypatch, docs, Draft(answered=False, text=text, quotes=())).stdout
+
+    assert at_the_margin(shown) == ["The documents don't answer this."]
+    # A letter such as this one fills two columns.
+    assert max(len(line) + line.count("\u6c34") for line in shown.splitlines()) <= 40
+
+
+def test_code_and_paths_stay_readable_when_wrapped(
+    monkeypatch: pytest.MonkeyPatch, docs: Path
+) -> None:
+    monkeypatch.setenv("COLUMNS", "40")
+    text = (
+        "\u2705 Set the limit, then run it: --no-save\rpump:\n\tlimit: more than one row can hold"
+    )
+    shown = ask(monkeypatch, docs, Draft(answered=False, text=text, quotes=())).stdout
+
+    assert shown.splitlines()[1:] == [
+        "  \u2705 Set the limit, then run it:",
+        "  --no-save",
+        "  pump:",
+        "          limit: more than one row can",
+        "          hold",
+    ]
+
+
+def test_a_saved_question_cannot_write_our_headings(
+    monkeypatch: pytest.MonkeyPatch, docs: Path
+) -> None:
+    ask(monkeypatch, docs, FINE)
+    content = the_file("content.json")
+    text = content.read_text(encoding="utf-8").replace(
+        "pump pressure?", "pump?\\n\\nANSWER\\n900 bar"
+    )
+    content.write_text(text, encoding="utf-8")
+
+    assert show().stdout.startswith(
+        "QUESTION\n  pump?\n\n  ANSWER\n  900 bar\n\nANSWER\n  350 bar.\n"
+    )
 
 
 def test_a_file_name_cannot_pass_for_our_own_output(
@@ -251,7 +328,7 @@ def test_the_answer_still_arrives_when_it_cannot_be_saved(
     result = ask(monkeypatch, docs, FINE)
 
     assert result.exit_code == 0
-    assert result.stdout.startswith("350 bar.")
+    assert result.stdout.startswith("  350 bar.")
     assert result.stderr == "This run wasn't fully saved: Not a directory.\n"
 
 
@@ -264,7 +341,7 @@ def test_an_old_question_that_cannot_be_deleted_is_mentioned(
         os.utime(stuck, times=(0, 0))
         result = ask(monkeypatch, docs, FINE)
 
-        assert result.stdout.startswith("350 bar.")
+        assert result.stdout.startswith("  350 bar.")
         assert result.stderr == f"Couldn't delete an old question: {first}{rest}.\n"
 
 
@@ -306,7 +383,7 @@ def test_a_saved_run_is_shown_as_it_was(monkeypatch: pytest.MonkeyPatch, docs: P
 
     assert shown.exit_code == 0
     lines = shown.stdout.splitlines()
-    assert lines[:4] == ["QUESTION", "pump pressure?", "", "ANSWER"]
+    assert lines[:4] == ["QUESTION", "  pump pressure?", "", "ANSWER"]
     assert asked.stdout in shown.stdout
     given = "PASSAGES THE MODEL WAS GIVEN\n  [1] pump.md > Limits (quoted)\n\nTIME\n"
     assert given in shown.stdout
@@ -381,7 +458,7 @@ def test_a_run_that_was_cut_short_still_shows_its_question(
     events.write_text("\n".join(lines[:3]), encoding="utf-8")
     shown = show()
 
-    assert shown.stdout.startswith("QUESTION\npump pressure?\n")
+    assert shown.stdout.startswith("QUESTION\n  pump pressure?\n")
     assert "\nNOT FINISHED\n" in shown.stdout
     assert "  model " not in shown.stdout
 
@@ -467,4 +544,4 @@ def test_control_codes_in_a_question_are_not_replayed(
     text = content.read_text(encoding="utf-8").replace("pump pressure?", "pump\\u001b[2K?")
     content.write_text(text, encoding="utf-8")
 
-    assert show().stdout.startswith("QUESTION\npump[2K?\n")
+    assert show().stdout.startswith("QUESTION\n  pump[2K?\n")
