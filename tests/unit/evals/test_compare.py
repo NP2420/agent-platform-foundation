@@ -9,7 +9,7 @@ from agent_platform.domain.answers import AnswerStatus
 from agent_platform.evals.cases import Case, Category
 from agent_platform.evals.compare import compare, main
 from agent_platform.evals.report import Run
-from agent_platform.evals.runner import Reply, Result
+from agent_platform.evals.runner import Reply, Result, Settings
 from agent_platform.evals.scoring import Outcome, Score
 
 
@@ -86,6 +86,16 @@ def test_only_the_settings_that_differ_are_shown() -> None:
 
     assert "- model: small -> big\n\n" in compare(run, saved(model="big", a=Outcome.PASSED))
     assert "runs:\n- nothing\n" in compare(run, run)
+
+
+def test_a_loop_shows_as_a_difference() -> None:
+    before = saved(a=Outcome.PASSED)
+    loop = before.model_copy(update={"settings": Settings(searches=2), "search_version": "s1"})
+
+    text = compare(before, loop)
+
+    assert "- search_version: None -> s1\n" in text
+    assert "- settings: passages=6 searches=1 -> passages=6 searches=2\n" in text
 
 
 @pytest.mark.parametrize(

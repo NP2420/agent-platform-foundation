@@ -8,7 +8,7 @@ from statistics import median
 from scipy.stats import binomtest
 
 from agent_platform.domain.base import DomainModel
-from agent_platform.evals.runner import Reply, Result
+from agent_platform.evals.runner import Reply, Result, Settings
 from agent_platform.evals.scoring import Outcome, Score
 
 CHECKS = {
@@ -28,6 +28,9 @@ class Run(DomainModel):
     model_digest: str
     options: dict[str, int]
     prompt_version: str
+    # Only when the loop ran.
+    search_version: str | None = None
+    settings: Settings = Settings()
     # "-dirty" at the end means uncommitted changes, so the run can't be repeated exactly.
     code: str
     corpus: str
@@ -57,8 +60,10 @@ def _failure(result: Result) -> str:
         return f"{heading}**Error:** {result.reply}\n"
     reply = result.reply
     failed = [text for name, text in CHECKS.items() if _check(reply.score, name) is False]
+    searched = f"**Searched:** {_plain('; '.join(reply.searches[1:]))}\n\n"
     return (
         f"{heading}**{reply.outcome.capitalize()}.** Failed: {', '.join(failed) or 'no check'}\n\n"
+        f"{searched if reply.searches[1:] else ''}"
         f"**Said:** {_plain(reply.text) or '(nothing)'}\n"
     )
 
@@ -74,7 +79,8 @@ def report(run: Run) -> str:
         "",
         f"**Passed {rate(sum(map(passed, results)), len(results))}.** "
         f"Wrong with no warning: {outcomes.count(Outcome.MISLED)}. "
-        f"Median time {median(result.seconds for result in results):.1f} s.",
+        f"Median time {median(result.seconds for result in results):.1f} s, "
+        f"longest {max(result.seconds for result in results):.1f} s.",
         "",
         "Ranges are 95% Wilson intervals.",
         "",
@@ -110,6 +116,8 @@ def report(run: Run) -> str:
         f"- Model digest: {run.model_digest[:12]}",
         f"- Options: {', '.join(f'{name} {value}' for name, value in run.options.items())}",
         f"- Prompt: {run.prompt_version}",
+        f"- Passages per search: {run.settings.passages}",
+        f"- Searches allowed: {run.settings.searches}",
         f"- Code: {run.code}",
         f"- Documents: {run.corpus}",
         f"- Cases: {run.cases_digest}",

@@ -11,12 +11,13 @@ from typing import Annotated
 import typer
 
 import agent_platform
+from agent_platform.application.answering import MAX_PASSAGES
 from agent_platform.application.ports import ModelError
 from agent_platform.domain.passages import Passage
 from agent_platform.evals.cases import load_cases
 from agent_platform.evals.corpus import Corpus, load_corpus, unknown_sources
 from agent_platform.evals.report import Run, passed, rate, report
-from agent_platform.evals.runner import Result, run_case
+from agent_platform.evals.runner import Result, Settings, run_case
 from agent_platform.models.ollama import (
     DEFAULT_ADDRESS,
     OPTIONS,
@@ -24,7 +25,7 @@ from agent_platform.models.ollama import (
     connect,
     ollama_address,
 )
-from agent_platform.models.prompt import PROMPT_VERSION
+from agent_platform.models.prompt import PROMPT_VERSION, SEARCH_VERSION
 from agent_platform.retrieval.markdown import load_markdown
 
 
@@ -64,12 +65,17 @@ def main(
     dataset: Annotated[Path, typer.Option(exists=True, file_okay=False)] = Path("evals/repo-docs"),
     out: Path = Path("evals/results"),
     ollama_url: Annotated[str, typer.Option(envvar="OLLAMA_BASE_URL")] = DEFAULT_ADDRESS,
+    passages_per_search: Annotated[int, typer.Option("--passages", min=1, max=50)] = MAX_PASSAGES,
+    searches: Annotated[
+        int, typer.Option(min=1, max=10, help="More than 1 lets the model search again.")
+    ] = 1,
 ) -> None:
     """Ask every question in a case set, score the answers, and save a report per model."""
     try:
         address = ollama_address(ollama_url)
     except ValueError as exc:
         raise _fail(f"{exc}; check --ollama-url or OLLAMA_BASE_URL") from exc
+    settings = Settings(passages=passages_per_search, searches=searches)
     cases_file = dataset / "cases.jsonl"
     cases = load_cases(cases_file)
     try:
@@ -88,7 +94,7 @@ def main(
             digest = await ollama.digest()
             results: list[Result] = []
             for number, case in enumerate(cases, start=1):
-                result = await run_case(case, passages, ollama)
+                result = await run_case(case, passages, ollama, settings)
                 results.append(result)
                 mark = "pass" if passed(result) else "FAIL"
                 typer.echo(f"{number:3}/{len(cases)} {mark} {result.seconds:5.1f} s  {case.id}")
@@ -98,6 +104,8 @@ def main(
             model_digest=digest,
             options=OPTIONS,
             prompt_version=PROMPT_VERSION,
+            search_version=SEARCH_VERSION if searches > 1 else None,
+            settings=settings,
             code=code,
             corpus=version,
             cases_digest=hashlib.sha256(cases_file.read_bytes()).hexdigest()[:12],
@@ -113,6 +121,8 @@ def main(
         except ModelError as exc:
             raise _fail(str(exc)) from exc
         stem = f"{finished.started:%Y%m%dT%H%M%SZ}_{dataset.name}_{re.sub(r'[^\w.-]', '-', name)}"
+        if settings != Settings():
+            stem += f"_p{settings.passages}_s{settings.searches}"
         raw = finished.model_dump_json(indent=1) + "\n"
         (out / f"{stem}.json").write_text(raw, encoding="utf-8")
         (out / f"{stem}.md").write_text(report(finished), encoding="utf-8")

@@ -25,6 +25,8 @@ A case set is a folder with two files:
 uv run python -m agent_platform.evals --model qwen3:4b-q4_K_M --dataset evals/trap-docs/attacks
 ```
 
+`--searches 2` lets the model search again before it answers, and `--passages 15` shows it more from each search. The report names both.
+
 To see which cases two runs disagree on, give it the older run first:
 
 ```bash

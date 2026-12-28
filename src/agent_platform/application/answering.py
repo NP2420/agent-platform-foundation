@@ -34,8 +34,10 @@ def _check(quote: Quote, passages: Sequence[Passage]) -> CheckedQuote:
     return CheckedQuote(quote=corrected, problem=None, miscited_as=quote.passage)
 
 
-async def answer_question(question: str, passages: Sequence[Passage], model: AnswerModel) -> Answer:
-    found = that_fit(rank(question, passages, limit=MAX_PASSAGES))
+async def answer_question(
+    question: str, passages: Sequence[Passage], model: AnswerModel, limit: int = MAX_PASSAGES
+) -> Answer:
+    found = that_fit(rank(question, passages, limit=limit))
     return await answer_from(question, found, model)
 
 
