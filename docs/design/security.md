@@ -79,7 +79,7 @@ OWASP's Top 10 for Agentic Applications (2026) is a useful checklist (goal hijac
 ## File access
 
 - **Allowlist.** A user's tools can reach only folders that user has granted. No grant, no access.
-- **Always blocked**, even inside a grant: SSH and GPG keys, cloud credential folders, browser profiles, password-manager data, `.env` files, and anything matching the configured block patterns.
+- **Always blocked**, even inside a grant: SSH and GPG keys, cloud credential folders, browser profiles, password-manager data, `.env` files, and anything matching the configured block patterns. Built so far: hidden files and folders are never read, only document types are, and a document or folder whose name ends in words for passwords or keys is skipped and named. A name is only a hint, so this catches mistakes, not everything. Configured patterns come with the grants.
 - **Canonicalise, then check.** Resolve `..`, symlinks, junctions, and case before comparing against grants. A symlink that resolves outside a grant is refused.
 - **Per-user, enforced by the application.** The agent runs as one OS user, so per-user grants are enforced by the application's authorisation layer. Every tool call carries the caller's identity and is checked against that user's grants.
 - **Bounded reads.** Size limits per file and per result; binary files are skipped unless an extractor exists.
