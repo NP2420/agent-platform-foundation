@@ -39,7 +39,7 @@ Polyglot does not mean microservices. Another language becomes a separate compon
 
 Ollama 0.40.18 on Windows, reached from WSL at `127.0.0.1:11434` over mirrored networking, still bound to loopback. See [ADR 0010](../adr/0010-windows-hosted-ollama-initial-deployment.md). Candidate models and measurements are in [models.md](models.md).
 
-Adapters in milestone 1: Ollama, Anthropic API (optional, prepaid Console balance with a hard limit), and a fake adapter for tests. Use the official Anthropic Python SDK. Two real providers from the start keep the abstraction honest. No gateway proxy until the complexity calls for one.
+Adapters in milestone 1: Ollama, one for the chat API that Purdue and Groq share (step 6, free, public documents only), and a fake adapter for tests. Two real providers keep the abstraction honest. No gateway proxy until the complexity calls for one.
 
 **Later options:** vLLM when there are concurrent users (load-tested in M3), llama.cpp, other hosted providers, LiteLLM. Models are pinned by digest and listed in a licence registry ([model spec](models.md#model-registry-licences-and-pinning)).
 

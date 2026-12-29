@@ -71,7 +71,7 @@ The model can suggest delegation; the router and policy decide whether another m
 | Provider | Role | Notes |
 |---|---|---|
 | Ollama | Default, local | Free, private; limited to models that fit 6 GB of VRAM |
-| Anthropic API | Optional, hosted | Quality baseline for evals and hard tasks. Paid from a prepaid Console balance with a hard spend limit; a Claude chat subscription doesn't include API access. Default comparison model: the cheapest current Claude model, with larger ones opt-in. |
+| Hosted, through the chat API that Purdue and Groq share | Optional, free | Quality comparison on public documents only. Requests are limited, so calls wait and retry within bounds |
 | Fake | Tests | Scripted responses and errors; no network |
 
 Every call records input and output tokens, latency, and cost (computed from a configured price table for hosted models; zero for local). Runs enforce token and spend budgets ([runtime spec](runtime.md#budgets)). API keys come from the environment and never appear in logs, traces, or the repository.

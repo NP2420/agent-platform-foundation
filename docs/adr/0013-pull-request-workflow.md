@@ -1,6 +1,6 @@
 # ADR 0013: Branches, Pull Requests, and CI
 
-- **Status:** Accepted; who writes the code amended 2026-12-21, and the working copies 2026-12-26 (see the end)
+- **Status:** Accepted; who writes the code amended 2026-12-21, the working copies 2026-12-26, and who writes the code again 2026-12-29 (see the end)
 - **Date:** 2026-11-26
 
 ## Context
@@ -35,3 +35,9 @@ The owner writes the core logic and the assistant writes adapters, plumbing, and
 ## Amendment, 2026-12-26
 
 This replaces two points above. There is one working copy, in the owner's Windows folder, used from WSL; the second clone and the `assistant` remote fell out of use. The cost is a slower disk ([measured](../research/2026-11-25-environment-baseline.md)). And the assistant no longer commits or pushes: it tests each change in its own clone and hands over a patch with a script, which the owner runs.
+
+## Amendment, 2026-12-29
+
+This replaces the split of 2026-12-21. The assistant writes the code. The owner approves each design, reviews every change, and writes a few short pieces chosen because they teach the most.
+
+The owner runs the tests that decide something. Before each one the assistant explains what it is, why it is done this way, and what each result would mean.

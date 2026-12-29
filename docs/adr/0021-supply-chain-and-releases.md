@@ -1,6 +1,6 @@
 # ADR 0021: Supply Chain and Releases
 
-- **Status:** Accepted
+- **Status:** Accepted; amended 2026-12-29 (see the end)
 - **Date:** 2026-11-27
 
 ## Context
@@ -37,3 +37,7 @@ The roadmap ends every milestone with a release: a version tag, a changelog, rel
 ## Revisit when
 
 `uv audit` or uv's CycloneDX export leave preview with changed interfaces, Dependabot gains lockfile-only updates for uv, or releases need signing and provenance attestations.
+
+## Amendment, 2026-12-29
+
+A release is made whenever `master` holds something new that works and is worth showing, not only at the end of a milestone. A milestone still ends with one. Waiting left about a month of finished work out of the latest release.

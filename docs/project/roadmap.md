@@ -39,7 +39,7 @@ For each chunk ([CONTRIBUTING.md](../../CONTRIBUTING.md)):
 1. **Read:** the phase reading, before the phase starts.
 2. **Design:** types, signatures, failure semantics, and planned tests, with options. The owner approves before code.
 3. **Implement** on a branch: one concept per PR, about 300 lines at most.
-4. **Verify:** tests and evals run; actual output recorded.
+4. **Verify:** tests and evals run; actual output recorded. Before a run that decides something, the assistant explains it, and the owner runs it.
 5. **Explain back:** the owner explains the design; gaps get discussed.
 6. **Merge:** the owner squash-merges once CI passes.
 7. **Record:** specs, ADRs, research log, and this table updated in the same PR; a learning note at the end of each phase.
@@ -52,7 +52,7 @@ For each chunk ([CONTRIBUTING.md](../../CONTRIBUTING.md)):
 
 Changed 2026-12-21, after the [first end-to-end run](../research/2026-12-21-first-end-to-end-run.md): a working answer comes first, and each later piece is added to something that runs. The phases below still define the scope; this table sets the order. Every step ends with something that can be run and shown.
 
-| Step | Builds | Working result | Owner writes | From |
+| Step | Builds | Working result | Owner's part | From |
 |---|---|---|---|---|
 | 1 | Keyword search over Markdown, an Ollama adapter behind a port, answers with checked quotes, a CLI | `agent ask "..."` gives a cited answer or declines | Search ranking, the evidence check | M1.4, M1.6, M1.7 |
 | 2 | Case format, scoring, a report, and the first 40 dev cases | One command scores step 1 on two models | The scoring rules; verifies every case | M1.3 |
@@ -61,7 +61,7 @@ Changed 2026-12-21, after the [first end-to-end run](../research/2026-12-21-firs
 | 5 | PDF and PowerPoint reading, a question set on slides, fairer grading, and a comparison of three kinds of search | `agent ask` answers from lecture slides and names the slide; a one-page search report | Checking the questions, the symbol fix, running each comparison | M1.6 |
 | 6 | Fixes for what fails most, a bigger free model, a local web page, the held-out exam | The milestone 1 report, a demo, and a release | Reading the failures, checking and running the held-out cases | M1.4, M1.9 |
 
-The assistant writes adapters, plumbing, and most tests; the owner writes the logic in the fourth column and reviews everything.
+The assistant writes the code, and the owner does the parts in the fourth column, reviews everything, and runs the tests that decide something ([ADR 0013](../adr/0013-pull-request-workflow.md)).
 
 A run's events record the time spent in each stage: search, model load, reading the prompt, and writing the answer. `agent show` prints them. Eval runs still measure only the total.
 
@@ -277,7 +277,7 @@ Structured execution requests, per-run workspaces, worker identity, resource and
 
 ## Every milestone ends with
 
-- a release: merging the open release-please PR produces the semantic version tag, changelog, release notes, and an SBOM ([ADR 0021](../adr/0021-supply-chain-and-releases.md));
+- a release, on top of any made along the way: merging the open release-please PR produces the semantic version tag, changelog, release notes, and an SBOM ([ADR 0021](../adr/0021-supply-chain-and-releases.md));
 - the release review below, scoped to that milestone;
 - a learning note.
 
