@@ -17,7 +17,7 @@ A case set is a folder with two files:
 - `cases.jsonl`: one question per line, with the facts a good answer states and the sections that support them. Both are lists of groups: every group is needed, and any one item in a group will do.
 - `corpus.json`: the documents, frozen at one commit so scores don't move when the docs do, and the files left out because they discuss the questions.
 
-`repo-docs` asks about this repository's own docs. Its answers were cross-checked by a second reviewer working only from the docs. The owner then checked each expected answer against its source on 2026-12-26. Each run saves a `.md` report and a `.json` file with every answer under `evals/results/`.
+`repo-docs` asks about this repository's own docs. Its answers were cross-checked by a second reviewer working only from the docs. The owner then checked each expected answer against its source on 2026-12-26. Twelve more were added and checked on 2026-12-28: 8 assume something wrong, and 4 assume something true, to catch a model that calls every question wrong. Runs before that have 40 questions, so they can't be compared case by case with later ones. Each run saves a `.md` report and a `.json` file with every answer under `evals/results/`.
 
 `repo-docs/marks.jsonl` holds the owner's own mark for each of the 31 answers that Qwen3 4B gave to the answerable questions, in the run `results/20261226T051815Z_repo-docs_qwen3-4b-q4_K_M.json`. An answer is `right`, `incomplete`, `wrong` when something it says is false, or `none` when it only says it can't find the answer. They are there to test anything that claims to tell good answers from bad ones. `discussed` means the owner heard the assistant's view before settling the mark, so it isn't fully independent.
 
