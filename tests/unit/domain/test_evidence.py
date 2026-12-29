@@ -166,13 +166,50 @@ def test_rows_of_a_table_may_be_left_out(text: str) -> None:
     assert quote_problem(Quote(passage=1, text=text), [passage(TABLE)]) is None
 
 
-def test_a_table_may_be_indented() -> None:
+@pytest.mark.parametrize(
+    "rows",
+    ["| `read` |\n| Can't be undone |", "| `external` | Can |\n| undone |", "| `write` |"],
+    ids=["two-rows-mixed", "word-dropped", "half-a-row"],
+)
+def test_a_row_of_a_table_is_quoted_whole(rows: str) -> None:
+    problem = quote_problem(Quote(passage=1, text=HEADER + rows), [passage(TABLE)])
+
+    assert problem is QuoteProblem.NOT_FOUND
+
+
+def test_a_value_may_not_move_to_another_column() -> None:
+    header = "| Plan | SSO | Audit |\n|---|---|---|\n"
+    source = passage(f"{header}| Free | | Yes |\n| Team | Yes | |")
+
+    assert quote_problem(Quote(passage=1, text=f"{header}| Team | Yes | |"), [source]) is None
+    assert quote_problem(Quote(passage=1, text=f"{header}|Team|Yes||"), [source]) is None
+    moved = Quote(passage=1, text=f"{header}| Team | | Yes |")
+    assert quote_problem(moved, [source]) is QuoteProblem.NOT_FOUND
+
+
+def test_a_tick_in_a_table_is_not_a_cross() -> None:
+    header = "| Plan | SSO |\n|:---|:-:|\n"
+    source = passage(f"{header}| Free | \u274c |\n| Team | \u2705 |")
+
+    text = "| Plan | SSO |\n|---|---|\n| Team | \u2705 |"
+    assert quote_problem(Quote(passage=1, text=text), [source]) is None
+    changed = Quote(passage=1, text=text.replace("\u2705", "\u274c"))
+    assert quote_problem(changed, [source]) is QuoteProblem.NOT_FOUND
+
+
+def test_other_lines_that_start_with_a_bar_are_not_a_table() -> None:
+    source = passage("cat users.txt\n| grep inactive\n| grep -v admin\n| xargs userdel")
+    quote = Quote(passage=1, text="| grep inactive\n| xargs userdel")
+
+    assert quote_problem(quote, [source]) is QuoteProblem.NOT_FOUND
+
+
+def test_indents_and_outer_bars_may_differ() -> None:
     source = passage(
         "- In a list:\n\n  | Name | Limit |\n  |---|---|\n  | Searches | 2 |\n  | Hits | 6 |"
     )
-    text = "  | Name | Limit |\n  | Hits | 6 |"
-
-    assert quote_problem(Quote(passage=1, text=text), [source]) is None
+    for text in ("| Name | Limit |\n| Hits | 6 |", "Name | Limit\n|---|---|\nHits | 6"):
+        assert quote_problem(Quote(passage=1, text=text), [source]) is None
 
 
 @pytest.mark.parametrize(
