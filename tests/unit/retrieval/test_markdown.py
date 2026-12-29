@@ -1,12 +1,10 @@
 import time
-from pathlib import Path
 
 import pytest
 
 from agent_platform.retrieval.markdown import (
     MAX_CHARACTERS,
     MAX_WORDS,
-    load_markdown,
     split_markdown,
 )
 
@@ -59,17 +57,6 @@ def test_every_passage_carries_its_documents_status() -> None:
     assert split_markdown("b.md", "# New\nNo status line.\n")[0].status is None
 
 
-def test_files_load_in_a_fixed_order_with_relative_paths(tmp_path: Path) -> None:
-    (tmp_path / "docs").mkdir()
-    first, second = tmp_path / "docs" / "a.md", tmp_path / "docs" / "b.md"
-    first.write_text("# A\nAlpha.\n", encoding="utf-8")
-    second.write_text("# B\nBeta.\n", encoding="utf-8")
-
-    passages = load_markdown(tmp_path, [second, first])
-
-    assert [p.file for p in passages] == ["docs/a.md", "docs/b.md"]
-
-
 def test_a_long_line_is_split_between_words() -> None:
     line = " ".join(f"word{'x' * (n % 40)}" for n in range(3_000))
     passages = split_markdown("a.md", f"# Data\n{line}\n")
@@ -100,12 +87,6 @@ def test_a_very_long_heading_or_status_is_cut_short() -> None:
 
     assert passage.heading == "h" * 512
     assert passage.status == "s" * 1_024
-
-
-def test_a_byte_order_mark_does_not_hide_the_first_heading(tmp_path: Path) -> None:
-    (tmp_path / "a.md").write_bytes(b"\xef\xbb\xbf# Title\nBody.\n")
-
-    assert [p.heading for p in load_markdown(tmp_path, [tmp_path / "a.md"])] == ["Title"]
 
 
 @pytest.mark.parametrize("start", ["# Limits", "**Status:** Accepted"], ids=["heading", "status"])

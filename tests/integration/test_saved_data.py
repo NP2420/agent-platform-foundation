@@ -5,9 +5,8 @@ import pytest
 
 from agent_platform.application.answering import MAX_PASSAGES
 from agent_platform.evals.cases import load_cases
-from agent_platform.evals.corpus import Corpus, unknown_sources
+from agent_platform.evals.corpus import Corpus, read_all, unknown_sources
 from agent_platform.evals.report import Run, report
-from agent_platform.retrieval.markdown import load_markdown
 from agent_platform.retrieval.ranking import rank
 
 EVALS = Path(__file__).parents[2] / "evals"
@@ -35,7 +34,7 @@ def test_every_saved_run_can_still_be_read(path: Path) -> None:
 def shown(name: str) -> dict[str, str]:
     """Each case, and all the text that search finds for its question."""
     folder = EVALS / "trap-docs" / name
-    passages = load_markdown(folder / "docs", folder.rglob("*.md"))
+    passages = read_all(folder / "docs")
     cases = load_cases(folder / "cases.jsonl")
     assert not unknown_sources(cases, passages)
     return {

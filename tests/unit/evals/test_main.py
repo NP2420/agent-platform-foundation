@@ -152,6 +152,16 @@ def test_a_case_set_can_bring_its_own_documents(tmp_path: Path) -> None:
     assert versions[0].startswith("docs ")
 
 
+def test_a_document_that_cannot_be_read_stops_the_run(tmp_path: Path) -> None:
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "pump.md").write_text("# Limits\nThe limit is 350 bar.\n")
+    (tmp_path / "docs" / "oil.md").write_bytes(b"\xff\xfe")
+    result = run(tmp_path, CASE, "small:4b")
+
+    assert result.exit_code == 1
+    assert "oil.md: it isn't UTF-8 text" in result.stderr
+
+
 @pytest.mark.parametrize(
     ("extra", "name", "settings", "version"),
     [
