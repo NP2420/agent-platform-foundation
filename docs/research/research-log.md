@@ -179,3 +179,19 @@ Not well enough yet, so there is no live warning. Three models read the question
 - **Nimble and the quote check caught different mistakes.** In the marked run, the quote check had warned about the one wrong answer that Nimble missed by most. The next test should score what a checker adds to the quote check.
 - **A mistake in the test:** the two Qwen models saw the passages without their numbers, and some answers mention a number. That caused the 8B's one false warning. It was fixed before Nimble ran, and it can't change either Qwen result.
 - **Limits:** four wrong answers are very few. The times leave out loading the model. The answering model and Nimble don't fit in 6 GB together, so a live check could be much slower.
+
+### 2026-12-28: Would opening whole files help?
+
+Not now. The plan was a tool that lets the model open a file that search had found. The 11 cases the [pipeline didn't pass](../../evals/results/20261228T210707Z_repo-docs_qwen3-4b-q4_K_M.md) were read one by one:
+
+| What went wrong | Cases |
+|---|---:|
+| Search didn't find a needed section | 5 |
+| The text was right, but marked as not answered | 3 |
+| The facts were right, but a quote was refused or missing | 2 |
+| The answer was vague: it named the CI job, not the tool | 1 |
+
+- **Opening files could fix at most two:** `default-classification` and `approvals-phase`. Only there was the whole missing part in a file that search had already shown. One of those files, the roadmap, is longer than the 20,000 characters a prompt may hold.
+- **It isn't free.** A model that names paths can be talked into naming the wrong one by a document. If the tool is built later, the model picks a passage number and our code finds the file.
+- **The case for building it anyway:** it would show policy outside the model stopping an attack, which is the main defence this project claims. That still has to be shown, in M4.1 at the latest, when a tool can do harm.
+- **Limits:** one run, on 40 questions we developed with. Longer documents could change the answer, so it is counted again in step 6.

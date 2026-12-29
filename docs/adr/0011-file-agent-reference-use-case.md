@@ -27,7 +27,7 @@ Retrieval starts as full-text search. Embeddings are added only if the milestone
 
 ## Consequences
 
-- The first real tools are file read (M1.5) and file search (M1.6), with path-scope tests from the start.
+- The first real tools are file read (M1.5) and file search (M1.6), with path-scope tests from the start. File read [moved](../project/roadmap.md#build-order) on 2026-12-28.
 - The evaluation spec gains citation-correctness and abstention metrics.
 - Documents carry a path, a modification time, and, where known, a version.
 - Write and execute capabilities each need their own milestone and security gate.

@@ -190,7 +190,7 @@ A command never reapplies the same change blindly, and a stale answer is never a
 
 The state change and its event are appended in one atomic step. In M1 that is one synchronous call, with no `await` inside, behind a per-run lock; in M2.1 it is a database compare-and-set in the same transaction as the event insert.
 
-Rejected attempts are not run events, so they don't advance the run's version. Stale, unknown, or unauthorised interaction responses are security facts and go to the audit trail (from M1.5; logged until then). Benign conflicts from ordinary races are logged as warnings and counted.
+Rejected attempts are not run events, so they don't advance the run's version. Stale, unknown, or unauthorised interaction responses are security facts and go to the audit trail (from M2.1; logged until then). Benign conflicts from ordinary races are logged as warnings and counted.
 
 ### Lifecycle rules
 
