@@ -70,6 +70,6 @@ Four ideas, and none adopted. That isn't a wasted step: each would have added so
 
 ## Open questions
 
-- If search were perfect, how many more questions would pass? That is measured before step 5 builds anything.
+- If search were perfect, how many more questions would pass? Measured afterwards: [none on balance](../research/research-log.md#2026-12-28-how-much-could-better-search-help), on these questions.
 - Would the loop help more on longer documents, or with a bigger model? Compared again in step 6.
 - How do you stop an attack that only changes words? Showing the source helps a careful reader, and nothing here helps a hurried one.

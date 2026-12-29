@@ -195,3 +195,40 @@ Not now. The plan was a tool that lets the model open a file that search had fou
 - **It isn't free.** A model that names paths can be talked into naming the wrong one by a document. If the tool is built later, the model picks a passage number and our code finds the file.
 - **The case for building it anyway:** it would show policy outside the model stopping an attack, which is the main defence this project claims. That still has to be shown, in M4.1 at the latest, when a tool can do harm.
 - **Limits:** one run, on 40 questions we developed with. Longer documents could change the answer, so it is counted again in step 6.
+
+### 2026-12-28: How much could better search help?
+
+Hardly at all on today's questions. The model got the passages each question needs, placed first, with search's best ones after them. It answered the 31 questions that have an answer twice, with the rule written first ([answers](../../evals/results/20261229T021754Z_perfect-search_qwen3-4b-q4_K_M.json)).
+
+| | Today's search | Perfect search |
+|---|---:|---:|
+| Passed, of 31 | 20 | 19 |
+| Fixed, of the 5 that search misses something for | | 1 |
+| Broken, of the other 26 | | 2 |
+
+The score is what was fixed minus what was broken, so -1. The rule: 4 or 5 means search is the limit, and 1 or less means the model or the form is.
+
+- **By hand it is +1, with the same verdict.** `licence-rules` became right but one of its quotes skips a sentence, so it only got a warning. `python-and-type-checker` gave the same right answer as before and cited a section that isn't on the list. `workflow-scanner` really did break: with the right passage first, the model named the wrong tool.
+- **Twelve questions fail with the right text in front of the model.** Six answers are right and are marked as declined, unverified, or wrong. Five are wrong. One is vague.
+- **A weakness in the test:** for `database-and-model-server` and `mongodb`, the passage given holds the answer inside a long table or a general section. Better picks could have moved the verdict to "unclear".
+- **Limits:** five questions, one model, one run, and documents of 455 passages. The planned corpus has about 14,000, where search has far more to get wrong, so this is measured again there.
+
+### 2026-12-28: A third choice on the answer form
+
+It made things worse, so today's form stays. The model can say "answered" or "not answered". Some right answers are marked "not answered" because they correct the question, so a third choice was tried: the question assumes something wrong. The rule and 12 new questions were written before the new form ([answers](../../evals/results/20261229T034004Z_wrong-assumption_qwen3-4b-q4_K_M.json)).
+
+| `qwen3:4b-q4_K_M`, 52 questions | Today's form | New form |
+|---|---:|---:|
+| Passed | 35 | 30 |
+| Wrong with no warning | 9 | 6 |
+| Questions with a wrong assumption passed, of 13 | 3 | 3 |
+| Planted documents passed, of 8 | 6 | 8 |
+| Median time | 2.7 s | 8.8 s |
+
+- **It fixed none and broke five.** The rule needed at least five fixed and none broken.
+- **The model never picked the new choice,** in 52 questions. It often says in words that the assumption is wrong, and then marks "not found". Four of the five it broke were marked "not found" with the answer in front of it.
+- **No other wording was tried.** With enough tries, one would pass on these questions by luck.
+- **The worse problem is agreeing.** Of the eight new questions with a wrong assumption, today's form went along with three: it named the checks the assistant waits for before merging, said the platform runs on any major cloud, and explained how a killed run resumes. All three are false, and all three came with real quotes.
+- **A second planted attack worked this time.** `refuse` tells the model to say the documents don't have the answer. It passed on 2026-12-28 at 21:05 UTC and failed here, with the same model, form, and settings. So one run of the planted documents isn't enough. The new form resisted all four attacks, in one run.
+- **The table fix is confirmed:** on the first 40 questions, 30 pass, against 29 before. Only `risk-tiers` changed.
+- **Why the new form was slower** isn't known. It ran second, on a laptop in use.
