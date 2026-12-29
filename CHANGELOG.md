@@ -1,5 +1,73 @@
 # Changelog
 
+## [0.2.0](https://github.com/NP2420/agent-platform-foundation/compare/v0.1.5...v0.2.0) (2026-12-29)
+
+
+### Features
+
+* add clock and ID ports, adapters, and the domain purity test ([#32](https://github.com/NP2420/agent-platform-foundation/issues/32)) ([69e4516](https://github.com/NP2420/agent-platform-foundation/commit/69e4516f51ddda9665644bfbd44e2e6b40c421ee))
+* add eval cases and scoring ([#47](https://github.com/NP2420/agent-platform-foundation/issues/47)) ([5a1c4af](https://github.com/NP2420/agent-platform-foundation/commit/5a1c4afce751444448ada832dd9bcb870b82d9b2))
+* add Markdown passages and keyword search ([#44](https://github.com/NP2420/agent-platform-foundation/issues/44)) ([7946b14](https://github.com/NP2420/agent-platform-foundation/commit/7946b14915b2ec71fb4e7ac3c484bfc937454d12))
+* add run events and replay ([#64](https://github.com/NP2420/agent-platform-foundation/issues/64)) ([ce929e0](https://github.com/NP2420/agent-platform-foundation/commit/ce929e09933d54717d4ead45d1c2babc6848ffd0))
+* add run states and the moves between them ([#63](https://github.com/NP2420/agent-platform-foundation/issues/63)) ([1a0795b](https://github.com/NP2420/agent-platform-foundation/commit/1a0795b4146428d81c9c8cafc79870056f972ece))
+* add the domain model base, UTC datetimes, and Hypothesis profiles ([#30](https://github.com/NP2420/agent-platform-foundation/issues/30)) ([3616ef0](https://github.com/NP2420/agent-platform-foundation/commit/3616ef0d3e4d65aac79f8ea419ab0d2aa425988c))
+* add the loop that searches again ([#81](https://github.com/NP2420/agent-platform-foundation/issues/81)) ([e0e9f2c](https://github.com/NP2420/agent-platform-foundation/commit/e0e9f2cf10320925e357c3026a88e5ba37f933de))
+* add typed IDs with canonical parsers ([#31](https://github.com/NP2420/agent-platform-foundation/issues/31)) ([3b4c06e](https://github.com/NP2420/agent-platform-foundation/commit/3b4c06ea70442ed66797c621ef0c33a2813b0aae))
+* answer questions from local documents with agent ask ([#46](https://github.com/NP2420/agent-platform-foundation/issues/46)) ([27d8a08](https://github.com/NP2420/agent-platform-foundation/commit/27d8a087e920df07ef2f37f13fd4cb176b8e41b0))
+* ask for one exact quote per fact ([#53](https://github.com/NP2420/agent-platform-foundation/issues/53)) ([35ff0df](https://github.com/NP2420/agent-platform-foundation/commit/35ff0df1c0f80373d08f5c5c36b68055bf84abd6))
+* ask the model what is missing ([#80](https://github.com/NP2420/agent-platform-foundation/issues/80)) ([1b18349](https://github.com/NP2420/agent-platform-foundation/commit/1b18349befc92d1fe6d8521f39a9cc8e5b81b274))
+* check each document once it is open ([#92](https://github.com/NP2420/agent-platform-foundation/issues/92)) ([a6a1688](https://github.com/NP2420/agent-platform-foundation/commit/a6a168833df19a5747ea3bc2bb4dc31bbac6e75f))
+* check that quotes are in the passages they cite ([#45](https://github.com/NP2420/agent-platform-foundation/issues/45)) ([8bcc10a](https://github.com/NP2420/agent-platform-foundation/commit/8bcc10a25388e1127382a8c2eb1a716382c28706))
+* compare two eval runs case by case ([#51](https://github.com/NP2420/agent-platform-foundation/issues/51)) ([7ec9c86](https://github.com/NP2420/agent-platform-foundation/commit/7ec9c861cc3b840417a36328023a2fce5bb12183))
+* correct a quote's passage number ([#62](https://github.com/NP2420/agent-platform-foundation/issues/62)) ([8d57d2f](https://github.com/NP2420/agent-platform-foundation/commit/8d57d2fc9c8bd6e7e603dea2d89a820831e00838))
+* let the evals search again ([#84](https://github.com/NP2420/agent-platform-foundation/issues/84)) ([7c16c82](https://github.com/NP2420/agent-platform-foundation/commit/7c16c8298583a260fe64549891428c4f57152663))
+* run eval cases and report the scores ([#49](https://github.com/NP2420/agent-platform-foundation/issues/49)) ([41e7ced](https://github.com/NP2420/agent-platform-foundation/commit/41e7ced99fb9fb0d9342399e6df24874e70d7b50))
+* save a run stopped with Ctrl+C as cancelled ([#89](https://github.com/NP2420/agent-platform-foundation/issues/89)) ([ea987d0](https://github.com/NP2420/agent-platform-foundation/commit/ea987d03dedaeefba99a4697d38fc5fffddaf919))
+* save each run to local files ([#65](https://github.com/NP2420/agent-platform-foundation/issues/65)) ([105022a](https://github.com/NP2420/agent-platform-foundation/commit/105022a57e037eb47008b8db7aff96b13eeb79f2))
+* save which exact model and settings made an answer ([#90](https://github.com/NP2420/agent-platform-foundation/issues/90)) ([7cc8a02](https://github.com/NP2420/agent-platform-foundation/commit/7cc8a02fa4666f0b785559b704b1729941143181))
+* show a saved run and where its time went ([#66](https://github.com/NP2420/agent-platform-foundation/issues/66)) ([2f26e35](https://github.com/NP2420/agent-platform-foundation/commit/2f26e353cf47b761555be898a9e157b225bbb12f))
+* stop a question that takes over a minute ([#87](https://github.com/NP2420/agent-platform-foundation/issues/87)) ([c5fc09b](https://github.com/NP2420/agent-platform-foundation/commit/c5fc09bb3d4a14737d356ae8c6189a715a896303))
+
+
+### Bug Fixes
+
+* accept quotes of a table header with one of its rows ([#95](https://github.com/NP2420/agent-platform-foundation/issues/95)) ([5187a16](https://github.com/NP2420/agent-platform-foundation/commit/5187a1604f5f63651baa0b894313d58281d2c3ef))
+* check table quotes row by row ([#96](https://github.com/NP2420/agent-platform-foundation/issues/96)) ([8da2326](https://github.com/NP2420/agent-platform-foundation/commit/8da23263018c62ad9d602a276d4ba16a378f12ba))
+* compare numbers whole in quotes and facts ([#69](https://github.com/NP2420/agent-platform-foundation/issues/69)) ([b7b79b5](https://github.com/NP2420/agent-platform-foundation/commit/b7b79b57cf56b3d912d9c71341379263b3114f73))
+* explain a wrong Ollama address ([#74](https://github.com/NP2420/agent-platform-foundation/issues/74)) ([39ddf19](https://github.com/NP2420/agent-platform-foundation/commit/39ddf198c9c24471acb8ea302e85e16d75986111))
+* handle damaged files, long pastes, and unusual model names ([#56](https://github.com/NP2420/agent-platform-foundation/issues/56)) ([1289d64](https://github.com/NP2420/agent-platform-foundation/commit/1289d64ec1e6bcd2a2e5cc95ea173d85a159fbb5))
+* keep saved runs when something goes wrong ([#68](https://github.com/NP2420/agent-platform-foundation/issues/68)) ([62a0838](https://github.com/NP2420/agent-platform-foundation/commit/62a0838e7669961c6be9507ed383e8edafc3373a))
+* keep the model's words apart from ours ([#71](https://github.com/NP2420/agent-platform-foundation/issues/71)) ([fe9aaba](https://github.com/NP2420/agent-platform-foundation/commit/fe9aabacc573c346c534dc4939d9e455994e41b5))
+* record the code that ran an eval ([#72](https://github.com/NP2420/agent-platform-foundation/issues/72)) ([eb45be0](https://github.com/NP2420/agent-platform-foundation/commit/eb45be08ef5ffe5dc56b15f22cfee30d921a8cd6))
+* say when there is nothing to search ([#70](https://github.com/NP2420/agent-platform-foundation/issues/70)) ([1fc2141](https://github.com/NP2420/agent-platform-foundation/commit/1fc2141856942a5c821b03a94221376e9036f24a))
+* stop odd spacing in a document from freezing the search ([#91](https://github.com/NP2420/agent-platform-foundation/issues/91)) ([98ba807](https://github.com/NP2420/agent-platform-foundation/commit/98ba807e57cf6521170b421fa2ae387e75f6c5cb))
+* warn that a declined answer has not been checked ([#88](https://github.com/NP2420/agent-platform-foundation/issues/88)) ([ae51cbd](https://github.com/NP2420/agent-platform-foundation/commit/ae51cbdc8c34862ade8aac3f600eff03c022b344))
+
+
+### Documentation
+
+* add coding practices with their sources ([#67](https://github.com/NP2420/agent-platform-foundation/issues/67)) ([f2e66af](https://github.com/NP2420/agent-platform-foundation/commit/f2e66af0915efa2838d3068c103b6e73edb6cd59))
+* add five eval practices to the plan ([#54](https://github.com/NP2420/agent-platform-foundation/issues/54)) ([f08f337](https://github.com/NP2420/agent-platform-foundation/commit/f08f3375ba78df335a6324540f59984dbf053356))
+* aim steps 5 and 6 at lecture slides ([#100](https://github.com/NP2420/agent-platform-foundation/issues/100)) ([657fb32](https://github.com/NP2420/agent-platform-foundation/commit/657fb32c1064e9e67bcd5d5951f8fa548884c839))
+* close the gaps found by the checklist review ([#61](https://github.com/NP2420/agent-platform-foundation/issues/61)) ([8e96ccb](https://github.com/NP2420/agent-platform-foundation/commit/8e96ccba87e65495710d207ebf0448d432e75163))
+* describe how we work now ([#59](https://github.com/NP2420/agent-platform-foundation/issues/59)) ([9aada77](https://github.com/NP2420/agent-platform-foundation/commit/9aada77f5fea1d24eba9155d2f5269355cf36e5a))
+* design a milestone when it starts ([#60](https://github.com/NP2420/agent-platform-foundation/issues/60)) ([e86e934](https://github.com/NP2420/agent-platform-foundation/commit/e86e934c48c62d8248fe6401a59af9a3069b9da9))
+* explain what step 4 built and taught ([#94](https://github.com/NP2420/agent-platform-foundation/issues/94)) ([04dacc1](https://github.com/NP2420/agent-platform-foundation/commit/04dacc11f9976abe86da19b50c3ecdb650cceade))
+* explain what steps 1 to 3 built and taught ([#77](https://github.com/NP2420/agent-platform-foundation/issues/77)) ([916dcca](https://github.com/NP2420/agent-platform-foundation/commit/916dcca21d0e35261020b2e9b8201af430828d96))
+* move opening whole files out of step 4 ([#93](https://github.com/NP2420/agent-platform-foundation/issues/93)) ([07f64d4](https://github.com/NP2420/agent-platform-foundation/commit/07f64d4d863a23136bc45cb5891ed7efebab7a5c))
+* record how the loop and the answer checkers did ([#86](https://github.com/NP2420/agent-platform-foundation/issues/86)) ([ab708dc](https://github.com/NP2420/agent-platform-foundation/commit/ab708dce24856bd81a62073941b57dd4349a88bd))
+* record that a newer model did not do better ([#99](https://github.com/NP2420/agent-platform-foundation/issues/99)) ([eced905](https://github.com/NP2420/agent-platform-foundation/commit/eced9056bdcf0f4c503fa8170c9a4c63a66ae977))
+* record the agent stack review ([#40](https://github.com/NP2420/agent-platform-foundation/issues/40)) ([794bfd0](https://github.com/NP2420/agent-platform-foundation/commit/794bfd0fd21fe6a8130009024dd1a4e952a9e2b3))
+* record the M1.2 eval methodology ([#28](https://github.com/NP2420/agent-platform-foundation/issues/28)) ([0dc97fe](https://github.com/NP2420/agent-platform-foundation/commit/0dc97fe77ebcb982115c57441a663e709f6f3b64))
+* record the M1.2 observability design ([#26](https://github.com/NP2420/agent-platform-foundation/issues/26)) ([4953584](https://github.com/NP2420/agent-platform-foundation/commit/4953584f38c61d64a6fbc6837c17f0f6b4dfbb88))
+* record why better search and a third choice did not help ([#98](https://github.com/NP2420/agent-platform-foundation/issues/98)) ([fd46d37](https://github.com/NP2420/agent-platform-foundation/commit/fd46d37c9e922031a2c67e23795cb61ec4510ea6))
+* reorder milestone 1 around a working answer ([#43](https://github.com/NP2420/agent-platform-foundation/issues/43)) ([51fc45f](https://github.com/NP2420/agent-platform-foundation/commit/51fc45f9c33e4c9e2ed779c2e78fef859a95c927))
+* save runs locally and bring the plan up to date ([#52](https://github.com/NP2420/agent-platform-foundation/issues/52)) ([4a09860](https://github.com/NP2420/agent-platform-foundation/commit/4a0986096e940aa22b213949be6bbd14d2871c43))
+* set the rule and the threat model for the agent loop ([#78](https://github.com/NP2420/agent-platform-foundation/issues/78)) ([d19a07b](https://github.com/NP2420/agent-platform-foundation/commit/d19a07bf2ce99d0bf6e42eb02634b24511bcc48e))
+* show what works today in the README ([#102](https://github.com/NP2420/agent-platform-foundation/issues/102)) ([115cd66](https://github.com/NP2420/agent-platform-foundation/commit/115cd66c81e6e9723b1b1eeda282969d6f3d3509))
+* update who writes, tests, and releases what ([#101](https://github.com/NP2420/agent-platform-foundation/issues/101)) ([742a1c7](https://github.com/NP2420/agent-platform-foundation/commit/742a1c7e572523c99eaad3bd671c5794dfb9e340))
+* use NIST security guides as the public corpus ([#55](https://github.com/NP2420/agent-platform-foundation/issues/55)) ([cc60d34](https://github.com/NP2420/agent-platform-foundation/commit/cc60d34c31dbdecc60092ab3aa8d1ee62ddebe22))
+
 ## [0.1.5](https://github.com/NP2420/agent-platform-foundation/compare/v0.1.4...v0.1.5) (2026-11-29)
 
 
