@@ -13,7 +13,14 @@ from agent_platform.application.ports import RunContent
 from agent_platform.domain.answers import Answer, AnswerStatus
 from agent_platform.domain.events import Event, ModelCompleted, ModelRequested
 from agent_platform.domain.evidence import QuoteProblem
-from agent_platform.domain.runs import Active, ErrorFailure, Failed, FailureReason, Lifecycle
+from agent_platform.domain.runs import (
+    Active,
+    Cancelled,
+    ErrorFailure,
+    Failed,
+    FailureReason,
+    Lifecycle,
+)
 from agent_platform.domain.timings import timings
 
 _PROBLEMS = {
@@ -124,6 +131,9 @@ def print_run(events: Sequence[Event], state: Lifecycle, content: RunContent | N
     if isinstance(state, Active):
         _heading("NOT FINISHED")
         typer.echo("It's still running, was cut short, or couldn't be fully saved.")
+    elif isinstance(state, Cancelled):
+        _heading("CANCELLED")
+        typer.echo("It was stopped before it finished.")
     elif isinstance(state, Failed):
         _heading("FAILED")
         failure = state.failure

@@ -446,6 +446,17 @@ def test_a_question_that_takes_too_long_is_stopped(
     assert re.search(r"\n  model +0\.\d s   qwen3:4b-q4_K_M\n", shown.stdout)
 
 
+def test_a_stopped_run_is_shown_as_cancelled(monkeypatch: pytest.MonkeyPatch, docs: Path) -> None:
+    async def stopped(self: OllamaModel, question: str, passages: Sequence[Passage]) -> ModelReply:
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(OllamaModel, "draft", stopped)
+    asked = CliRunner().invoke(app, ["ask", "pump pressure?", "--docs", str(docs)])
+
+    assert asked.exit_code == 130
+    assert "\nCANCELLED\nIt was stopped before it finished.\n" in show().stdout
+
+
 def test_an_answer_without_quotes_has_no_empty_section(
     monkeypatch: pytest.MonkeyPatch, docs: Path
 ) -> None:
