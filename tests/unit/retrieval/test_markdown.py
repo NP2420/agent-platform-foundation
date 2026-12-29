@@ -1,3 +1,4 @@
+import time
 from pathlib import Path
 
 import pytest
@@ -105,3 +106,31 @@ def test_a_byte_order_mark_does_not_hide_the_first_heading(tmp_path: Path) -> No
     (tmp_path / "a.md").write_bytes(b"\xef\xbb\xbf# Title\nBody.\n")
 
     assert [p.heading for p in load_markdown(tmp_path, [tmp_path / "a.md"])] == ["Title"]
+
+
+@pytest.mark.parametrize("start", ["# Limits", "**Status:** Accepted"], ids=["heading", "status"])
+def test_a_long_run_of_spaces_cannot_freeze_the_search(start: str) -> None:
+    source = f"{start}{' ' * 100_000}end\nText.\n"
+    started = time.perf_counter()
+    split_markdown("guide.md", source)
+
+    # A few milliseconds. The patterns used before needed over 30 seconds.
+    assert time.perf_counter() - started < 5
+
+
+@pytest.mark.parametrize(
+    ("line", "heading"),
+    [("# C #", "C"), ("## A # B ##  ", "A # B"), ("# #tag", "#tag"), ("# ###", "guide")],
+)
+def test_marks_that_close_a_heading_are_left_out(line: str, heading: str) -> None:
+    assert [p.heading for p in split_markdown("guide.md", f"{line}\nText.\n")] == [heading]
+
+
+def test_a_blank_status_is_no_status() -> None:
+    assert [p.status for p in split_markdown("guide.md", "Text.\n**Status:** \n")] == [None]
+
+
+def test_spaces_after_a_status_are_left_out() -> None:
+    [passage] = split_markdown("guide.md", "- **Status:** Accepted  \nText.\n")
+
+    assert passage.status == "Accepted"
