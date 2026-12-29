@@ -28,9 +28,10 @@ from agent_platform.domain.runs import (
 
 EVENT: TypeAdapter[Event] = TypeAdapter(Event)
 
-# One saved event of each type. Real files look like this, so never edit a line here: a type
-# whose fields change gets a new version and a new line.
+# One saved event of each version of each type. Real files look like this, so never edit a line
+# here: a type whose fields change gets a new version and a new line.
 SAVED = (Path(__file__).parent / "saved_events.jsonl").read_text(encoding="utf-8").splitlines()
+# The newest version of each.
 BY_TYPE: dict[str, dict[str, Any]] = {row["type"]: row for row in map(json.loads, SAVED)}
 
 ERROR = ErrorDetails(
@@ -184,15 +185,20 @@ def test_there_is_a_saved_event_of_every_type() -> None:
     assert set(BY_TYPE) == set(EventType)
 
 
-@pytest.mark.parametrize("line", SAVED, ids=list(BY_TYPE))
+@pytest.mark.parametrize("line", SAVED)
 def test_a_saved_event_loads_and_saves_back_the_same(line: str) -> None:
-    assert json.loads(EVENT.validate_json(line).model_dump_json()) == json.loads(line)
+    # A field that came later is empty in an older event.
+    saved = EVENT.validate_json(line).model_dump_json(exclude_none=True)
+
+    assert json.loads(saved) == json.loads(line)
 
 
 @pytest.mark.parametrize("name", EventType)
 def test_an_event_from_newer_code_is_refused(name: str) -> None:
+    newer = {"schema_version": BY_TYPE[name]["schema_version"] + 1}
+
     with pytest.raises(ValidationError):
-        EVENT.validate_json(json.dumps(BY_TYPE[name] | {"schema_version": 2}))
+        EVENT.validate_json(json.dumps(BY_TYPE[name] | newer))
 
 
 def test_an_unknown_type_or_field_is_refused() -> None:

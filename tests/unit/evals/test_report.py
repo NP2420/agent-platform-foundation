@@ -155,3 +155,7 @@ def test_a_failed_case_shows_what_the_loop_searched_for() -> None:
     assert "**Searched:** pump \\[limit]\n" in text
     assert "**Searched:**" not in show(WRONG)
     assert "- Passages per search: 6\n- Searches allowed: 1\n" in text
+
+
+def test_a_run_from_before_the_ollama_version_was_saved_says_so() -> None:
+    assert "- Ollama: not recorded\n" in show(GOOD)

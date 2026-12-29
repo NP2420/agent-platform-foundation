@@ -20,7 +20,6 @@ from agent_platform.evals.report import Run, passed, rate, report
 from agent_platform.evals.runner import Result, Settings, run_case
 from agent_platform.models.ollama import (
     DEFAULT_ADDRESS,
-    OPTIONS,
     OllamaModel,
     connect,
     ollama_address,
@@ -91,7 +90,7 @@ def main(
         started = datetime.now(UTC)
         async with connect(address) as client:
             ollama = OllamaModel(client, name)
-            digest = await ollama.digest()
+            details = await ollama.details()
             results: list[Result] = []
             for number, case in enumerate(cases, start=1):
                 result = await run_case(case, passages, ollama, settings)
@@ -101,8 +100,9 @@ def main(
         return Run(
             started=started,
             model=name,
-            model_digest=digest,
-            options=OPTIONS,
+            model_digest=details.digest,
+            server_version=details.server_version,
+            options={setting.name: setting.value for setting in details.settings},
             prompt_version=PROMPT_VERSION,
             search_version=SEARCH_VERSION if searches > 1 else None,
             settings=settings,

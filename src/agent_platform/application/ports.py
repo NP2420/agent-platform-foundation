@@ -9,7 +9,7 @@ from pydantic import AfterValidator, Field
 
 from agent_platform.domain.answers import Answer, Draft
 from agent_platform.domain.base import DomainModel
-from agent_platform.domain.events import Count, Event
+from agent_platform.domain.events import Count, Event, ModelDetails
 from agent_platform.domain.ids import RunIdField
 from agent_platform.domain.passages import Passage
 from agent_platform.domain.runs import ErrorClass
@@ -90,6 +90,12 @@ class ModelReply(DomainModel):
 class AnswerModel(Protocol):
     async def draft(self, question: str, passages: Sequence[Passage]) -> ModelReply:
         """An unchecked reply using only these passages. Raises ModelError if there is none."""
+        ...
+
+
+class DescribedModel(AnswerModel, Protocol):
+    async def details(self) -> ModelDetails:
+        """What will answer the next draft. Raises ModelError if the server can't say."""
         ...
 
 

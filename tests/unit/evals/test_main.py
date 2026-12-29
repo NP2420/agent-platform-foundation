@@ -8,6 +8,7 @@ from typer.testing import CliRunner, Result
 
 from agent_platform.application.ports import ModelError, ModelReply, NextSearch
 from agent_platform.domain.answers import Draft
+from agent_platform.domain.events import ModelDetails, Setting
 from agent_platform.domain.evidence import Quote
 from agent_platform.domain.passages import Passage
 from agent_platform.evals import __main__ as command
@@ -38,8 +39,10 @@ def fakes(monkeypatch: pytest.MonkeyPatch) -> None:
     ) -> NextSearch:
         return NextSearch(query=None)
 
-    async def digest(self: OllamaModel) -> str:
-        return "abc"
+    async def details(self: OllamaModel) -> ModelDetails:
+        return ModelDetails(
+            digest="abc", server_version="0.40.18", settings=(Setting(name="seed", value=42),)
+        )
 
     def load(corpus: Corpus, repo: Path) -> list[Passage]:
         text = "The limit is 350 bar."
@@ -50,7 +53,7 @@ def fakes(monkeypatch: pytest.MonkeyPatch) -> None:
 
     monkeypatch.setattr(OllamaModel, "draft", draft)
     monkeypatch.setattr(OllamaModel, "next_search", next_search)
-    monkeypatch.setattr(OllamaModel, "digest", digest)
+    monkeypatch.setattr(OllamaModel, "details", details)
     monkeypatch.setattr(command, "load_corpus", load)
     monkeypatch.setattr(command, "_git", git)
 
@@ -75,7 +78,9 @@ def test_each_model_gets_a_report_and_its_raw_results(tmp_path: Path) -> None:
     assert "big:8b: passed 1/1" in result.stdout
     assert len(list((tmp_path / "out").glob("*.md"))) == 2
     [saved] = (tmp_path / "out").glob("*small-4b.json")
-    assert Run.model_validate_json(saved.read_bytes()).model_digest == "abc"
+    made_with = Run.model_validate_json(saved.read_bytes())
+    assert (made_with.model_digest, made_with.server_version) == ("abc", "0.40.18")
+    assert made_with.options == {"seed": 42}
     # The commit hook rejects a file without a final newline.
     assert saved.read_bytes().endswith(b"}\n")
 
@@ -111,10 +116,10 @@ def test_a_mistyped_excluded_file_stops_the_run(
 def test_a_model_that_is_missing_stops_the_run(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    async def digest(self: OllamaModel) -> str:
+    async def details(self: OllamaModel) -> ModelDetails:
         raise ModelError("Ollama doesn't have small:4b")
 
-    monkeypatch.setattr(OllamaModel, "digest", digest)
+    monkeypatch.setattr(OllamaModel, "details", details)
     result = run(tmp_path, CASE, "small:4b")
 
     assert result.exit_code == 1

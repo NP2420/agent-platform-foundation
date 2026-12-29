@@ -122,3 +122,10 @@ def test_the_command_reads_two_saved_runs(tmp_path: Path) -> None:
     assert "Fixed: 0" in worked.stdout
     assert failed.exit_code == 1
     assert "bad.json isn't a saved run" in failed.stderr.replace("\n", "")
+
+
+def test_a_new_ollama_version_is_a_difference() -> None:
+    before = saved(a=Outcome.PASSED)
+    after = Run.model_validate(before.model_dump() | {"server_version": "0.41.0"})
+
+    assert "- server_version: None -> 0.41.0\n" in compare(before, after)
