@@ -79,15 +79,21 @@ def test_an_unverified_answer_says_so_first(monkeypatch: pytest.MonkeyPatch, doc
     assert f'\n  [1] {reason}\n      "pressure is 900 bar"\n' in result.stdout
 
 
-@pytest.mark.parametrize("text", ["", "No pressure is given."])
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("", "No answer found.\n"),
+        ("The limit is 999.", "No answer found. This isn't checked:\n  The limit is 999.\n"),
+    ],
+    ids=["silent", "explained"],
+)
 def test_declining_is_a_normal_result(
-    monkeypatch: pytest.MonkeyPatch, docs: Path, text: str
+    monkeypatch: pytest.MonkeyPatch, docs: Path, text: str, expected: str
 ) -> None:
     result = ask(monkeypatch, docs, Draft(answered=False, text=text, quotes=()))
 
     assert result.exit_code == 0
-    explained = f"  {text}\n" if text else ""
-    assert result.stdout == f"The documents don't answer this.\n{explained}"
+    assert result.stdout == expected
 
 
 NOTHING = (
@@ -220,7 +226,7 @@ def test_a_model_cannot_write_our_headings(
     result = ask(monkeypatch, docs, Draft(answered=answered, text=text, quotes=()))
 
     [ours] = at_the_margin(result.stdout)
-    assert ours.startswith("UNVERIFIED" if answered else "The documents don't answer this.")
+    assert ours.startswith("UNVERIFIED" if answered else "No answer found.")
     assert "\n  QUOTES\n" in result.stdout
 
 
@@ -234,7 +240,7 @@ def test_a_long_line_cannot_reach_the_margin_by_wrapping(
     text = "It is" + filler * 60 + "QUOTES\n" + " " * 60 + "QUOTES"
     shown = ask(monkeypatch, docs, Draft(answered=False, text=text, quotes=())).stdout
 
-    assert at_the_margin(shown) == ["The documents don't answer this."]
+    assert at_the_margin(shown) == ["No answer found. This isn't checked:"]
     # A letter such as this one fills two columns.
     assert max(len(line) + line.count("\u6c34") for line in shown.splitlines()) <= 40
 
