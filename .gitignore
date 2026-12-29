@@ -50,6 +50,9 @@ artifacts/
 logs/
 tmp/
 
+# Public documents for the evals, fetched from corpus/manifest.toml
+corpus/files/
+
 # Private evaluation sets built from personal files (never commit)
 evals/private/
 bench_fs_results.jsonl
