@@ -138,6 +138,60 @@ def test_dots_at_either_end_are_ignored() -> None:
     assert check("... the one authoritative checker ...") is None
 
 
+TABLE = """| Tier | Meaning |
+|---|---|
+| `read` | No side effects |
+| `write` | Can be undone |
+| `external` | Can't be undone |
+
+A second table:
+
+| Name | Limit |
+|---|---|
+| Searches | 2 |
+"""
+HEADER = "| Tier | Meaning |\n|---|---|\n"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        f"{HEADER}| `external` | Can't be undone |",
+        f"{HEADER}\n| `read` | No side effects |\n| `external` | Can't be undone |",
+        "| `external` | Can't be undone |",
+    ],
+    ids=["header-and-a-later-row", "rows-left-out", "one-row"],
+)
+def test_rows_of_a_table_may_be_left_out(text: str) -> None:
+    assert quote_problem(Quote(passage=1, text=text), [passage(TABLE)]) is None
+
+
+def test_a_table_may_be_indented() -> None:
+    source = passage(
+        "- In a list:\n\n  | Name | Limit |\n  |---|---|\n  | Searches | 2 |\n  | Hits | 6 |"
+    )
+    text = "  | Name | Limit |\n  | Hits | 6 |"
+
+    assert quote_problem(Quote(passage=1, text=text), [source]) is None
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        f"{HEADER}| Searches | 2 |",
+        f"{HEADER}| `external` | Can be undone |",
+        "| `external` | Can't be undone |\n| `read` | No side effects |",
+        "Tier, Meaning\n`external`, Can't be undone",
+        f"{HEADER}A second table",
+    ],
+    ids=["another-table", "changed-row", "wrong-order", "not-written-as-a-table", "text-in-it"],
+)
+def test_other_mixtures_from_a_table_are_not_quotes(text: str) -> None:
+    problem = quote_problem(Quote(passage=1, text=text), [passage(TABLE)])
+
+    assert problem is QuoteProblem.NOT_FOUND
+
+
 @pytest.mark.parametrize("number", [-1, 0, 3])
 def test_a_passage_that_was_never_given_is_a_problem(number: int) -> None:
     assert check("the one authoritative checker", number) is QuoteProblem.UNKNOWN_PASSAGE
