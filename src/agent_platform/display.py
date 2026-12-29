@@ -81,7 +81,9 @@ def _print_theirs(text: str) -> None:
 
 def print_answer(answer: Answer) -> None:
     if answer.status is AnswerStatus.DECLINED:
-        typer.echo("The documents don't answer this.")
+        # Without quotes there is nothing to check, and a false document could be behind the words.
+        said = answer.text.strip()
+        typer.echo("No answer found. This isn't checked:" if said else "No answer found.")
         _print_theirs(answer.text)
         return
 
