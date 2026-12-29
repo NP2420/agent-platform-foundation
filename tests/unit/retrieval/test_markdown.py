@@ -2,11 +2,8 @@ import time
 
 import pytest
 
-from agent_platform.retrieval.markdown import (
-    MAX_CHARACTERS,
-    MAX_WORDS,
-    split_markdown,
-)
+from agent_platform.retrieval.markdown import split_markdown
+from agent_platform.retrieval.splitting import MAX_CHARACTERS, MAX_WORDS
 
 
 def test_each_heading_starts_a_passage() -> None:
