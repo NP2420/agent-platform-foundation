@@ -5,7 +5,11 @@ from pathlib import Path
 import pytest
 
 from agent_platform.adapters import documents
-from agent_platform.adapters.documents import Skipped, read_documents
+from agent_platform.adapters.documents import (
+    NAME_SUGGESTS_SECRETS,
+    Skipped,
+    read_documents,
+)
 
 LINKS_OUT = "it links to a file outside the folder"
 
@@ -105,6 +109,89 @@ def test_a_link_to_a_hidden_file_is_refused(folder: Path, target: str) -> None:
     assert read_documents(folder).skipped == (
         Skipped(file="link.md", why="it links to a hidden file"),
     )
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "passwords.md",
+        "Wifi password 1.md",
+        "My Passwords 2024.md",
+        "MyPasswords.md",
+        "Password list.md",
+        "password - Copy.md",
+        "door passcode.md",
+        "passwords v2.md",
+        "Passwords_final.md",
+        "secrets.md",
+        "credential.md",
+        "recovery phrases.md",
+        "private_key.pem.md",
+        "wifi passphrase.md",
+        "ssh keys.md",
+        "AWSCredentials.md",
+        "myAPIKeys.md",
+        "apikey.md",
+        "ssh_private_key.md",
+        "access-keys.md",
+        "client_secret.md",
+        "github-recovery-codes.md",
+        "seed phrase.md",
+        "1Password Emergency Kit A3-XYZ.md",
+        "Passwords/bank.md",
+    ],
+)
+def test_a_file_that_may_hold_passwords_or_keys_is_not_read(folder: Path, name: str) -> None:
+    (folder / name).parent.mkdir(exist_ok=True)
+    (folder / name).write_text("# Door\nThe code is 7741.\n")
+    found = read_documents(folder)
+
+    assert [p.file for p in found.passages] == ["pump.md"]
+    assert found.skipped == (Skipped(file=name, why=NAME_SUGGESTS_SECRETS),)
+
+
+def test_a_harmless_link_to_such_a_file_is_refused_too(folder: Path) -> None:
+    (folder / "passwords.md").write_text("The code is 7741.\n")
+    (folder / "notes.md").symlink_to("passwords.md")
+
+    assert [skipped.file for skipped in read_documents(folder).skipped] == [
+        "notes.md",
+        "passwords.md",
+    ]
+
+
+def test_only_names_inside_the_chosen_folder_count(folder: Path) -> None:
+    chosen = folder.rename(folder.parent / "Passwords")
+
+    assert texts(chosen) == ["The limit is 350 bar."]
+
+
+def test_a_link_to_another_type_of_file_is_refused(folder: Path) -> None:
+    (folder / "server.pem").write_text("-----BEGIN PRIVATE KEY-----\n")
+    (folder / "notes.md").symlink_to("server.pem")
+
+    assert read_documents(folder).skipped == (
+        Skipped(file="notes.md", why="it links to a file of another type"),
+    )
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "password-hashing.md",
+        "Week 4 Passwords and Authentication.md",
+        "Trade Secrets.md",
+        "API keys and OAuth.md",
+        "private-key-encryption.md",
+        "public-key-cryptography.md",
+        "keys-and-indexes.md",
+        "secretary.md",
+    ],
+)
+def test_lecture_notes_about_security_are_read(folder: Path, name: str) -> None:
+    (folder / name).write_text("# Hashing\nUse Argon2id.\n")
+
+    assert "Use Argon2id." in texts(folder)
 
 
 def test_a_pipe_that_replaces_a_file_does_not_hang_the_search(

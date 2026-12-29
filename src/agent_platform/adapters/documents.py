@@ -2,6 +2,7 @@
 
 import hashlib
 import os
+import re
 import stat
 from pathlib import Path
 
@@ -13,6 +14,19 @@ from agent_platform.retrieval.markdown import split_markdown
 
 # Far more than any document needs, and little enough to hold in memory.
 MAX_BYTES = 10_000_000
+# Names that end in words for passwords or keys. Hidden files and other file types are never read at
+# all, which already covers .env, SSH keys, and exported password files. Only the end of a name
+# counts, so notes on "Passwords and authentication" are still read.
+_SECRET = re.compile(
+    r"\b(?:passwords?|passcodes?|passphrases?|credentials?|(?:api|access|private|secret|ssh) ?keys?"
+    r"|(?:app|client) ?secrets?|(?:backup|recovery) ?codes?|(?:recovery|seed) ?phrases?)"
+    r"(?: (?:backup|copy|export|list|old|new|final|pem|v))?$"
+    r"|^secrets?$"
+    # 1Password puts an account code after these words.
+    r"|\bemergency kit\b"
+)
+
+NAME_SUGGESTS_SECRETS = "its name suggests passwords or keys; rename it if it's safe to read"
 
 
 class Skipped(DomainModel):
@@ -23,6 +37,14 @@ class Skipped(DomainModel):
 class Documents(DomainModel):
     passages: tuple[Passage, ...]
     skipped: tuple[Skipped, ...]
+
+
+def _suggests_secrets(path: Path) -> bool:
+    """Whether the name of the file, or of a folder it's in, suggests passwords or keys."""
+    # "myAPIKeys_2024" is read as "my api keys".
+    between = r"(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])|[\W\d_]+"
+    names = (re.sub(between, " ", part).strip().lower() for part in path.with_suffix("").parts)
+    return any(map(_SECRET.search, names))
 
 
 class _NotAllowedError(Exception):
@@ -88,6 +110,10 @@ def _read(path: Path, inside: Path) -> bytes:
             raise _NotAllowedError("it links to a file outside the folder")
         if any(part.startswith(".") for part in real.relative_to(inside).parts):
             raise _NotAllowedError("it links to a hidden file")
+        if _suggests_secrets(real.relative_to(inside)):
+            raise _NotAllowedError(NAME_SUGGESTS_SECRETS)
+        if real.suffix.lower() != path.suffix.lower():
+            raise _NotAllowedError("it links to a file of another type")
         content = file.read(MAX_BYTES + 1)
     if len(content) > MAX_BYTES:
         raise _NotAllowedError(f"it's larger than {MAX_BYTES // 1_000_000} MB")

@@ -82,7 +82,7 @@ Qwen3.5 4B was tried on 2026-12-26 against a rule set beforehand. In each of thr
 | The tool registry, policy checks, and risk tiers | M4.1 | Search is the only tool, and it can only read. The first tool that writes needs all three, before it can run |
 | Classification | Step 5, before the hosted judge gets any passage | Until then nothing leaves the laptop |
 | PostgreSQL, pgvector, and pg_textsearch | M2.1 | One user and one process until then ([ADR 0025](../adr/0025-lecture-slides-and-search-without-a-database.md)) |
-| The always-blocked list | M1.6, with the first new file type | Only visible `.md` files are read until then, so keys and credential files are already left out |
+| The always-blocked list | M1.6, with the first new file type. Built, by file name; patterns a user sets come with folder grants (M3) | Hidden files and other file types were already left out, which covers most keys and credential files |
 
 ### M1.1: Repository and toolchain — done
 
