@@ -1,6 +1,6 @@
 # ADR 0019: Search Architecture
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR 0025](0025-lecture-slides-and-search-without-a-database.md)
 - **Date:** 2026-11-27
 - **Supersedes:** the retrieval line of [ADR 0011](0011-file-agent-reference-use-case.md) ("full-text first, embeddings only if it fails")
 

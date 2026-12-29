@@ -1,6 +1,6 @@
 # ADR 0007: PostgreSQL as System of Record
 
-- **Status:** Accepted. Version: PostgreSQL 18, from M1.6 ([ADR 0019](0019-search-architecture.md)). Driver: psycopg 3 from M1.6, rechecked against asyncpg in M2.1.
+- **Status:** Accepted. Version: PostgreSQL 18, from M2.1 ([ADR 0025](0025-lecture-slides-and-search-without-a-database.md)). Driver: psycopg 3, checked against asyncpg in M2.1.
 - **Date:** 2026-11-25
 
 ## Context

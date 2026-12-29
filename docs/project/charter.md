@@ -17,7 +17,7 @@ Production-grade means four things. The system is **evaluated** (versioned test 
 
 The use case was chosen because it is useful, safe to start, and exercises retrieval, provenance, abstention, and permissions. Running it locally also has a real benefit: private files never leave the machine. See [ADR 0011](../adr/0011-file-agent-reference-use-case.md).
 
-Two corpora: public documents (this repository's docs, NIST security guides, and the PostgreSQL manuals) for committed evaluation sets, and the owner's personal folders for private evaluation that is never committed.
+Two corpora: public documents (this repository's docs and openly licensed lecture slides) for committed evaluation sets, and the owner's class notes for private evaluation that is never committed.
 
 ## Goals
 
@@ -52,9 +52,9 @@ Two corpora: public documents (this repository's docs, NIST security guides, and
 | Models | Ollama default; hosted API optional, with a hard spend limit | Accepted |
 | Users | Identity on every run now; local accounts in milestone 3 | Accepted |
 | File access | Allowlist; sensitive paths always blocked | Accepted |
-| Interface | CLI, then API; web UI after multi-user | Accepted |
+| Interface | CLI and a simple local web page, then API | Accepted |
 | Runtime language | Python | Accepted |
-| Database | PostgreSQL 18 ([ADR 0019](../adr/0019-search-architecture.md)) | Accepted |
+| Database | PostgreSQL 18, from milestone 2 ([ADR 0025](../adr/0025-lecture-slides-and-search-without-a-database.md)) | Accepted |
 | Workflow | Branches, PRs, CI; owner writes the core logic, assistant writes the rest, owner reviews and merges ([ADR 0013](../adr/0013-pull-request-workflow.md)) | Accepted |
 | Licence | Apache-2.0 | Accepted |
 
@@ -62,10 +62,10 @@ Two corpora: public documents (this repository's docs, NIST security guides, and
 
 One narrow path, end to end, measured:
 
-- a question is asked from a CLI;
+- a question is asked from a CLI or a local web page;
 - it runs through the real runtime: run state machine, model adapter, tool registry, policy check;
 - a read-only search tool scoped to one approved folder finds the relevant passages;
-- the answer cites file and section, or says the documents don't support an answer;
+- the answer cites file and section or slide, or says the documents don't support an answer;
 - an evaluation set of about 160 cases in eight categories (100 dev cases drafted by the assistant and verified by the owner; 60 held-out cases written and verified by the owner alone) reports answer accuracy, citation correctness, abstention, and clarification behaviour ([ADR 0017](../adr/0017-eval-first.md#amendment-2026-11-29); categories in its [2026-11-27 amendment](../adr/0017-eval-first.md#amendment-2026-11-27));
 - the same cases are run on a local model and a hosted model, with cost and latency for each: dev cases routinely, held-out cases to confirm the comparison at a milestone;
 - all of it is deterministic-testable with fake adapters.

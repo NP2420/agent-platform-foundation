@@ -58,7 +58,7 @@ Read before the phase starts. Chapter numbers are approximate; check them agains
 | M1.3 Evals | AI Engineering 3–4; confidence intervals for proportions |
 | M1.4 Model adapters | AI Engineering 5, 9; Ollama and Anthropic API docs on tool use and structured output |
 | M1.5 Threat model, tools, policy | OWASP Top 10 for LLM Applications 2026 and for Agentic Applications 2026; STRIDE threat modelling; Anthropic tools article |
-| M1.6 Corpus and search | BEIR paper (Thakur et al., 2021); pg_textsearch and pgvector docs; *A Systematic Analysis of Chunking Strategies* (arXiv 2601.14123) |
+| M1.6 Corpus and search | BEIR paper (Thakur et al., 2021); [answering from lecture slides](https://arxiv.org/abs/2510.22272); [hybrid search and reranking compared](https://arxiv.org/abs/2604.01733) |
 | M1.7–M1.8 Pipeline, agent loop | AI Engineering 6; Anthropic *Building effective agents* |
 | M1.9 Comparison, feedback | AI Engineering 8, 10; published model and system cards |
 | M2.1 Persistence | DDIA 3–5, 8–10; PostgreSQL and SQLAlchemy docs |

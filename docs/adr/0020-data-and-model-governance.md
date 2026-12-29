@@ -1,6 +1,6 @@
 # ADR 0020: Data and Model Governance
 
-- **Status:** Accepted; amended 2026-12-26
+- **Status:** Accepted; amended 2026-12-26; corpus superseded by [ADR 0025](0025-lecture-slides-and-search-without-a-database.md)
 - **Date:** 2026-11-27
 - **Supersedes:** the corpus list in [ADR 0011](0011-file-agent-reference-use-case.md), which predates the shift to equipment manuals
 

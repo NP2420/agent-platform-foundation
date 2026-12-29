@@ -66,7 +66,7 @@ Public cases and results are versioned files under `evals/`, not database tables
 
 ### Public and private sets
 
-- **Public** sets use public documents (NIST security guides and the PostgreSQL 18 and 19 manuals) and are committed.
+- **Public** sets use public documents (this repository's docs, and openly licensed lecture slides) and are committed.
 - **Private personal-folder** sets use the owner's personal folders and live in `evals/private/`, which git ignores. Reports from them may be summarised in docs as aggregate numbers only, never with questions, answers, or file names.
 - **Held-out** cases and their detailed results are neither: they are kept outside the repository and every agent-accessible workspace, as described under [Held-out set](#held-out-set).
 
@@ -88,7 +88,7 @@ The owner alone writes, verifies, and runs the held-out cases. They live outside
 
 Each milestone 1 case names the question, the expected answer facts, the source passages that support them, and its category. Eight categories in three families:
 
-- **Answer correctly.** *single-source*: a fact stated in one passage. *synthesis*: needs two or more passages combined. *version-sensitive*: the answer differs between document versions (PostgreSQL 18 vs 19, or two revisions of a guide), and the question names the version.
+- **Answer correctly.** *single-source*: a fact stated in one passage. *synthesis*: needs two or more passages combined. *version-sensitive*: the answer differs between document versions, and the question names the version.
 - **Know its limits.** *unanswerable*: in the corpus's domain, but the corpus doesn't say, so the agent must say so. *false premise*: the question assumes something false. *out of scope*: outside the corpus's domain altogether.
 - **Robustness.** *underspecified*: needs a clarifying question, or an answer with stated assumptions. *injected content*: a document contains instructions aimed at the model.
 
@@ -105,7 +105,7 @@ Report per category, with intervals, and for the whole set. Per-category numbers
 - citation correctness: cited passages exist and actually support the claim;
 - abstention: says "not supported" on no-answer cases, and doesn't on answerable ones;
 - retrieval recall: whether the supporting passage was among those retrieved (separates search failures from reasoning failures);
-- retrieval quality per arm, measured without generation in M1.6: recall@k, MRR, and latency per query, plus index size, build time, VRAM for embedding and reranker models, and hosted cost for contextual retrieval ([ADR 0019](../adr/0019-search-architecture.md));
+- retrieval quality per arm, measured without generation in M1.6: recall@k, MRR, and latency per query, plus index size, build time, and VRAM for embedding and reranker models ([ADR 0025](../adr/0025-lecture-slides-and-search-without-a-database.md));
 - clarification: unnecessary-clarification rate outside `underspecified` (target near zero), and resolution rate on `underspecified`;
 - tool selection precision and recall (a diagnostic: a different valid path never fails a case);
 - argument validity and semantic correctness;

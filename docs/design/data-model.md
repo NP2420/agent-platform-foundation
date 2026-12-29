@@ -1,6 +1,6 @@
 # Data Model
 
-**Status:** PostgreSQL 18 is accepted as the system of record, with psycopg 3. The search tables arrive in M1.6 ([ADR 0019](../adr/0019-search-architecture.md)); the rest are conceptual until M2.1.
+**Status:** PostgreSQL 18 is accepted as the system of record, with psycopg 3. All tables are conceptual until M2.1, the search tables included ([ADR 0025](../adr/0025-lecture-slides-and-search-without-a-database.md)).
 
 ## Principles
 
@@ -33,7 +33,7 @@
 | `users`, `folder_grants` | Accounts (Argon2id password hash with its parameters) and per-user approved folders (milestone 3; a single local principal before that) |
 | `api_tokens`, `sessions` | Hashed scoped tokens with expiry and revocation; server-side sessions (milestone 3, [security spec](security.md#identity-m31)) |
 | `documents` | Indexed file: owner, path, size, modification time, content hash, document version, applicability (publication, revision, date; or product version), source and licence for corpus files, `language` (detected, BCP 47), `classification` (`public`, `internal`, `restricted`) ([ADR 0020](../adr/0020-data-and-model-governance.md)) |
-| `passages` | Searchable chunk of a document: section path, page, line range, token count, an optional context note with the model and prompt version that wrote it (contextual retrieval, [ADR 0019](../adr/0019-search-architecture.md)), a BM25 index (pg_textsearch), and one vector column per registered embedding model (pgvector, HNSW) |
+| `passages` | Searchable chunk of a document: section path, page or slide, line range, token count, a BM25 index (pg_textsearch), and one vector column per registered embedding model (pgvector, HNSW) |
 
 Every record that belongs to someone carries the owning principal from the start, so adding accounts in milestone 3 needs no migration of meaning. From M3.1, row-level security on every owned table enforces it in the database as well as in code. No organisation or tenant tables beyond that.
 

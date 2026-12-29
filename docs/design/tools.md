@@ -1,6 +1,6 @@
 # Tools
 
-**Status:** Native and MCP tools are accepted. Contracts are finalised in M4.1, with the first tool that writes; `search_files` in M1.6 ([ADR 0019](../adr/0019-search-architecture.md)).
+**Status:** Native and MCP tools are accepted. Contracts are finalised in M4.1, with the first tool that writes; `search_files` in M1.6 ([ADR 0025](../adr/0025-lecture-slides-and-search-without-a-database.md)).
 
 ## Responsibilities
 

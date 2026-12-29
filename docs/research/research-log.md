@@ -13,9 +13,9 @@ Dated findings that shaped decisions. Each entry is short and links to the resea
 | R-008 | Which durable execution mechanism: our own step log, DBOS, or Temporal? | Failure-injection experiment ([ADR 0018](../adr/0018-durable-execution-decided-in-m2.md)) | M2.1 |
 | R-009 | Do tiered models beat one model? | Same cases and hardware, cost vs quality | Later |
 | R-010 | Which trace viewer: Langfuse or Phoenix? | Same traces in each; readability, eval linking, measured resource cost | M2.3 |
-| R-011 | Which retrieval arm wins: keyword, hybrid, with or without a reranker? | Staged retrieval-only eval ([ADR 0019](../adr/0019-search-architecture.md)) | M1.6 |
+| R-011 | Which retrieval arm wins: keyword, hybrid, with or without a reranker? | Retrieval-only comparison on lecture slides ([ADR 0025](../adr/0025-lecture-slides-and-search-without-a-database.md)) | M1.6 |
 | R-012 | Which model backs the default profile? | Milestone 1 eval: local vs hosted accuracy, cost, latency | M1.9 |
-| R-013 | Does an agent loop beat a fixed pipeline, and which tool-call method works on small models? | Four-way comparison on the same eval set | M1.9 |
+| R-013 | Does an agent loop beat a fixed pipeline on lecture slides? | One comparison on the same eval set | M1.9 |
 
 Closed: R-001 (host environment), 2026-11-25. R-002 (Python 3.15), 2026-11-26. R-003 (PostgreSQL 18), 2026-11-27.
 
@@ -253,3 +253,22 @@ Not shown, so Qwen3 4B stays. Qwen3.5 4B ran three times on the 52 questions, be
 - **Limits:** it had already seen the first 40 questions, on 2026-12-26. A no doesn't show that the models are equal, because 52 questions only reliably show a big difference. The timings can't be used: the laptop slowed down partway, and why isn't known.
 
 The first run is also the first saved baseline on all 52 questions.
+
+### 2026-12-29: Are steps 5 and 6 the right plan?
+
+The method is, the documents weren't. The owner mainly wants to ask about class slides, so both steps were planned again ([ADR 0025](../adr/0025-lecture-slides-and-search-without-a-database.md)).
+
+**Measured here:**
+
+- **Search drops symbols.** `tokenize` turns "Poincaré naïve" into `poincar`, `na`, `ve`, makes C++ and C# the same word, and finds nothing for β.
+- **PDF text comes out fast, but charts don't survive.** pypdfium2 read a 34-page open lecture PDF in 0.2 s, with about 287 words on a middling page. In another, a chart slide became loose axis numbers. Two files only.
+- **Packages on Python 3.15:** pypdfium2, python-pptx, FastAPI, and sqlite-vec resolve from wheels. Docling doesn't.
+
+**From others:**
+
+- **Slides work as a source.** On one university's computer science courses, answers from slides beat no documents (40.9 against 38.1 of 60), and slide images beat slide text (42.5), though not in every subject ([2510.22272](https://arxiv.org/abs/2510.22272), a workshop paper graded by a model).
+- **Reranking helped most.** The right passage was in the top 5 for 64.4% of questions with keywords, 69.5% with keywords and embeddings, and 81.6% with a reranker added. It needed 50 candidates; 20 was too few ([2604.01733](https://arxiv.org/abs/2604.01733), a preprint on financial documents).
+- **Small models often miss the right passage even when they have it** ([2603.11513](https://arxiv.org/abs/2603.11513), one author's preprint). That fits our own [perfect-search test](#2026-12-28-how-much-could-better-search-help).
+- **Questions written by a model** ranked search settings as human questions did, but not answering models ([2508.11758](https://arxiv.org/abs/2508.11758), a workshop paper). So the owner checks every one.
+- **Reading real failures comes before building checks** ([Hamel Husain](https://hamel.dev/blog/posts/evals-faq/), [Anthropic](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)). This is practice, not experiment.
+- **Free services, read on 2026-12-29:** Groq allows [100 requests a day](https://console.groq.com/docs/rate-limits) on its bigger models and [doesn't keep inputs by default](https://console.groq.com/docs/your-data). Google's free tier [may use what is sent](https://ai.google.dev/gemini-api/terms), so it isn't used.

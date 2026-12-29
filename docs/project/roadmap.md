@@ -13,7 +13,7 @@ This table is the single place that tracks project status.
 | Phase 0: local model screening | Done for now | T1–T4 pass for both 4B models. To 32K context, Nemotron stays fully on GPU; Qwen3 4B only to 8K. See [benchmarks](../research/2026-11-25-ollama-model-benchmarks.md). Quality comparison continues in the milestone 1 eval set. |
 | Phase 0: goal and scope | Done | Agreed 2026-11-26: [charter](charter.md), ADRs [0011](../adr/0011-file-agent-reference-use-case.md)–[0013](../adr/0013-pull-request-workflow.md) |
 | Repository setup | Done | Public on GitHub, Apache-2.0, noreply authorship, `master` protected by a ruleset, secret scanning with push protection. Supply chain and releases ([ADR 0021](../adr/0021-supply-chain-and-releases.md)), licence and code scanning ([ADR 0022](../adr/0022-licences-code-scanning-coverage.md)), and link checks ([ADR 0023](../adr/0023-docs-layout-and-link-checks.md)) are live. |
-| **Milestone 1** | In progress | M1.1 done. Agreed decisions recorded (2026-11-27), as amended by the [decision audit](../research/2026-11-27-decision-audit.md). M1.2 design agreed 2026-11-28 and recorded in docs PRs D1 to D4. C1 and C2 done. Reordered 2026-12-21 around a working answer first ([build order](#build-order)). Steps 1 to 3 done; the owner checked all 40 cases on 2026-12-26. |
+| **Milestone 1** | In progress | M1.1 done. Agreed decisions recorded (2026-11-27), as amended by the [decision audit](../research/2026-11-27-decision-audit.md). M1.2 design agreed 2026-11-28 and recorded in docs PRs D1 to D4. C1 and C2 done. Reordered 2026-12-21 around a working answer first ([build order](#build-order)). Steps 1 to 4 done; the owner checked the first 40 cases on 2026-12-26. Steps 5 and 6 planned again on 2026-12-29 ([ADR 0025](../adr/0025-lecture-slides-and-search-without-a-database.md)). |
 
 **Next steps**
 
@@ -24,9 +24,9 @@ This table is the single place that tracks project status.
 3. The loop with one tool, search, and its limits. Then the comparison with step 1 on the same cases. Compared: [the pipeline stays the default](../research/research-log.md#2026-12-28-the-agent-loop-against-the-pipeline). The time limit, Ctrl+C, and saving the exact model and settings with each run are done.
 4. Reading documents safely: only visible files inside the chosen folder, checked once each is open. Opening whole files, risk tiers, and the rest of the tool platform [moved out](#build-order), because [they would fix almost nothing now](../research/research-log.md#2026-12-28-would-opening-whole-files-help).
 
-Before step 5: the answer form and the quote check. [Better search alone would hardly help](../research/research-log.md#2026-12-28-how-much-could-better-search-help) on today's questions, because half of what still fails is a right answer marked as something else. Quoting a table's header with one of its rows is accepted now. A third choice on the form, for a question that assumes something wrong, [made things worse](../research/research-log.md#2026-12-28-a-third-choice-on-the-answer-form), so the form stays. A newer model of the same size [didn't win](../research/research-log.md#2026-12-28-is-a-newer-model-of-the-same-size-better), so Qwen3 4B stays too. Whether a bigger model does better is tested next.
+Before step 5: the answer form and the quote check. [Better search alone would hardly help](../research/research-log.md#2026-12-28-how-much-could-better-search-help) on today's questions, because half of what still fails is a right answer marked as something else. Quoting a table's header with one of its rows is accepted now. A third choice on the form, for a question that assumes something wrong, [made things worse](../research/research-log.md#2026-12-28-a-third-choice-on-the-answer-form), so the form stays. A newer model of the same size [didn't win](../research/research-log.md#2026-12-28-is-a-newer-model-of-the-same-size-better), so Qwen3 4B stays too. Whether a bigger model does better is still to be tested.
 
-Giving the model 15 passages instead of 6 waits for step 5, which compares search settings anyway. On the 31 dev questions that have an answer, 15 finds the needed sections for 29 and 6 finds them for 26. Three more is too few to pass the usual rule, which needs at least five fixed and none broken, and the prompt more than doubles.
+Steps 5 and 6 were planned again on 2026-12-29 around lecture slides ([ADR 0025](../adr/0025-lecture-slides-and-search-without-a-database.md), [why](../research/research-log.md#2026-12-29-are-steps-5-and-6-the-right-plan)). Step 5 starts with its first part. The bigger models run whenever Purdue's service is back, and don't hold it up.
 
 The [learning note for steps 1 to 3](../learning/steps-1-to-3-cited-answers.md) replaces separate notes for M1.1, M1.3, and M1.7. The [note for step 4](../learning/step-4-the-agent-loop.md) covers M1.5 and M1.8.
 
@@ -46,7 +46,7 @@ For each chunk ([CONTRIBUTING.md](../../CONTRIBUTING.md)):
 
 ## Milestone 1: cited answers from the CLI
 
-**Delivers:** a CLI question → real runtime → search over approved folders → an answer citing file and section, or "not supported by the documents". Built eval-first ([ADR 0017](../adr/0017-eval-first.md)): a fixed pipeline and an agent loop, each with two tool-call methods, compared on the same eval set with local and hosted models.
+**Delivers:** a question from the CLI or a local web page → real runtime → search over approved folders → an answer citing file and section or slide, or "not supported by the documents". Built eval-first ([ADR 0017](../adr/0017-eval-first.md)): a fixed pipeline and an agent loop, compared on the same eval set, with local and hosted models.
 
 ### Build order
 
@@ -58,8 +58,8 @@ Changed 2026-12-21, after the [first end-to-end run](../research/2026-12-21-firs
 | 2 | Case format, scoring, a report, and the first 40 dev cases | One command scores step 1 on two models | The scoring rules; verifies every case | M1.3 |
 | 3 | The state machine (C2b, C2c) and the event log (C3), with the domain types they need (C6) | Every answer leaves a saved run history that can be replayed | State machine and transitions | M1.2 |
 | 4 | The agent loop, budgets, cancellation, and the threat model with the path allowlist | The agent decides what to search, compared with step 1 on the same cases | The loop | M1.5, M1.8 |
-| 5 | PostgreSQL search, embeddings, PDF and HTML documents | A retrieval report showing what each addition gained | The retrieval comparison | M1.6 |
-| 6 | The hosted model, the four-way comparison, the full dev and held-out sets, the system card | The milestone 1 report and release | Error analysis, held-out cases | M1.4, M1.9 |
+| 5 | PDF and PowerPoint reading, a question set on slides, fairer grading, and a comparison of three kinds of search | `agent ask` answers from lecture slides and names the slide; a one-page search report | Checking the questions, the symbol fix, running each comparison | M1.6 |
+| 6 | Fixes for what fails most, a bigger free model, a local web page, the held-out exam | The milestone 1 report, a demo, and a release | Reading the failures, checking and running the held-out cases | M1.4, M1.9 |
 
 The assistant writes adapters, plumbing, and most tests; the owner writes the logic in the fourth column and reviews everything.
 
@@ -67,7 +67,7 @@ A run's events record the time spent in each stage: search, model load, reading 
 
 Also from step 3, the owner copies saved questions into a list for new cases, some picked at random and not only the bad ones: about every ten new questions, and always before the 90 days are up. All 40 cases so far were written for the test, not asked by someone who needed the answer. Only questions about public documents can become dev cases, and none can become held-out cases, because saved runs sit where assistants can read them.
 
-Qwen3.5 4B was tried on 2026-12-26 against a rule set beforehand. In each of three runs it passed 31 of 40, against 27 for Qwen3 4B, with 5 cases fixed and 1 broken; the rule needed 7 fixed. It [didn't win on 52 questions](../research/research-log.md#2026-12-28-is-a-newer-model-of-the-same-size-better) on 2026-12-28 either, with 5 fixed and 4 broken. It is recorded as not shown to be better, and is compared again in step 6 on the full dev set.
+Qwen3.5 4B was tried on 2026-12-26 against a rule set beforehand. In each of three runs it passed 31 of 40, against 27 for Qwen3 4B, with 5 cases fixed and 1 broken; the rule needed 7 fixed. It [didn't win on 52 questions](../research/research-log.md#2026-12-28-is-a-newer-model-of-the-same-size-better) on 2026-12-28 either, with 5 fixed and 4 broken. It is recorded as not shown to be better. Its next test is a different one: reading slides as images, in step 5.
 
 **Moved out of milestone 1,** with their designs unchanged, because nothing in it uses them yet:
 
@@ -80,7 +80,8 @@ Qwen3.5 4B was tried on 2026-12-26 against a rule set beforehand. In each of thr
 | The hash-chained audit log | M2.1 | It moves into PostgreSQL then anyway |
 | The `read_file` tool | Step 6, if at least five failed cases need more of a file that search already found | [At most two do now](../research/research-log.md#2026-12-28-would-opening-whole-files-help). The model then picks a passage by number, never a path |
 | The tool registry, policy checks, and risk tiers | M4.1 | Search is the only tool, and it can only read. The first tool that writes needs all three, before it can run |
-| Classification | Step 6, before the hosted model gets any passage | Until then nothing leaves the laptop |
+| Classification | Step 5, before the hosted judge gets any passage | Until then nothing leaves the laptop |
+| PostgreSQL, pgvector, and pg_textsearch | M2.1 | One user and one process until then ([ADR 0025](../adr/0025-lecture-slides-and-search-without-a-database.md)) |
 | The always-blocked list | M1.6, with the first new file type | Only visible `.md` files are read until then, so keys and credential files are already left out |
 
 ### M1.1: Repository and toolchain — done
@@ -119,8 +120,8 @@ Case format, dev / held-out test / regression splits, code-based scoring (citati
 
 ### M1.4: Model adapters
 
-Provider-neutral contract; Ollama, Anthropic API, and fake adapters; both tool-call methods (native tool calling and schema-constrained JSON); timeouts, bounded retries with jitter, normalised errors, per-call tokens, cost, and latency. Model registry with licences, and profiles pinned by digest. Recorded responses in CI; a live suite run in WSL. Prompts as versioned files. Choose the hosted model and spend limit. The Phase 0 screening tests T1–T4, run by hand in PowerShell, become a scripted suite on the real adapter, and the reruns carried over from model screening run there.
-**Exit:** contract tests pass on recordings and live against both real providers.
+Provider-neutral contract; Ollama, one hosted, and fake adapters; schema-constrained JSON; timeouts, bounded retries with jitter, normalised errors, per-call tokens, cost, and latency. Model registry with licences, and profiles pinned by digest. Recorded responses in CI; a live suite run in WSL. Prompts as versioned files. The hosted adapter comes in step 6, for the chat API that Purdue and Groq share. The Phase 0 screening tests T1–T4, run by hand in PowerShell, become a scripted suite on the real adapter, and the reruns carried over from model screening run there.
+**Exit:** contract tests pass on recordings and live against each real provider.
 
 ### M1.5: Threat model and safe reading
 
@@ -129,15 +130,25 @@ First the threat model (the OWASP Top 10 for LLM Applications 2026, the Top 10 f
 
 ### M1.6: Corpus, extraction, and search
 
-**First, the ceiling.** Before building embeddings or a reranker, give the model the correct passages directly and score the answers. That estimates the most that better search could gain with this model and prompt. If the gain is small, fewer search arms are built. Measured once on the 40 repo questions: [no gain](../research/research-log.md#2026-12-28-how-much-could-better-search-help). It is repeated on the new corpus, which is about 30 times larger, before any arm is dropped.
+**First, the ceiling.** Before building embeddings or a reranker, give the model the correct passages directly and score the answers. That estimates the most that better search could gain with this model and prompt. If the gain is small, fewer search arms are built. Measured once on the 40 repo questions: [no gain](../research/research-log.md#2026-12-28-how-much-could-better-search-help). It is repeated on lecture slides before any other search is built.
 
-The corpus manifest and fetch script ([ADR 0020](../adr/0020-data-and-model-governance.md#amendment-2026-12-26)): NIST security guides and the PostgreSQL 18 and 19 manuals. Extraction for Markdown, text, code, text-based PDF (pypdf vs pdfplumber), and HTML. Structure-aware chunking. PostgreSQL 18 in Docker Compose with pg_textsearch and pgvector, through psycopg 3. `search_files` with passage IDs, token budgets, and freshness checks. Then the staged retrieval comparison, on retrieval metrics alone ([ADR 0019](../adr/0019-search-architecture.md)).
-**Exit:** a retrieval report per arm (recall@k, MRR, latency, VRAM) on the dev set, and the winning arm recorded; tests cover re-indexing, freshness, hash re-checks, passage lineage, and deleted files and withdrawn folders leaving the results.
+In this order. Each part is its own small design and PRs:
+
+1. **Tidy the front door.** Correct the README, then release what already works.
+2. **Prepare the code.** Search behind a port; one document loader for the app and the evals; a document identity and page number on each passage; words split so that accents, Greek letters, and names like C++ survive; passages prepared once, not for every question.
+3. **Read PDF and PowerPoint,** from a corpus manifest and fetch script ([ADR 0020](../adr/0020-data-and-model-governance.md)). The always-blocked list comes with it.
+4. **Build the question sets.** About 60 on public slides, drafted from a grid of question types and lectures, with about ten asked again in different words, because wording alone moves a search result between 2nd and 12th place. About 20 on the owner's notes, drafted by a local model and kept in `evals/private/`. The owner checks every one on a small review page.
+5. **Make the grading fair.** Split "wrong with no warning" from "right, but not quoted". Add an LLM judge, on public documents only, and measure it against the owner's marks. Only 4 of the 31 marked answers are wrong, so more wrong ones are marked first.
+6. **Measure the ceiling** on slides, as above.
+7. **Compare three kinds of search** on finding the right slide ([ADR 0025](../adr/0025-lecture-slides-and-search-without-a-database.md)), and 6 passages against 15 with the winner. The keyword check then runs on every PR, since it needs no model.
+8. **Test slide pictures:** the same slides as text and as images, on Qwen3.5 4B.
+
+**Exit:** a one-page report (recall@k, MRR, time, memory) and the chosen search recorded; answers name the slide; tests cover changed and deleted files, unreadable files, and page numbers.
 
 ### M1.7: Fixed pipeline baseline
 
 Always search, then answer from the retrieved passages. Rejects answers that cite unretrieved passages. Measured on the eval set.
-**Exit:** a baseline eval report for each model and tool-call method. The service objectives moved to [M1.8](#m18-agent-loop).
+**Exit:** a baseline eval report for each model. The service objectives moved to [M1.8](#m18-agent-loop).
 
 ### M1.8: Agent loop
 
@@ -152,16 +163,17 @@ The model decides when and what to search. Bounded loop, context assembly, hard 
 
 ### M1.9: CLI, feedback, comparison, and review
 
-CLI client (Typer); per-answer feedback with a script that turns bad answers into draft cases; the LLM judge, checked against the owner's labels; the four-way comparison (pipeline vs agent × two tool-call methods); cases grown to ~20 per category, after an error-analysis pass on the M1.7 failures; about ten existing questions asked again in different words, because wording alone moves a search result between 2nd and 12th place; a private eval set over a personal folder in `evals/private/`; the system card.
+In this order:
 
-**The answer checker, as a test.** Every quote can be real while the answer isn't supported by it ([first run](../research/2026-12-21-first-end-to-end-run.md)). A small ready-made model that reads the passages and the answer, and says whether they support it, is run over answers the owner has already marked. Before the run, write down how many wrong answers it must catch and how many right ones it may flag. It becomes a live warning only if it passes; otherwise it is dropped and the result recorded.
+1. **Read the failures.** The owner reads about 30 answers and notes the first thing that went wrong in each. Then they are grouped into causes. Question types are added where things break, not to fill equal categories.
+2. **Fix the biggest one or two causes,** each against a rule written first. This includes the retest owed to the one-line prompt change for questions that assume something wrong.
+3. **Try a bigger free model** on public slides: Purdue's service first, Groq second. It needs waiting and bounded retries, because free services limit requests. Report quality, time, and what it would cost if paid for.
+4. **Pipeline or loop,** compared once on slides. Native tool calls are left out: the local model [almost never searched again](../research/research-log.md#2026-12-28-can-the-local-model-search-again) with them.
+5. **A local web page** beside the CLI (FastAPI and plain HTML): ask, see the answer and its quotes, open the slide, and mark the answer good or bad. Bad ones become draft cases. It listens on this computer only and refuses requests addressed to any other host. Model output, quotes, and file names are escaped, and links in them are never live.
+6. **The held-out exam,** run once by the owner, who shares only totals ([ADR 0017](../adr/0017-eval-first.md)).
+7. **Ship it:** the system card, a short recorded demo, the milestone review, and the release.
 
-The [first test](../research/research-log.md#2026-12-28-can-a-small-model-spot-the-wrong-answers) failed, narrowly for one model. Before that model is tried again:
-- measure an answer, a check, and the next answer in a row, because both models may not fit in memory together;
-- score what it adds to the quote check, on new questions, with the line for a warning fixed beforehand;
-- have at least 6 wrong answers. If it really catches three in four, that is enough to show it beats the quote check, which caught one in four. Showing that it beats a coin flip takes about 23.
-
-**Exit:** comparison report, system card, milestone review, and a release.
+**Exit:** comparison report, web page, system card, milestone review, and a release.
 
 ### After milestone 1: framework comparison
 
@@ -173,7 +185,12 @@ A time-boxed learning project: send each question to a small or a large model, a
 
 ### After milestone 1: fine-tune the answer checker
 
-Optional, time-boxed, and only if the checker was worth testing in M1.9. Fine-tune it on the owner's marked answers, keep some aside, and see whether it beats the ready-made one. It replaces the injection classifier project, which would only have logged alerts. Written up as a learning note.
+Optional and time-boxed. A small model reads the passages and the answer, and says whether they support it. Three ready-made ones [failed the first test](../research/research-log.md#2026-12-28-can-a-small-model-spot-the-wrong-answers), one of them narrowly. Before trying again:
+- measure an answer, a check, and the next answer in a row, because both models may not fit in memory together;
+- score what it adds to the quote check, on new questions, with the line for a warning fixed beforehand;
+- have at least 6 wrong answers. If it really catches three in four, that is enough to show it beats the quote check, which caught one in four. Showing that it beats a coin flip takes about 23.
+
+Then fine-tune it on the owner's marked answers, keep some aside, and see whether it beats the ready-made one. Written up as a learning note.
 
 ### After milestone 1: eval frameworks
 
@@ -185,7 +202,7 @@ Port about five cases to Inspect AI and promptfoo, and compare them in a learnin
 
 ### M2.1: PostgreSQL persistence
 
-Schema, migrations, repositories, transaction boundaries, run, step, and event persistence, idempotency records, document index tables, and the `audit_events` table with insert-and-select-only grants, migrated from the M1 JSONL with the chain intact. `run_events` gets the same insert-and-select-only grants, and content cleanup gets its PostgreSQL 18 race test ([data model](../design/data-model.md#postgresql-implementation-m21)). Review the API and data-model specs first. Then the durability experiment from [ADR 0018](../adr/0018-durable-execution-decided-in-m2.md): our own step log, DBOS, and Temporal, each killed mid model call, mid tool call, and during an approval wait. A backup of the database and the HMAC key file, with a restore that is tested.
+PostgreSQL 18 in Docker Compose, through psycopg 3, with the search chosen in M1.6 moved onto it. Schema, migrations, repositories, transaction boundaries, run, step, and event persistence, idempotency records, document index tables, and the `audit_events` table with insert-and-select-only grants, migrated from the M1 JSONL with the chain intact. `run_events` gets the same insert-and-select-only grants, and content cleanup gets its PostgreSQL 18 race test ([data model](../design/data-model.md#postgresql-implementation-m21)). Review the API and data-model specs first. Then the durability experiment from [ADR 0018](../adr/0018-durable-execution-decided-in-m2.md): our own step log, DBOS, and Temporal, each killed mid model call, mid tool call, and during an approval wait. A backup of the database and the HMAC key file, with a restore that is tested.
 **Decide:** keep psycopg 3 or switch to asyncpg, by the workload benchmark in the [PostgreSQL note](../research/postgres-18-vs-19.md#workload-benchmark) (the version is already 18).
 **Exit:** tests cover conflicts, restart recovery, uniqueness, and concurrent access; the durability mechanism is chosen and recorded in an ADR, with the experiment's results.
 
@@ -210,7 +227,7 @@ Local accounts with Argon2id passwords, scoped API tokens, sessions with CSRF pr
 
 ### M3.2: Approvals and web inspector
 
-Approval requests bound to exact actions, with expiry. A minimal local web page to ask questions, browse runs, give feedback, and approve or deny. Model output, quotes, and file names are escaped on it, and links and images in them are never live.
+Approval requests bound to exact actions, with expiry. The web page from M1.9 grows to browse runs and approve or deny, under the same rules for untrusted text.
 **Exit:** approval replay, argument mutation, and expiry tests pass.
 
 ### M3.3: Serving under load
