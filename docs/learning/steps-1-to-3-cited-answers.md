@@ -33,7 +33,7 @@ This is a pipeline, not an agent. The code decides every step, and the model onl
 | Write the pass rule before the run | Look at the score, then decide | It's easy to find a reason to keep a change you like |
 | Save runs to local files | Wait for PostgreSQL | One person and one program. The files were enough ([ADR 0024](../adr/0024-run-history.md#amendment-2026-12-27)) |
 
-**The rule in action.** Qwen3.5 4B passed 31 of 40, against 27 for the model we use. It fixed 5 questions and broke 1. The rule, written beforehand, needed 7 fixed, because a result like 5 to 1 can happen by luck. So it wasn't adopted, and it gets another try on more questions in step 6.
+**The rule in action.** Qwen3.5 4B passed 31 of 40, against 27 for the model we use. It fixed 5 questions and broke 1. The rule, written beforehand, needed 7 fixed, because a result like 5 to 1 can happen by luck. So it wasn't adopted. On 52 questions, after our own fixes had helped the model we use, it [fixed 5 and broke 4](../research/research-log.md#2026-12-28-is-a-newer-model-of-the-same-size-better). It gets another try on more questions in step 6.
 
 ## What moved the score
 
