@@ -7,9 +7,10 @@ from typing import TypedDict
 
 from agent_platform.application.answering import answer_question
 from agent_platform.application.ports import (
-    AnswerModel,
     Clock,
+    DescribedModel,
     IdFactory,
+    ModelError,
     ModelReply,
     RunContent,
     RunError,
@@ -108,21 +109,29 @@ def _details(error: Exception) -> ErrorDetails:
 class RecordedModel:
     """Passes each call on to the real model, and records it before and after."""
 
-    def __init__(self, model: AnswerModel, log: RunLog, name: str, prompt_version: str) -> None:
+    def __init__(self, model: DescribedModel, log: RunLog, name: str, prompt_version: str) -> None:
         self._model = model
         self._log = log
         self._name = name
         self._prompt_version = prompt_version
 
     async def draft(self, question: str, passages: Sequence[Passage]) -> ModelReply:
+        # Stamped first, so waiting for the lookup counts as waiting for the model.
+        stamp = self._log.stamp()
         attempt = self._log.new_attempt()
+        try:
+            details = await self._model.details()
+        except ModelError:
+            # The question is asked anyway: if something is wrong, that call says what.
+            details = None
         self._log.add(
             ModelRequested(
-                **self._log.stamp(),
+                **stamp,
                 attempt_id=attempt,
                 model=self._name,
                 prompt_version=self._prompt_version,
                 passages=len(passages),
+                details=details,
             )
         )
         try:

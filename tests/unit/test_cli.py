@@ -15,13 +15,20 @@ from agent_platform.application.ports import ModelError, ModelReply, ModelUsage
 from agent_platform.application.recording import record_run
 from agent_platform.cli import MAX_QUESTION, RUNS, app
 from agent_platform.domain.answers import Draft
+from agent_platform.domain.events import ModelDetails, Setting
 from agent_platform.domain.evidence import Quote
 from agent_platform.domain.passages import Passage
-from agent_platform.models.ollama import OllamaModel
+from agent_platform.models.ollama import OPTIONS, OllamaModel
+from agent_platform.models.prompt import PROMPT_VERSION
 
 REAL = Quote(passage=1, text="pressure is 350 bar")
 USAGE = ModelUsage(
     load_ms=6_100, prompt_ms=2_249, prompt_tokens=1_904, answer_ms=12_000, answer_tokens=120
+)
+DETAILS = ModelDetails(
+    digest="2bfd38a7daaf" + "0" * 52,
+    server_version="0.40.18",
+    settings=tuple(Setting(name=name, value=value) for name, value in OPTIONS.items()),
 )
 INVENTED = Quote(passage=1, text="pressure is 900 bar")
 
@@ -33,6 +40,11 @@ def elsewhere(tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.Monk
     monkeypatch.setenv("COLUMNS", "1000")
     monkeypatch.setenv("TERM", "xterm")
     monkeypatch.chdir(tmp_path_factory.mktemp("cwd"))
+
+    async def details(self: OllamaModel) -> ModelDetails:
+        return DETAILS
+
+    monkeypatch.setattr(OllamaModel, "details", details)
 
 
 @pytest.fixture
@@ -413,7 +425,7 @@ def test_a_saved_run_is_shown_as_it_was(monkeypatch: pytest.MonkeyPatch, docs: P
     lines = shown.stdout.splitlines()
     assert lines[:4] == ["QUESTION", "  pump pressure?", "", "ANSWER"]
     assert asked.stdout in shown.stdout
-    given = "PASSAGES THE MODEL WAS GIVEN\n  [1] pump.md > Limits (quoted)\n\nTIME\n"
+    given = "PASSAGES THE MODEL WAS GIVEN\n  [1] pump.md > Limits (quoted)\n\nMADE WITH\n"
     assert given in shown.stdout
     assert [line.split()[0] for line in lines[-8:-2]] == [
         *("search", "model", "loading", "reading", "writing", "total")
@@ -457,6 +469,41 @@ def test_a_stopped_run_is_shown_as_cancelled(monkeypatch: pytest.MonkeyPatch, do
     assert "\nCANCELLED\nIt was stopped before it finished.\n" in show().stdout
 
 
+def test_what_made_the_answer_is_shown(monkeypatch: pytest.MonkeyPatch, docs: Path) -> None:
+    ask(monkeypatch, docs, FINE)
+
+    assert (
+        "\nMADE WITH\n"
+        "  model         qwen3:4b-q4_K_M (2bfd38a7daaf)\n"
+        "  Ollama        0.40.18\n"
+        "  settings      temperature 0, seed 42, context 8192, answer limit 1000\n"
+        f"  instructions  {PROMPT_VERSION}\n"
+        "\nTIME\n"
+    ) in show().stdout
+
+
+def test_a_run_from_before_the_details_were_saved_still_opens(
+    monkeypatch: pytest.MonkeyPatch, docs: Path
+) -> None:
+    ask(monkeypatch, docs, FINE)
+    file = the_file("events.jsonl")
+    events = [json.loads(line) for line in file.read_text(encoding="utf-8").splitlines()]
+    [asked] = [event for event in events if event["type"] == "model.requested"]
+    del asked["details"]
+    asked["schema_version"] = 1
+    file.write_text("".join(json.dumps(event) + "\n" for event in events), encoding="utf-8")
+    shown = show()
+
+    assert shown.exit_code == 0
+    assert (
+        "\nMADE WITH\n"
+        "  model         qwen3:4b-q4_K_M\n"
+        "  Ollama        not recorded\n"
+        "  settings      not recorded\n"
+        f"  instructions  {PROMPT_VERSION}\n"
+    ) in shown.stdout
+
+
 def test_an_answer_without_quotes_has_no_empty_section(
     monkeypatch: pytest.MonkeyPatch, docs: Path
 ) -> None:
@@ -471,7 +518,7 @@ def test_only_a_quote_that_checks_out_marks_its_passage(
 ) -> None:
     ask(monkeypatch, docs, Draft(answered=True, text="900 bar.", quotes=(INVENTED,)))
 
-    assert "\n  [1] pump.md > Limits\n\nTIME" in show().stdout
+    assert "\n  [1] pump.md > Limits\n\nMADE WITH" in show().stdout
 
 
 def test_long_lines_stay_indented_in_a_narrow_terminal(

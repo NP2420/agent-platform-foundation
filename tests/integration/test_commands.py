@@ -2,7 +2,6 @@ import hashlib
 import json
 import os
 import signal
-import socket
 import subprocess
 import sys
 import threading
@@ -42,17 +41,24 @@ class FakeOllama(HTTPServer):
     def __init__(self) -> None:
         super().__init__((HOST, 0), _Handler)
         self.chats: list[dict[str, Any]] = []
+        # Cleared by a test that wants a question to go unanswered.
+        self.may_answer = threading.Event()
+        self.may_answer.set()
         self.url = f"http://{HOST}:{self.server_port}"
 
 
 class _Handler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
-        self._reply({"models": [{"name": "small:4b", "digest": "a" * 64}]})
+        tags = {"models": [{"name": "small:4b", "digest": "a" * 64}]}
+        self._reply({"version": "0.40.18"} if self.path == "/api/version" else tags)
 
     def do_POST(self) -> None:
         assert isinstance(self.server, FakeOllama)
         body = self.rfile.read(int(self.headers["Content-Length"]))
         self.server.chats.append(json.loads(body))
+        if not self.server.may_answer.is_set():
+            self.server.may_answer.wait(60)
+            return
         self._reply(
             {
                 "message": {"content": json.dumps(REPLY)},
@@ -190,7 +196,7 @@ def test_an_eval_run_goes_from_a_commit_to_a_scored_report(ollama: FakeOllama, r
     assert run("git", "rev-parse", "HEAD", cwd=project).startswith(result.code.split("-")[0])
     assert (result.options, result.prompt_version) == (OPTIONS, PROMPT_VERSION)
     assert all(r.seconds > 0 for r in result.results)
-    assert result.model_digest == "a" * 64
+    assert (result.model_digest, result.server_version) == ("a" * 64, "0.40.18")
     assert result.cases_digest == hashlib.sha256(lines.encode()).hexdigest()[:12]
     assert result.corpus == f"docs at {commit[:12]}"
     outcomes = [r.reply if isinstance(r.reply, str) else r.reply.outcome for r in result.results]
@@ -200,7 +206,7 @@ def test_an_eval_run_goes_from_a_commit_to_a_scored_report(ollama: FakeOllama, r
     assert not (repo / RUNS).exists()
 
 
-def test_ctrl_c_is_saved_as_a_cancelled_run(repo: Path) -> None:
+def test_ctrl_c_is_saved_as_a_cancelled_run(ollama: FakeOllama, repo: Path) -> None:
     def saved() -> list[bytes]:
         return [line for f in (repo / RUNS).glob("*.jsonl") for line in f.read_bytes().splitlines()]
 
@@ -208,15 +214,15 @@ def test_ctrl_c_is_saved_as_a_cancelled_run(repo: Path) -> None:
     listen = "import signal; signal.signal(signal.SIGINT, signal.default_int_handler); "
     program = listen + "from agent_platform.cli import app; app()"
     command = [sys.executable, "-c", program, "ask", "What is the pump pressure?"]
-    # It takes the question, and never answers.
-    with socket.create_server((HOST, 0)) as silent:
-        env = environment(OLLAMA_BASE_URL=f"http://{HOST}:{silent.getsockname()[1]}")
-        with subprocess.Popen(command, cwd=repo, env=env, stderr=subprocess.PIPE) as asked:  # noqa: S603
-            give_up = time.monotonic() + 30
-            while len(saved()) < 3 and time.monotonic() < give_up:
-                time.sleep(0.05)
-            asked.send_signal(signal.SIGINT)
-            _, errors = asked.communicate(timeout=30)
+    env = environment(OLLAMA_BASE_URL=ollama.url, AGENT_MODEL="small:4b")
+    ollama.may_answer.clear()
+    with subprocess.Popen(command, cwd=repo, env=env, stderr=subprocess.PIPE) as asked:  # noqa: S603
+        give_up = time.monotonic() + 30
+        while len(saved()) < 3 and time.monotonic() < give_up:
+            time.sleep(0.05)
+        asked.send_signal(signal.SIGINT)
+        _, errors = asked.communicate(timeout=30)
+    ollama.may_answer.set()
 
     assert asked.returncode == 130
     assert b"Traceback" not in errors

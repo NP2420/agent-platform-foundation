@@ -234,6 +234,8 @@ Until M2.1, events carry no content references or digests. The run ID links the 
 
 **Event types so far:** `run.accepted`, `run.started`, `run.completed`, `run.failed`, `model.requested`, `model.completed`, `model.failed`, `attempt.outcome_unknown`, `run.cancel_requested`, and `run.cancelled`. An event is one flat record: the fields of its payload sit beside those of the envelope.
 
+**`model.requested` is at version 2.** It adds what a model's name leaves out: the digest of its package, the Ollama version, and the settings. The digest can change when only the packaging did, so a new one says where to look, not what is wrong. The question is asked even if Ollama can't give them. They are then left empty, as in version 1, and `agent show` says "not recorded". Version 1 needs no conversion: it loads as it is.
+
 **Replay is stricter than the general rule.** Nothing in a run overlaps yet, so a model event is accepted only while the run is `RUNNING`. Late outcomes can't happen yet: stopping a run drops the connection, so no reply can arrive afterwards. Replay doesn't yet match each model reply to its request, because a run makes one call; that check arrives with the loop, also in step 4.
 
 **How a run is saved:**

@@ -16,10 +16,11 @@ from agent_platform.application.ports import (
     UnusableReplyError,
 )
 from agent_platform.domain.answers import Draft
+from agent_platform.domain.events import ModelDetails, Setting
 from agent_platform.domain.evidence import Quote
 from agent_platform.domain.passages import Passage
 from agent_platform.domain.runs import ErrorClass
-from agent_platform.models.ollama import OllamaModel, connect, ollama_address
+from agent_platform.models.ollama import OPTIONS, OllamaModel, connect, ollama_address
 from agent_platform.models.prompt import REPLY_SCHEMA, SEARCH_PROMPT, SEARCH_SCHEMA
 
 PASSAGES = [
@@ -182,7 +183,7 @@ def test_a_password_in_the_address_is_never_shown() -> None:
     assert str(caught.value) == "Can't reach Ollama at ollama:1234"
 
 
-def digest(name: str) -> str:
+def details(name: str, version: str = '{"version": "0.40.18"}') -> ModelDetails:
     tags = {
         "models": [
             {"name": "other", "digest": "111"},
@@ -190,22 +191,34 @@ def digest(name: str) -> str:
         ]
     }
 
-    async def run() -> str:
-        transport = httpx.MockTransport(lambda _: httpx.Response(200, json=tags))
+    def answer(request: httpx.Request) -> httpx.Response:
+        content = version if request.url.path == "/api/version" else json.dumps(tags)
+        return httpx.Response(200, text=content)
+
+    async def run() -> ModelDetails:
+        transport = httpx.MockTransport(answer)
         async with httpx.AsyncClient(base_url="http://ollama", transport=transport) as client:
-            return await OllamaModel(client, name).digest()
+            return await OllamaModel(client, name).details()
 
     return asyncio.run(run())
 
 
 @pytest.mark.parametrize("name", ["small-model", "small-model:latest"])
-def test_the_digest_identifies_the_weights(name: str) -> None:
-    assert digest(name) == "222"
+def test_the_details_say_exactly_what_will_answer(name: str) -> None:
+    settings = tuple(Setting(name=name, value=value) for name, value in OPTIONS.items())
+
+    assert details(name) == ModelDetails(digest="222", server_version="0.40.18", settings=settings)
 
 
-def test_a_model_that_was_never_pulled_has_no_digest() -> None:
+def test_a_model_that_was_never_pulled_has_no_details() -> None:
     with pytest.raises(ModelError, match="ollama pull missing"):
-        digest("missing")
+        details("missing")
+
+
+@pytest.mark.parametrize("version", ["{}", '{"version": ""}'], ids=["none", "empty"])
+def test_a_server_without_a_version_is_an_error(version: str) -> None:
+    with pytest.raises(ModelError, match="unexpected shape"):
+        details("other", version)
 
 
 @pytest.mark.parametrize("text", ["http://127.0.0.1:11434", "https://me:secret@ollama.example/api"])

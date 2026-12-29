@@ -21,9 +21,11 @@ from agent_platform.domain.events import (
     AttemptOutcomeUnknown,
     Event,
     ModelCompleted,
+    ModelDetails,
     ModelFailed,
     ModelRequested,
     RunFailed,
+    Setting,
     replay,
 )
 from agent_platform.domain.evidence import Quote
@@ -44,6 +46,9 @@ from agent_platform.domain.runs import (
 QUESTION = "pump pressure?"
 PUMP = Passage(file="a.md", heading="H", status=None, text="Pump pressure is 350 bar.")
 REAL = Quote(passage=1, text="pressure is 350 bar")
+DETAILS = ModelDetails(
+    digest="abc", server_version="0.40.18", settings=(Setting(name="seed", value=42),)
+)
 USAGE = ModelUsage(load_ms=1, prompt_ms=2, prompt_tokens=3, answer_ms=4, answer_tokens=5)
 INVENTED = Quote(passage=1, text="pressure is 900 bar")
 
@@ -78,7 +83,14 @@ class Model:
         self._reply = reply
         self._clock = clock
         self._store = store
+        self.known: ModelDetails | ModelError = DETAILS
         self.kept_before_the_call: list[str] = []
+
+    async def details(self) -> ModelDetails:
+        self._clock.advance(timedelta(seconds=1))
+        if isinstance(self.known, ModelError):
+            raise self.known
+        return self.known
 
     async def draft(self, question: str, passages: Sequence[Passage]) -> ModelReply:
         self.kept_before_the_call = [event.type for event in self._store.events]
@@ -100,10 +112,12 @@ class Recorded:
         load: Callable[[], Sequence[Passage]] = lambda: [PUMP],
         name: str = "small:4b",
         seconds: float = 5,
+        known: ModelDetails | ModelError = DETAILS,
     ) -> None:
         self.store = MemoryStore()
         self.clock = FakeClock()
         self.model = Model(reply, self.clock, self.store)
+        self.model.known = known
         self.log = RunLog(self.store, self.clock, SequentialIds())
         self.answer: Answer | None = None
         self.error: BaseException | None = None
@@ -157,9 +171,11 @@ def test_the_model_call_is_recorded_before_it_is_made() -> None:
 
     assert run.model.kept_before_the_call == ["run.accepted", "run.started", "model.requested"]
     assert (asked.model, asked.prompt_version, asked.passages) == ("small:4b", "abc123", 1)
+    assert asked.details == DETAILS
     assert replied.attempt_id == asked.attempt_id
     assert ModelUsage(**replied.model_dump(include=set(ModelUsage.model_fields))) == USAGE
-    assert replied.recorded_at - asked.recorded_at == timedelta(seconds=4)
+    # The lookup and the answer.
+    assert replied.recorded_at - asked.recorded_at == timedelta(seconds=5)
 
 
 @pytest.mark.parametrize(
@@ -173,6 +189,15 @@ def test_the_model_call_is_recorded_before_it_is_made() -> None:
 )
 def test_the_outcome_says_whether_there_was_an_answer(reply: Draft, outcome: Outcome) -> None:
     assert replay(Recorded(reply).store.events) == Completed(outcome=outcome)
+
+
+def test_the_question_is_asked_even_if_the_details_are_unknown() -> None:
+    run = Recorded(ANSWERED, known=ModelError("Ollama doesn't have small:4b"))
+    [asked] = [e for e in run.store.events if isinstance(e, ModelRequested)]
+
+    assert run.answer is not None
+    assert (asked.model, asked.details) == ("small:4b", None)
+    assert replay(run.store.events) == Completed(outcome=Outcome.ANSWERED)
 
 
 def test_a_run_that_never_needs_the_model_says_so() -> None:

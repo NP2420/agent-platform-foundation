@@ -32,6 +32,7 @@ _LIMITS = {
     FailureReason.DEADLINE_EXCEEDED: "It took longer than the time limit.",
     FailureReason.BUDGET_EXHAUSTED: "It used up its budget.",
 }
+_SETTINGS = {"num_ctx": "context", "num_predict": "answer limit"}
 _DIRECTION_MARKS = frozenset("\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
 
 
@@ -150,11 +151,33 @@ def print_run(events: Sequence[Event], state: Lifecycle, content: RunContent | N
             _indented(
                 one_line(f"{passage.file} > {passage.heading}{mark}"), by=6, first=f"  [{number}]"
             )
+    _print_made_with(events)
     _print_times(events)
 
     # The computer's own time zone, which WSL can have set differently from Windows.
     asked_at = events[0].recorded_at.astimezone()
     typer.echo(f"\nRun {events[0].run_id}, {asked_at:%Y-%m-%d %H:%M %Z}")
+
+
+def _print_made_with(events: Sequence[Event]) -> None:
+    asked = next((event for event in events if isinstance(event, ModelRequested)), None)
+    if asked is None:
+        return
+    _heading("MADE WITH")
+    details = asked.details
+    if details is None:
+        model, version, settings = asked.model, "not recorded", "not recorded"
+    else:
+        model = f"{asked.model} ({details.digest[:12]})"
+        version = details.server_version
+        settings = ", ".join(f"{_SETTINGS.get(s.name, s.name)} {s.value}" for s in details.settings)
+    for name, value in (
+        ("model", model),
+        ("Ollama", version),
+        ("settings", settings),
+        ("instructions", asked.prompt_version),
+    ):
+        _indented(one_line(value), by=16, first=f"  {name}")
 
 
 def _print_times(events: Sequence[Event]) -> None:

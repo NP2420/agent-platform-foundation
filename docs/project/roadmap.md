@@ -21,7 +21,7 @@ This table is the single place that tracks project status.
 
 1. The [rule for what counts as winning](../design/service-objectives.md#when-the-agent-loop-becomes-the-default), and a [trial](../research/research-log.md#2026-12-28-can-the-local-model-search-again) of whether the local model searches again sensibly. Done.
 2. The [threat model](../design/security.md#prompt-injection), done, and the first injected-content cases. Done: [one attack of four worked](../research/research-log.md#2026-12-28-the-agent-loop-against-the-pipeline).
-3. The loop with one tool, search, and its limits. Then the comparison with step 1 on the same cases. Compared: [the pipeline stays the default](../research/research-log.md#2026-12-28-the-agent-loop-against-the-pipeline). The time limit and Ctrl+C are done; saving the exact model and settings with each run is next.
+3. The loop with one tool, search, and its limits. Then the comparison with step 1 on the same cases. Compared: [the pipeline stays the default](../research/research-log.md#2026-12-28-the-agent-loop-against-the-pipeline). The time limit, Ctrl+C, and saving the exact model and settings with each run are done.
 4. Opening whole files, with the permission checks, risk tiers, and lists of allowed and blocked files that a second tool needs.
 
 Giving the model 15 passages instead of 6 waits for step 5, which compares search settings anyway. On the 31 dev questions that have an answer, 15 finds the needed sections for 29 and 6 finds them for 26. Three more is too few to pass the usual rule, which needs at least five fixed and none broken, and the prompt more than doubles.

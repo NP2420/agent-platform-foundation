@@ -11,8 +11,8 @@ from agent_platform.evals.runner import Result
 from agent_platform.evals.scoring import Outcome
 
 SETTINGS = (
-    *("model", "model_digest", "options", "prompt_version", "search_version", "settings"),
-    *("code", "corpus"),
+    *("model", "model_digest", "server_version", "options", "prompt_version"),
+    *("search_version", "settings", "code", "corpus"),
 )
 
 

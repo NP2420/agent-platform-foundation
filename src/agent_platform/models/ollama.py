@@ -14,7 +14,7 @@ from agent_platform.application.ports import (
     UnusableReplyError,
 )
 from agent_platform.domain.answers import Draft
-from agent_platform.domain.events import Count
+from agent_platform.domain.events import Count, ModelDetails, Setting
 from agent_platform.domain.passages import Passage
 from agent_platform.domain.runs import ErrorClass
 from agent_platform.models.prompt import (
@@ -62,11 +62,15 @@ class _Error(BaseModel):
 
 class _Tag(BaseModel):
     name: str
-    digest: str
+    digest: str = Field(min_length=1, max_length=200)
 
 
 class _Tags(BaseModel):
     models: list[_Tag]
+
+
+class _Version(BaseModel):
+    version: str = Field(min_length=1, max_length=100)
 
 
 def ollama_address(text: str) -> httpx.URL:
@@ -163,8 +167,14 @@ class OllamaModel:
         }
         return await self._call("POST", "/api/chat", _Reply, request)
 
-    async def digest(self) -> str:
-        """Identifies the exact weights: a tag can point to new ones after a pull."""
+    async def details(self) -> ModelDetails:
+        digest = await self._digest()
+        server = await self._call("GET", "/api/version", _Version)
+        settings = tuple(Setting(name=name, value=value) for name, value in OPTIONS.items())
+        return ModelDetails(digest=digest, server_version=server.version, settings=settings)
+
+    async def _digest(self) -> str:
+        """Identifies the exact model: a tag can point to a new one after a pull."""
         tags = await self._call("GET", "/api/tags", _Tags)
         for tag in tags.models:
             # Ollama fills in ":latest" when a name has no tag.
