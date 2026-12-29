@@ -72,6 +72,12 @@ class TimeLimitError(RunError):
         )
 
 
+class PassageSearch(Protocol):
+    async def search(self, query: str, limit: int) -> Sequence[Passage]:
+        """The best passages first, at most `limit`, or none if nothing matches."""
+        ...
+
+
 class ModelUsage(DomainModel):
     """The model server's own times and token counts. It may leave some out."""
 

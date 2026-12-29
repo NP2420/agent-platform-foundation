@@ -63,7 +63,7 @@ Changed 2026-12-21, after the [first end-to-end run](../research/2026-12-21-firs
 
 The assistant writes the code, and the owner does the parts in the fourth column, reviews everything, and runs the tests that decide something ([ADR 0013](../adr/0013-pull-request-workflow.md)).
 
-A run's events record the time spent in each stage: search, model load, reading the prompt, and writing the answer. `agent show` prints them. Eval runs still measure only the total.
+A run's events record the time spent in each stage: search, model load, reading the prompt, and writing the answer. `agent show` prints them. Eval runs still measure only the total for each question, without loading the documents.
 
 Also from step 3, the owner copies saved questions into a list for new cases, some picked at random and not only the bad ones: about every ten new questions, and always before the 90 days are up. All 40 cases so far were written for the test, not asked by someone who needed the answer. Only questions about public documents can become dev cases, and none can become held-out cases, because saved runs sit where assistants can read them.
 
@@ -135,8 +135,8 @@ First the threat model (the OWASP Top 10 for LLM Applications 2026, the Top 10 f
 In this order. Each part is its own small design and PRs:
 
 1. **Tidy the front door.** Correct the README, then release what already works.
-2. **Prepare the code.** Search behind a port; one document loader for the app and the evals; a document identity and page number on each passage; words split so that accents, Greek letters, and names like C++ survive; passages prepared once, not for every question.
-3. **Read PDF and PowerPoint,** from a corpus manifest and fetch script ([ADR 0020](../adr/0020-data-and-model-governance.md)). The always-blocked list comes with it.
+2. **Prepare the code.** Search behind a port; one document loader for the app and the evals; words split so that accents, Greek letters, and names like C++ survive; passages prepared once, not for every question.
+3. **Read PDF and PowerPoint,** with a document identity and page number on each passage, from a corpus manifest and fetch script ([ADR 0020](../adr/0020-data-and-model-governance.md)). The always-blocked list comes with it.
 4. **Build the question sets.** About 60 on public slides, drafted from a grid of question types and lectures, with about ten asked again in different words, because wording alone moves a search result between 2nd and 12th place. About 20 on the owner's notes, drafted by a local model and kept in `evals/private/`. The owner checks every one on a small review page.
 5. **Make the grading fair.** Split "wrong with no warning" from "right, but not quoted". Add an LLM judge, on public documents only, and measure it against the owner's marks. Only 4 of the 31 marked answers are wrong, so more wrong ones are marked first.
 6. **Measure the ceiling** on slides, as above.

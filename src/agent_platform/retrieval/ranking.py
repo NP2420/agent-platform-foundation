@@ -61,26 +61,28 @@ def bm25_scores(query: Sequence[str], documents: Sequence[Sequence[str]]) -> lis
     return scores
 
 
-def rank(question: str, passages: Sequence[Passage], limit: int) -> list[Passage]:
-    """The best passages first, at most `limit`, leaving out any that share no word.
+class KeywordSearch:
+    """Finds the passages that share words with a query. File name and heading count as text.
 
-    File name and heading count as text. Equal scores keep their original order.
+    The passages are split into words once, here, because that is the slow part.
     """
-    if limit < 1:
-        raise ValueError("limit must be at least 1")
 
-    query = tokenize(question)
+    def __init__(self, passages: Sequence[Passage]) -> None:
+        self._passages = tuple(passages)
+        self._documents = [
+            tokenize(f"{passage.file} {passage.heading} {passage.text}") for passage in passages
+        ]
 
-    documents = [
-        tokenize(f"{passage.file} {passage.heading} {passage.text}") for passage in passages
-    ]
+    async def search(self, query: str, limit: int) -> list[Passage]:
+        """The best passages first. Equal scores keep their original order."""
+        if limit < 1:
+            raise ValueError("limit must be at least 1")
 
-    scores = bm25_scores(query, documents)
-
-    ranked = [
-        (score, passage) for score, passage in zip(scores, passages, strict=True) if score > 0
-    ]
-
-    ranked.sort(key=lambda item: -item[0])
-
-    return [passage for _, passage in ranked[:limit]]
+        scores = bm25_scores(tokenize(query), self._documents)
+        ranked = [
+            (score, passage)
+            for score, passage in zip(scores, self._passages, strict=True)
+            if score > 0
+        ]
+        ranked.sort(key=lambda item: -item[0])
+        return [passage for _, passage in ranked[:limit]]

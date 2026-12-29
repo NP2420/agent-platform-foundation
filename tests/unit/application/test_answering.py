@@ -8,6 +8,7 @@ from agent_platform.application.ports import AnswerModel, ModelReply
 from agent_platform.domain.answers import Answer, AnswerStatus, CheckedQuote, Draft
 from agent_platform.domain.evidence import Quote, QuoteProblem
 from agent_platform.domain.passages import Passage
+from agent_platform.retrieval.ranking import KeywordSearch
 
 
 class ScriptedModel:
@@ -27,7 +28,7 @@ def passage(text: str, file: str = "a.md") -> Passage:
 
 
 def ask(model: AnswerModel, *passages: Passage) -> Answer:
-    return asyncio.run(answer_question("pump pressure", passages, model))
+    return asyncio.run(answer_question("pump pressure", KeywordSearch(passages), model))
 
 
 PUMP = passage("Pump pressure is 350 bar.")
@@ -124,3 +125,16 @@ def test_passages_may_fill_the_prompt_exactly() -> None:
     ask(model, first, second)
 
     assert model.shown == [first, second]
+
+
+def test_any_kind_of_search_will_do() -> None:
+    class Search:
+        async def search(self, query: str, limit: int) -> Sequence[Passage]:
+            self.asked = (query, limit)
+            return [PUMP]
+
+    search, model = Search(), ScriptedModel(REAL)
+    asyncio.run(answer_question("How hard does it push?", search, model, limit=3))
+
+    assert search.asked == ("How hard does it push?", 3)
+    assert model.shown == [PUMP]
