@@ -14,8 +14,10 @@ _MAX_HEADING = 512
 _MAX_STATUS = 1_024
 # Three or more backticks or tildes. Backticks later in the line make it inline code instead.
 _FENCE = re.compile(r"\s*(`{3,}(?=[^`]*$)|~{3,})(.*)")
-_HEADING = re.compile(r"#{1,6}\s+(.*?)\s*#*\s*")
-_STATUS = re.compile(r"^(?:- )?\*\*Status:\*\*\s*(.+?)\s*$", re.MULTILINE)
+# These two leave spaces at the end for rstrip. A pattern that also trims them tries every way to
+# split a long run of spaces, and a few thousand can take minutes.
+_HEADING = re.compile(r"#{1,6}\s+(.*)")
+_STATUS = re.compile(r"^(?:- )?\*\*Status:\*\*\s*(\S.*)", re.MULTILINE)
 
 
 def _pieces(line: str) -> Iterator[str]:
@@ -42,7 +44,7 @@ def split_markdown(file: str, source: str) -> list[Passage]:
                 Passage(
                     file=file,
                     heading=heading[:_MAX_HEADING],
-                    status=status.group(1)[:_MAX_STATUS] if status else None,
+                    status=status.group(1).rstrip()[:_MAX_STATUS] if status else None,
                     text=text,
                 )
             )
@@ -61,7 +63,8 @@ def split_markdown(file: str, source: str) -> list[Passage]:
 
         if found:
             close_passage()
-            heading = found.group(1) or heading
+            # A heading may end in "#" marks that aren't part of its name.
+            heading = found.group(1).rstrip().rstrip("#").rstrip() or heading
             continue
 
         for piece in _pieces(line):
