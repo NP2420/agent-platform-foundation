@@ -31,7 +31,7 @@ def _pieces(line: str) -> Iterator[str]:
     yield line[start:]
 
 
-def split_markdown(file: str, source: str) -> list[Passage]:
+def split_markdown(file: str, source: str, content_hash: str | None = None) -> list[Passage]:
     status = _STATUS.search(source)
     passages: list[Passage] = []
     heading, lines, words, characters, fence = Path(file).stem, list[str](), 0, 0, ""
@@ -46,6 +46,7 @@ def split_markdown(file: str, source: str) -> list[Passage]:
                     heading=heading[:_MAX_HEADING],
                     status=status.group(1).rstrip()[:_MAX_STATUS] if status else None,
                     text=text,
+                    content_hash=content_hash,
                 )
             )
         lines.clear()

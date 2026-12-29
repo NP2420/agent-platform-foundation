@@ -24,7 +24,15 @@ from agent_platform.models.ollama import OPTIONS, OllamaModel, connect, ollama_a
 from agent_platform.models.prompt import REPLY_SCHEMA, SEARCH_PROMPT, SEARCH_SCHEMA
 
 PASSAGES = [
-    Passage(file="new.md", heading="Limits", status=None, text="The limit is 350 bar."),
+    # The page and hash are for people and programs. The model isn't shown either.
+    Passage(
+        file="new.md",
+        heading="Limits",
+        status=None,
+        text="The limit is 350 bar.",
+        page=7,
+        content_hash="0" * 64,
+    ),
     Passage(file="old.md", heading="Limits", status="Superseded by new.md", text="It is 300."),
 ]
 DRAFT = {"quotes": [{"passage": 1, "text": "350 bar"}], "answered": True, "text": "350 bar."}

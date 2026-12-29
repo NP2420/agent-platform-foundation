@@ -1,3 +1,4 @@
+import json
 import os
 import stat
 import subprocess
@@ -13,6 +14,7 @@ from agent_platform.adapters.run_files import (
     RunFiles,
     delete_old_content,
     newest_run,
+    read_content,
     read_events,
 )
 from agent_platform.application.ports import RunContent
@@ -45,6 +47,20 @@ def test_each_event_is_on_disk_as_soon_as_it_is_added(folder: Path) -> None:
         ACCEPTED,
         STARTED,
     ]
+
+
+def test_a_run_saved_before_passages_had_pages_can_still_be_read(folder: Path) -> None:
+    passage = {"file": "a.md", "heading": "H", "status": None, "text": "350 bar."}
+    answer = {"status": "declined", "text": "", "quotes": [], "passages": [passage]}
+    saved = {"format_version": 1, "run_id": str(RUN), "question": "Q?", "answer": answer}
+    folder.mkdir(parents=True)
+    (folder / f"{RUN}.content.json").write_text(json.dumps(saved), encoding="utf-8")
+    content = read_content(folder, RUN)
+
+    assert content is not None
+    assert content.answer is not None
+    [kept] = content.answer.passages
+    assert (kept.text, kept.page, kept.content_hash) == ("350 bar.", None, None)
 
 
 def test_saving_content_again_replaces_it(folder: Path) -> None:
