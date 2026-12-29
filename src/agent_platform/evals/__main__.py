@@ -46,7 +46,8 @@ def _documents(dataset: Path) -> tuple[list[Passage], str]:
     docs = dataset / "docs"
     if docs.is_dir():
         passages = read_all(docs)
-        content = "".join(passage.model_dump_json() for passage in passages)
+        # Only what a model is shown, so the same documents keep the label they had in older runs.
+        content = "".join(p.model_dump_json(exclude={"page", "content_hash"}) for p in passages)
         return passages, f"docs {hashlib.sha256(content.encode()).hexdigest()[:12]}"
 
     corpus = Corpus.model_validate_json((dataset / "corpus.json").read_bytes())

@@ -82,7 +82,10 @@ def search_message(question: str, searches: Sequence[str], passages: Sequence[Pa
     return f"Passages:\n\n{shown}\n\nSearches so far:\n{made}\n\nQuestion: {question}"
 
 
-_SAMPLE = [Passage(file="f", heading="h", status="s", text="t")]
+# Every field is set, so a prompt that starts to show another one gets a new version.
+_SAMPLE = [
+    Passage(file="f", heading="h", status="s", text="t", page=1, content_hash="0" * 64),
+]
 
 
 def _version(prompt: str, schema: dict[str, Any], sample: str) -> str:

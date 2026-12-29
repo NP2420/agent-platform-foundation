@@ -1,5 +1,6 @@
 """Reads the documents in the folder a person chose, and nothing outside it."""
 
+import hashlib
 import os
 import stat
 from pathlib import Path
@@ -48,10 +49,12 @@ def read_documents(folder: Path) -> Documents:
         if not path.is_file() or any(part.startswith(".") for part in name.parts):
             continue
         try:
-            text = _read(path, inside).decode("utf-8-sig")
+            content = _read(path, inside)
+            content_hash = hashlib.sha256(content).hexdigest()
+            text = content.decode("utf-8-sig")
             # Every kind of line break, the way opening it as text would.
             text = text.replace("\r\n", "\n").replace("\r", "\n")
-            passages += split_markdown(name.as_posix(), text)
+            passages += split_markdown(name.as_posix(), text, content_hash)
         except _NotAllowedError as exc:
             why = str(exc)
         except UnicodeDecodeError:

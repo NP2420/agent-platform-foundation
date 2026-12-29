@@ -149,7 +149,8 @@ def test_a_case_set_can_bring_its_own_documents(tmp_path: Path) -> None:
         saved.unlink()
 
     assert versions[0] != versions[1]
-    assert versions[0].startswith("docs ")
+    # Exact, so a new field on Passage can't change the labels that older runs were saved with.
+    assert versions[0] == "docs 2b616389fecb"
 
 
 def test_a_document_that_cannot_be_read_stops_the_run(tmp_path: Path) -> None:

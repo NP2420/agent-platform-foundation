@@ -1,3 +1,4 @@
+import hashlib
 import os
 from pathlib import Path
 
@@ -130,6 +131,17 @@ def test_old_line_breaks_are_understood(folder: Path) -> None:
     [passage] = read_documents(folder).passages
 
     assert (passage.heading, passage.status) == ("Limits", "Accepted")
+
+
+def test_a_passage_has_the_hash_of_the_file_it_came_from(folder: Path) -> None:
+    source = b"\xef\xbb\xbf# One\r\nFirst.\r\n# Two\r\nSecond.\r\n"
+    (folder / "pump.md").write_bytes(source)
+    (folder / "same-text.md").write_bytes(b"# One\nFirst.\n# Two\nSecond.\n")
+    first, second, *others = read_documents(folder).passages
+
+    # Of the file as it is on disk, so anyone can check it with sha256sum.
+    assert first.content_hash == second.content_hash == hashlib.sha256(source).hexdigest()
+    assert first.content_hash not in {passage.content_hash for passage in others}
 
 
 def test_a_huge_file_is_skipped(folder: Path, monkeypatch: pytest.MonkeyPatch) -> None:
