@@ -1,9 +1,9 @@
 import asyncio
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 
 import pytest
 
-from agent_platform.application.answering import MAX_CHARACTERS
+from agent_platform.application.answering import MAX_CHARACTERS, MAX_PASSAGES
 from agent_platform.application.loop import Gathered, StopReason, gather
 from agent_platform.application.ports import ModelError, NextSearch, UnusableReplyError
 from agent_platform.domain.passages import Passage
@@ -49,14 +49,17 @@ class ScriptedModel:
 
 
 class Search:
-    """Finds the passages listed above, and remembers what it was asked."""
+    """Finds these passages, and remembers what it was asked."""
 
-    def __init__(self) -> None:
+    def __init__(self, found: Mapping[str, Sequence[Passage]] = FOUND) -> None:
+        self._found = found
         self.asked: list[str] = []
+        self.limits: set[int] = set()
 
-    def __call__(self, query: str) -> Sequence[Passage]:
+    async def search(self, query: str, limit: int) -> Sequence[Passage]:
         self.asked.append(query)
-        return FOUND.get(query, [])
+        self.limits.add(limit)
+        return self._found.get(query, [])
 
 
 def run(model: ScriptedModel, search: Search | None = None, max_searches: int = 5) -> Gathered:
@@ -71,7 +74,7 @@ def test_the_first_search_is_the_question_itself() -> None:
 
 def test_a_passage_too_long_for_the_prompt_is_left_out() -> None:
     huge = Passage(file="huge.md", heading="All", status=None, text="x" * (MAX_CHARACTERS + 1))
-    found = asyncio.run(gather("pump?", lambda _: [huge, PUMP], ScriptedModel(None)))
+    found = asyncio.run(gather("pump?", Search({"pump?": [huge, PUMP]}), ScriptedModel(None)))
 
     assert found.passages == (PUMP,)
 
@@ -130,10 +133,11 @@ def test_a_search_that_adds_nothing_ends_the_loop(query: str, limit: int) -> Non
 
 
 def test_two_searches_are_allowed_unless_told_otherwise() -> None:
-    model = ScriptedModel("valve", "hose")
+    model, search = ScriptedModel("valve", "hose"), Search()
 
-    assert asyncio.run(gather("pump and valve?", Search(), model)).stopped is StopReason.LIMIT
+    assert asyncio.run(gather("pump and valve?", search, model)).stopped is StopReason.LIMIT
     assert len(model.shown) == 1
+    assert search.limits == {MAX_PASSAGES}
 
 
 @pytest.mark.parametrize("limit", [1, 2, 3])

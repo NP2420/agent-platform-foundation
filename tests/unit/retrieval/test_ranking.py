@@ -1,7 +1,11 @@
+import asyncio
+from collections.abc import Sequence
+
 import pytest
 
 from agent_platform.domain.passages import Passage
-from agent_platform.retrieval.ranking import bm25_scores, rank, tokenize
+from agent_platform.retrieval import ranking
+from agent_platform.retrieval.ranking import KeywordSearch, bm25_scores, tokenize
 
 # Lengths 2, 4, and 6, so the average is 4.
 DOCUMENTS = [
@@ -13,6 +17,10 @@ DOCUMENTS = [
 
 def passage(text: str, *, file: str = "a.md", heading: str = "H") -> Passage:
     return Passage(file=file, heading=heading, status=None, text=text)
+
+
+def find(query: str, passages: Sequence[Passage], limit: int = 5) -> list[Passage]:
+    return asyncio.run(KeywordSearch(passages).search(query, limit))
 
 
 def test_tokenize_drops_stop_words_and_simple_endings() -> None:
@@ -86,21 +94,21 @@ def test_an_empty_query_scores_zero() -> None:
     assert bm25_scores([], DOCUMENTS) == [0.0, 0.0, 0.0]
 
 
-def test_rank_puts_the_best_passage_first() -> None:
+def test_search_puts_the_best_passage_first() -> None:
     weak = passage("The lock is mentioned once among many other unrelated words here.")
     strong = passage("Lock modes: a lock blocks another lock.")
 
-    assert rank("lock", [weak, strong], limit=5) == [strong, weak]
+    assert find("lock", [weak, strong]) == [strong, weak]
 
 
-def test_rank_returns_at_most_the_limit() -> None:
+def test_search_returns_at_most_the_limit() -> None:
     passages = [passage(f"lock {n}") for n in range(5)]
 
-    assert len(rank("lock", passages, limit=3)) == 3
+    assert len(find("lock", passages, limit=3)) == 3
 
 
-def test_rank_leaves_out_passages_that_share_no_word() -> None:
-    assert rank("lock", [passage("Nothing relevant.")], limit=5) == []
+def test_search_leaves_out_passages_that_share_no_word() -> None:
+    assert find("lock", [passage("Nothing relevant.")]) == []
 
 
 @pytest.mark.parametrize(
@@ -108,22 +116,37 @@ def test_rank_leaves_out_passages_that_share_no_word() -> None:
     [passage("Text.", file="docs/vacuum.md"), passage("Text.", heading="Vacuum")],
     ids=["file", "heading"],
 )
-def test_rank_searches_the_file_name_and_heading(found: Passage) -> None:
-    assert rank("vacuum", [passage("Text."), found], limit=5) == [found]
+def test_search_looks_in_the_file_name_and_heading(found: Passage) -> None:
+    assert find("vacuum", [passage("Text."), found]) == [found]
 
 
-def test_rank_keeps_the_original_order_of_ties() -> None:
+def test_search_keeps_the_original_order_of_ties() -> None:
     passages = [passage("lock", file=f"{name}.md") for name in ("c", "b", "d")]
 
-    assert rank("lock", passages, limit=5) == passages
+    assert find("lock", passages) == passages
 
 
-def test_rank_matches_different_word_endings() -> None:
+def test_search_matches_different_word_endings() -> None:
     found = passage("Indexed columns.")
 
-    assert rank("indexes", [found], limit=5) == [found]
+    assert find("indexes", [found]) == [found]
 
 
-def test_rank_rejects_a_limit_below_one() -> None:
+def test_search_rejects_a_limit_below_one() -> None:
     with pytest.raises(ValueError, match="limit"):
-        rank("lock", [passage("lock")], limit=0)
+        find("lock", [passage("lock")], limit=0)
+
+
+def test_passages_are_split_into_words_only_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    split: list[str] = []
+
+    def spy(text: str) -> list[str]:
+        split.append(text)
+        return tokenize(text)
+
+    monkeypatch.setattr(ranking, "tokenize", spy)
+    search = KeywordSearch([passage("lock")])
+    for query in ("lock", "vacuum"):
+        asyncio.run(search.search(query, 5))
+
+    assert split == ["a.md H lock", "lock", "vacuum"]

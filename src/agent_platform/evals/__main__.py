@@ -25,6 +25,7 @@ from agent_platform.models.ollama import (
     ollama_address,
 )
 from agent_platform.models.prompt import PROMPT_VERSION, SEARCH_VERSION
+from agent_platform.retrieval.ranking import KeywordSearch
 
 
 def _git(folder: Path, *arguments: str) -> str:
@@ -82,6 +83,7 @@ def main(
         raise _fail(str(exc)) from exc
     if unknown := unknown_sources(cases, passages):
         raise _fail("sections that aren't in the documents:\n  " + "\n  ".join(unknown))
+    search = KeywordSearch(passages)
     # Not the questions' folder: private questions are kept in another repository.
     code = code_version(Path(agent_platform.__file__).parent)
 
@@ -92,7 +94,7 @@ def main(
             details = await ollama.details()
             results: list[Result] = []
             for number, case in enumerate(cases, start=1):
-                result = await run_case(case, passages, ollama, settings)
+                result = await run_case(case, search, ollama, settings)
                 results.append(result)
                 mark = "pass" if passed(result) else "FAIL"
                 typer.echo(f"{number:3}/{len(cases)} {mark} {result.seconds:5.1f} s  {case.id}")

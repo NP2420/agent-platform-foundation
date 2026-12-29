@@ -1,10 +1,9 @@
 """The agent loop: the model decides whether to search again before the question is answered."""
 
-from collections.abc import Callable, Sequence
 from enum import StrEnum
 
-from agent_platform.application.answering import that_fit
-from agent_platform.application.ports import SearchModel, UnusableReplyError
+from agent_platform.application.answering import MAX_PASSAGES, that_fit
+from agent_platform.application.ports import PassageSearch, SearchModel, UnusableReplyError
 from agent_platform.domain.base import DomainModel
 from agent_platform.domain.passages import Passage
 
@@ -37,19 +36,21 @@ def _tidy(query: str) -> str:
 
 async def gather(
     question: str,
-    search: Callable[[str], Sequence[Passage]],
+    search: PassageSearch,
     model: SearchModel,
     max_searches: int = 2,
+    limit: int = MAX_PASSAGES,
 ) -> Gathered:
     """Searches for the question, then for whatever the model says is missing.
 
-    max_searches counts the first search too, and is at least 1.
+    max_searches counts the first search too, and is at least 1. Each search finds at most `limit`
+    passages.
 
     An unusable reply only ends the search, because what was found can still be answered from.
     Raises ModelError if the model can't be reached.
     """
     searches = [question]
-    passages = that_fit(search(question))
+    passages = that_fit(await search.search(question, limit))
 
     def stop(reason: StopReason) -> Gathered:
         return Gathered(passages=tuple(passages), searches=tuple(searches), stopped=reason)
@@ -66,7 +67,8 @@ async def gather(
             return stop(StopReason.REPEATED)
 
         searches.append(reply.query)
-        new = [passage for passage in search(reply.query) if passage not in passages]
+        found = await search.search(reply.query, limit)
+        new = [passage for passage in found if passage not in passages]
         fitted = that_fit([*passages, *new])
         if len(fitted) == len(passages):
             return stop(StopReason.NOTHING_NEW)

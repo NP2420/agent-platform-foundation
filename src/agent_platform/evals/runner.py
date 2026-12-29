@@ -1,20 +1,17 @@
 """Asks every case and scores the answers."""
 
 import time
-from collections.abc import Sequence
 from typing import Annotated, Protocol
 
 from pydantic import Field
 
 from agent_platform.application.answering import MAX_PASSAGES, answer_from, answer_question
 from agent_platform.application.loop import Gathered, StopReason, gather
-from agent_platform.application.ports import AnswerModel, ModelError, SearchModel
+from agent_platform.application.ports import AnswerModel, ModelError, PassageSearch, SearchModel
 from agent_platform.domain.answers import Answer, AnswerStatus, CheckedQuote
 from agent_platform.domain.base import DomainModel
-from agent_platform.domain.passages import Passage
 from agent_platform.evals.cases import Case, section_name
 from agent_platform.evals.scoring import Outcome, Score, outcome, score
-from agent_platform.retrieval.ranking import rank
 
 
 class Settings(DomainModel):
@@ -49,24 +46,19 @@ class Result(DomainModel):
 
 
 async def _answer(
-    question: str, passages: Sequence[Passage], model: Model, settings: Settings
+    question: str, search: PassageSearch, model: Model, settings: Settings
 ) -> tuple[Answer, Gathered | None]:
     if settings.searches == 1:
-        return await answer_question(question, passages, model, settings.passages), None
+        return await answer_question(question, search, model, settings.passages), None
 
-    def search(query: str) -> Sequence[Passage]:
-        return rank(query, passages, limit=settings.passages)
-
-    gathered = await gather(question, search, model, settings.searches)
+    gathered = await gather(question, search, model, settings.searches, settings.passages)
     return await answer_from(question, gathered.passages, model), gathered
 
 
-async def run_case(
-    case: Case, passages: Sequence[Passage], model: Model, settings: Settings
-) -> Result:
+async def run_case(case: Case, search: PassageSearch, model: Model, settings: Settings) -> Result:
     started = time.perf_counter()
     try:
-        answer, gathered = await _answer(case.question, passages, model, settings)
+        answer, gathered = await _answer(case.question, search, model, settings)
     except ModelError as exc:
         return Result(case=case, seconds=time.perf_counter() - started, reply=str(exc))
     seconds = time.perf_counter() - started

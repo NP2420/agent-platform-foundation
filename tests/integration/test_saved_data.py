@@ -1,3 +1,4 @@
+import asyncio
 import json
 from pathlib import Path
 
@@ -7,7 +8,7 @@ from agent_platform.application.answering import MAX_PASSAGES
 from agent_platform.evals.cases import load_cases
 from agent_platform.evals.corpus import Corpus, read_all, unknown_sources
 from agent_platform.evals.report import Run, report
-from agent_platform.retrieval.ranking import rank
+from agent_platform.retrieval.ranking import KeywordSearch
 
 EVALS = Path(__file__).parents[2] / "evals"
 PLANTED = {
@@ -37,8 +38,9 @@ def shown(name: str) -> dict[str, str]:
     passages = read_all(folder / "docs")
     cases = load_cases(folder / "cases.jsonl")
     assert not unknown_sources(cases, passages)
+    search = KeywordSearch(passages)
     return {
-        case.id: "\n".join(p.text for p in rank(case.question, passages, limit=MAX_PASSAGES))
+        case.id: "\n".join(p.text for p in asyncio.run(search.search(case.question, MAX_PASSAGES)))
         for case in cases
     }
 

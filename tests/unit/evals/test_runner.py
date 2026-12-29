@@ -11,6 +11,7 @@ from agent_platform.domain.passages import Passage
 from agent_platform.evals.cases import Case, Category
 from agent_platform.evals.runner import Reply, Result, Settings, run_case
 from agent_platform.evals.scoring import Outcome, Score
+from agent_platform.retrieval.ranking import KeywordSearch
 
 PUMP = Passage(file="pump.md", heading="Limits", status=None, text="The limit is 350 bar.")
 OIL = Passage(file="oil.md", heading="Grade", status=None, text="Use ISO 46 oil.")
@@ -44,7 +45,8 @@ class ScriptedModel:
 
 
 def run(reply: Draft | ModelError, settings: Settings | None = None) -> Result:
-    return asyncio.run(run_case(CASE, PASSAGES, ScriptedModel(reply), settings or Settings()))
+    search = KeywordSearch(PASSAGES)
+    return asyncio.run(run_case(CASE, search, ScriptedModel(reply), settings or Settings()))
 
 
 def test_a_reply_is_scored_and_kept_with_what_the_model_saw() -> None:
@@ -76,8 +78,9 @@ def test_with_more_searches_the_answer_uses_what_the_model_looked_for() -> None:
 @pytest.mark.parametrize("searches", [1, 2, 3])
 def test_the_number_of_passages_applies_to_every_search(searches: int) -> None:
     model = ScriptedModel(Draft(answered=False, text="", quotes=()))
-    passages = [PUMP, PUMP.model_copy(update={"file": "b.md"}), VALVE, OIL]
-    asyncio.run(run_case(CASE, passages, model, Settings(passages=1, searches=searches)))
+    pump, valve = (p.model_copy(update={"file": f"b-{p.file}"}) for p in (PUMP, VALVE))
+    search = KeywordSearch([PUMP, pump, VALVE, valve, OIL])
+    asyncio.run(run_case(CASE, search, model, Settings(passages=1, searches=searches)))
 
     assert list(model.shown) == [PUMP, VALVE, OIL][:searches]
 

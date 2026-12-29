@@ -42,6 +42,7 @@ from agent_platform.domain.runs import (
     Outcome,
     RequestedBy,
 )
+from agent_platform.retrieval.ranking import KeywordSearch
 
 QUESTION = "pump pressure?"
 PUMP = Passage(file="a.md", heading="H", status=None, text="Pump pressure is 350 bar.")
@@ -123,7 +124,8 @@ class Recorded:
         self.error: BaseException | None = None
         model = RecordedModel(self.model, self.log, name, "abc123")
         try:
-            self.answer = asyncio.run(record_run(QUESTION, load, model, self.log, seconds))
+            run = record_run(QUESTION, lambda: KeywordSearch(load()), model, self.log, seconds)
+            self.answer = asyncio.run(run)
         except (RunError, OSError, RuntimeError, ValidationError) as exc:
             self.error = exc
         except (asyncio.CancelledError, KeyboardInterrupt) as exc:

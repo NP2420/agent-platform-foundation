@@ -2,7 +2,6 @@
 
 import asyncio
 import unicodedata
-from collections.abc import Sequence
 from pathlib import Path
 from typing import Annotated
 
@@ -26,10 +25,10 @@ from agent_platform.display import fail, one_line, print_answer, print_run, warn
 from agent_platform.domain.answers import Answer
 from agent_platform.domain.events import BrokenHistoryError, ModelName, replay
 from agent_platform.domain.ids import InvalidIdError, parse_run_id
-from agent_platform.domain.passages import Passage
 from agent_platform.domain.runs import IllegalTransitionError
 from agent_platform.models.ollama import DEFAULT_ADDRESS, OllamaModel, connect, ollama_address
 from agent_platform.models.prompt import PROMPT_VERSION
+from agent_platform.retrieval.ranking import KeywordSearch
 
 app = typer.Typer(no_args_is_help=True)
 
@@ -43,17 +42,17 @@ def main() -> None:
     """Answers questions about your documents, with quotes you can check."""
 
 
-def _load(folder: Path) -> Sequence[Passage]:
-    """Every passage in the folder. A file that can't be used is named on stderr.
+def _load(folder: Path) -> KeywordSearch:
+    """Search over every document in the folder. A file that can't be used is named on stderr.
 
-    Raises NothingToSearchError if there are none.
+    Raises NothingToSearchError if they hold no text.
     """
     documents = read_documents(folder)
     for skipped in documents.skipped:
         warn(f"Skipped {one_line(skipped.file)}: {skipped.why}.")
     if not documents.passages:
         raise NothingToSearchError
-    return documents.passages
+    return KeywordSearch(documents.passages)
 
 
 def _delete_old_content(clock: SystemClock) -> None:

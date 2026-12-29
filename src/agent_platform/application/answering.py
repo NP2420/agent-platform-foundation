@@ -2,11 +2,10 @@
 
 from collections.abc import Sequence
 
-from agent_platform.application.ports import AnswerModel
+from agent_platform.application.ports import AnswerModel, PassageSearch
 from agent_platform.domain.answers import Answer, AnswerStatus, CheckedQuote
 from agent_platform.domain.evidence import Quote, find_passage, quote_problem
 from agent_platform.domain.passages import Passage
-from agent_platform.retrieval.ranking import rank
 
 MAX_PASSAGES = 6
 # About 6,000 tokens, to fit num_ctx in models/ollama.py: Ollama silently cuts a longer prompt.
@@ -35,9 +34,9 @@ def _check(quote: Quote, passages: Sequence[Passage]) -> CheckedQuote:
 
 
 async def answer_question(
-    question: str, passages: Sequence[Passage], model: AnswerModel, limit: int = MAX_PASSAGES
+    question: str, search: PassageSearch, model: AnswerModel, limit: int = MAX_PASSAGES
 ) -> Answer:
-    found = that_fit(rank(question, passages, limit=limit))
+    found = that_fit(await search.search(question, limit))
     return await answer_from(question, found, model)
 
 
