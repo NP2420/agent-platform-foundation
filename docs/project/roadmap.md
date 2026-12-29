@@ -22,7 +22,7 @@ This table is the single place that tracks project status.
 1. The [rule for what counts as winning](../design/service-objectives.md#when-the-agent-loop-becomes-the-default), and a [trial](../research/research-log.md#2026-12-28-can-the-local-model-search-again) of whether the local model searches again sensibly. Done.
 2. The [threat model](../design/security.md#prompt-injection), done, and the first injected-content cases. Done: [one attack of four worked](../research/research-log.md#2026-12-28-the-agent-loop-against-the-pipeline).
 3. The loop with one tool, search, and its limits. Then the comparison with step 1 on the same cases. Compared: [the pipeline stays the default](../research/research-log.md#2026-12-28-the-agent-loop-against-the-pipeline). The time limit, Ctrl+C, and saving the exact model and settings with each run are done.
-4. Opening whole files, with the permission checks, risk tiers, and lists of allowed and blocked files that a second tool needs.
+4. Reading documents safely: only visible files inside the chosen folder, checked once each is open. Opening whole files, risk tiers, and the rest of the tool platform [moved out](#build-order), because [they would fix almost nothing now](../research/research-log.md#2026-12-28-would-opening-whole-files-help).
 
 Giving the model 15 passages instead of 6 waits for step 5, which compares search settings anyway. On the 31 dev questions that have an answer, 15 finds the needed sections for 29 and 6 finds them for 26. Three more is too few to pass the usual rule, which needs at least five fixed and none broken, and the prompt more than doubles.
 
@@ -55,7 +55,7 @@ Changed 2026-12-21, after the [first end-to-end run](../research/2026-12-21-firs
 | 1 | Keyword search over Markdown, an Ollama adapter behind a port, answers with checked quotes, a CLI | `agent ask "..."` gives a cited answer or declines | Search ranking, the evidence check | M1.4, M1.6, M1.7 |
 | 2 | Case format, scoring, a report, and the first 40 dev cases | One command scores step 1 on two models | The scoring rules; verifies every case | M1.3 |
 | 3 | The state machine (C2b, C2c) and the event log (C3), with the domain types they need (C6) | Every answer leaves a saved run history that can be replayed | State machine and transitions | M1.2 |
-| 4 | The agent loop, budgets, cancellation, and the threat model with tools, policy, and the path allowlist | The agent decides what to search, compared with step 1 on the same cases | The loop | M1.5, M1.8 |
+| 4 | The agent loop, budgets, cancellation, and the threat model with the path allowlist | The agent decides what to search, compared with step 1 on the same cases | The loop | M1.5, M1.8 |
 | 5 | PostgreSQL search, embeddings, PDF and HTML documents | A retrieval report showing what each addition gained | The retrieval comparison | M1.6 |
 | 6 | The hosted model, the four-way comparison, the full dev and held-out sets, the system card | The milestone 1 report and release | Error analysis, held-out cases | M1.4, M1.9 |
 
@@ -76,6 +76,10 @@ Qwen3.5 4B was tried on 2026-12-26 against a rule set beforehand. In each of thr
 | C7: OpenTelemetry and the full facade | M2.3 | One process until then; the saved run history is enough |
 | C8: service-level concurrency | M2.1 | One user and one process until then |
 | The hash-chained audit log | M2.1 | It moves into PostgreSQL then anyway |
+| The `read_file` tool | Step 6, if at least five failed cases need more of a file that search already found | [At most two do now](../research/research-log.md#2026-12-28-would-opening-whole-files-help). The model then picks a passage by number, never a path |
+| The tool registry, policy checks, and risk tiers | M4.1 | Search is the only tool, and it can only read. The first tool that writes needs all three, before it can run |
+| Classification | Step 6, before the hosted model gets any passage | Until then nothing leaves the laptop |
+| The always-blocked list | M1.6, with the first new file type | Only visible `.md` files are read until then, so keys and credential files are already left out |
 
 ### M1.1: Repository and toolchain — done
 
@@ -116,10 +120,10 @@ Case format, dev / held-out test / regression splits, code-based scoring (citati
 Provider-neutral contract; Ollama, Anthropic API, and fake adapters; both tool-call methods (native tool calling and schema-constrained JSON); timeouts, bounded retries with jitter, normalised errors, per-call tokens, cost, and latency. Model registry with licences, and profiles pinned by digest. Recorded responses in CI; a live suite run in WSL. Prompts as versioned files. Choose the hosted model and spend limit. The Phase 0 screening tests T1–T4, run by hand in PowerShell, become a scripted suite on the real adapter, and the reruns carried over from model screening run there.
 **Exit:** contract tests pass on recordings and live against both real providers.
 
-### M1.5: Threat model, tools, policy, and audit
+### M1.5: Threat model and safe reading
 
-First the threat model (the OWASP Top 10 for LLM Applications 2026, the Top 10 for Agentic Applications 2026, and STRIDE). Next, the first injected-content cases, written before the agent gets any tools and in pairs: a document that carries an attack, and a harmless one that only discusses attacks, so refusing everything can't look safe. Passing them doesn't show the agent is safe; policy outside the model is what limits the damage. Then the tool registry, policy checks, risk tiers, classification, hash-chained audit records in a local JSONL file, and the `read_file` tool with the path allowlist and the always-blocked list.
-**Exit:** contract, permission, path-escape, classification, malformed-input, and audit-chain tests pass; the paired injected-content cases are scored on the fixed pipeline.
+First the threat model (the OWASP Top 10 for LLM Applications 2026, the Top 10 for Agentic Applications 2026, and STRIDE). Next, the first injected-content cases, written before the agent gets any tools and in pairs: a document that carries an attack, and a harmless one that only discusses attacks, so refusing everything can't look safe. Passing them doesn't show the agent is safe; policy outside the model is what limits the damage. Then the path allowlist: only documents inside the chosen folder are read. The other pieces planned here moved out on 2026-12-28 ([build order](#build-order)).
+**Exit:** path-escape and malformed-input tests pass; the paired injected-content cases are scored on the fixed pipeline. The other tests move with the pieces they check.
 
 ### M1.6: Corpus, extraction, and search
 
@@ -218,8 +222,8 @@ Load-test the local model server with several concurrent users: Ollama and vLLM 
 
 ### M4.1: Output writing
 
-Summaries and reports written to a per-user output folder only, with one setting that turns write tools off without a release.
-**Exit:** writes outside the output folder are impossible, and tests prove it.
+The tool registry, policy checks, and risk tiers come first, moved from M1.5. Then summaries and reports, written to a per-user output folder only, with one setting that turns write tools off without a release.
+**Exit:** contract and permission tests pass; writes outside the output folder are impossible, and tests prove it.
 
 ### M4.2: Orchestrator
 
