@@ -64,5 +64,5 @@ The first two scores are from the older version of the questions. After 12 of th
 ## Open questions
 
 - Can a second, small model catch an answer whose quotes are real but don't support it? Tested in M1.9.
-- Does letting the model search again help, or only cost time? Of the 11 questions that fail, search missed the right section in 5. The comparison in step 4 will tell.
+- Does letting the model search again help, or only cost time? Of the 11 questions that fail, search missed the right section in 5. Answered in [step 4](step-4-the-agent-loop.md): it finds more, but the score hardly moves.
 - How well does this work on questions from someone who needs the answer?

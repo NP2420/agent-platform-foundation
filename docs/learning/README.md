@@ -3,6 +3,7 @@
 One short note per phase or build step, written at the end of it. The assistant drafts it from the record. The owner reads it, and anything unclear gets explained better. The point is to keep what was learned, not to restate the code.
 
 - [Steps 1 to 3: a cited answer, a score, and a record](steps-1-to-3-cited-answers.md)
+- [Step 4: letting the model search again, and why it isn't the default](step-4-the-agent-loop.md)
 
 File name: the phase, then the topic, e.g. `m1-2-run-state-machine.md` for M1.2.
 

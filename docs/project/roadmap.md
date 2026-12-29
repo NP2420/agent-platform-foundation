@@ -26,7 +26,7 @@ This table is the single place that tracks project status.
 
 Giving the model 15 passages instead of 6 waits for step 5, which compares search settings anyway. On the 31 dev questions that have an answer, 15 finds the needed sections for 29 and 6 finds them for 26. Three more is too few to pass the usual rule, which needs at least five fixed and none broken, and the prompt more than doubles.
 
-The [learning note for steps 1 to 3](../learning/steps-1-to-3-cited-answers.md) replaces separate notes for M1.1, M1.3, and M1.7.
+The [learning note for steps 1 to 3](../learning/steps-1-to-3-cited-answers.md) replaces separate notes for M1.1, M1.3, and M1.7. The [note for step 4](../learning/step-4-the-agent-loop.md) covers M1.5 and M1.8.
 
 Carried over from model screening, for M1.3 and M1.4: rerun the thinking-on context test with `--num-predict 512`; record Ollama's flash-attention and KV-cache settings; rerun the one stalled Nemotron row.
 
