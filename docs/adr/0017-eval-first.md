@@ -1,6 +1,6 @@
 # ADR 0017: Eval-First Development and Eval Methodology
 
-- **Status:** Accepted; amended 2026-11-27, 2026-11-29, and 2026-12-21 (see the end)
+- **Status:** Accepted; amended 2026-11-27, 2026-11-29, 2026-12-21, 2026-12-26, and 2026-12-29 (see the end)
 - **Date:** 2026-11-26
 
 ## Context
@@ -129,3 +129,19 @@ So on the 100 dev cases alone, a real 10-point regression is missed about one ti
 **Injected-content cases come in pairs:** a document with instructions aimed at the model, and a harmless one that only discusses them. Both halves are scored, so a system that refuses everything fails.
 
 **Questions follow the new corpus** ([ADR 0020](0020-data-and-model-governance.md#amendment-2026-12-26)): most are phrased as an engineer looking something up would ask them, not a service technician.
+
+## Amendment, 2026-12-29
+
+Where this section and the text above disagree, this section wins.
+
+**Who writes the held-out cases.** A separate AI session drafts 70. The owner checks every one. A script picks 10 at random for the development assistant to review as a check on quality, and those become dev cases. The other 60 stay held out, and every other rule about them still applies.
+
+- **Where it runs is agreed before the first question is written.** The files and the session's saved transcript must both be out of the development assistant's reach.
+- **The account's setting that allows training on chats is off** while they are drafted, because they pass through a hosted model.
+- **What it costs:** the writer may share the development assistant's blind spots, so the exam can be easier than one a person would write. The owner's check is the only guard, and the result says so.
+
+**Set sizes.** The dev set is the 52 cases about this repository, about 60 on lecture slides, and those 10. There is no target per category. Cases are added where failures are found.
+
+**One comparison, not four.** The pipeline and the loop are compared with the JSON form only.
+
+**The judge** may run on the owner's Claude plan, or on a free service whose terms are acceptable. It sees public documents only. Answers about private notes are scored by code and by the owner.

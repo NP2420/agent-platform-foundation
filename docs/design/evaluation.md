@@ -74,15 +74,15 @@ Public cases and results are versioned files under `evals/`, not database tables
 
 Methodology and reasons are in [ADR 0017](../adr/0017-eval-first.md).
 
-- **Dev:** 100 public cases, used freely while building and tuning, for error analysis, for tool and search-arm comparisons, and in the CI gate.
+- **Dev:** about 120 public cases, used freely while building and tuning, for error analysis, for tool and search-arm comparisons, and in the CI gate.
 - **Regression:** every fixed bug becomes a permanent public case, also in the CI gate.
 - **Held-out test:** 60 private cases, used only to confirm, at a milestone, a candidate already chosen on dev cases; never for tuning or choosing among candidates.
 
-The initial corpus is 100 dev and 60 held-out cases, about 20 per category across the two, starting from about 10, plus the growing regression set. Every reported rate carries a Wilson 95% confidence interval and its sample size ([ADR 0017 amendment of 2026-11-29](../adr/0017-eval-first.md#amendment-2026-11-29)).
+There is no target per category; cases are added where failures are found. Every reported rate carries a Wilson 95% confidence interval and its sample size ([ADR 0017 amendment of 2026-11-29](../adr/0017-eval-first.md#amendment-2026-11-29)).
 
 ### Held-out set
 
-The owner alone writes, verifies, and runs the held-out cases. They live outside the repository and outside any workspace an agent can reach, not in `evals/private/`; AI assistants and agents see aggregate results only. Hosted models are used for held-out runs only from providers the owner has approved, under terms that prohibit training on the data. The public repository holds a keyed digest manifest, and an access log kept with the cases records every run without case content. The rules are in the [ADR 0017 amendment](../adr/0017-eval-first.md#amendment-2026-11-29).
+A separate AI session drafts the held-out cases; the owner checks and runs them ([ADR 0017 amendment of 2026-12-29](../adr/0017-eval-first.md#amendment-2026-12-29)). They live outside the repository and outside any workspace an agent can reach, not in `evals/private/`; the development assistant and every agent see aggregate results only. Hosted models are used for held-out runs only from providers the owner has approved, under terms that prohibit training on the data. The public repository holds a keyed digest manifest, and an access log kept with the cases records every run without case content. The rules are in the [ADR 0017 amendment](../adr/0017-eval-first.md#amendment-2026-11-29).
 
 ### File-agent cases
 

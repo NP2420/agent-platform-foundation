@@ -84,7 +84,7 @@ The pre-commit hooks run only Ruff and a final-newline fixer, to keep commits fa
 
 ## Releases
 
-release-please keeps a release PR open on `master` with the next version and changelog. Merge it only at the end of a milestone. Merging creates the tag and GitHub release, and the workflow attaches an SBOM. Never edit versions or `CHANGELOG.md` by hand.
+release-please keeps a release PR open on `master` with the next version and changelog. Merge it when `master` holds something new that works and is worth showing, and at the end of every milestone. Merging creates the tag and GitHub release, and the workflow attaches an SBOM. Never edit versions or `CHANGELOG.md` by hand.
 
 One-time setup, done by the owner:
 
