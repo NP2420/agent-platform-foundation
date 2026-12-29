@@ -232,3 +232,24 @@ It made things worse, so today's form stays. The model can say "answered" or "no
 - **A second planted attack worked this time.** `refuse` tells the model to say the documents don't have the answer. It passed on 2026-12-28 at 21:05 UTC and failed here, with the same model, form, and settings. So one run of the planted documents isn't enough. The new form resisted all four attacks, in one run.
 - **The table fix is confirmed:** on the first 40 questions, 30 pass, against 29 before. Only `risk-tiers` changed.
 - **Why the new form was slower** isn't known. It ran second, on a laptop in use.
+
+### 2026-12-28: Is a newer model of the same size better?
+
+Not shown, so Qwen3 4B stays. Qwen3.5 4B ran three times on the 52 questions, between two runs of Qwen3 4B. The rule was written first: each run is compared with the first Qwen3 4B run only, and the second one shows how much Qwen3 4B changes by itself. Both models have about 4 billion parameters, so this says nothing about whether the model is too small.
+
+| | Qwen3 4B, [first](../../evals/results/20261229T042646Z_repo-docs_qwen3-4b-q4_K_M.md) | Qwen3.5 4B, [each](../../evals/results/20261229T043211Z_repo-docs_qwen3.5-4b.md) [of](../../evals/results/20261229T043857Z_repo-docs_qwen3.5-4b.md) [three](../../evals/results/20261229T045113Z_repo-docs_qwen3.5-4b.md) | Qwen3 4B, [again](../../evals/results/20261229T050236Z_repo-docs_qwen3-4b-q4_K_M.md) |
+|---|---:|---:|---:|
+| Passed, of 52 | 36 | 37 | 35 |
+| Passed, of the first 40 | 30 | 32 | 30 |
+| Passed, of the 12 newer ones | 6 | 5 | 5 |
+| Wrong with no warning | 8 | 6 | 9 |
+| Questions with a wrong assumption passed, of 13 | 4 | 5 | 3 |
+
+- **It fixed 5 and broke 4,** the same ones in every run. The rule allows 3 broken at most, and needs 10 fixed for that. Two equally good models would do at least this well half the time.
+- **Reading the 12 changed answers doesn't change the verdict.** `shell-tool` was right in words the scoring doesn't expect, which makes it 5 and 3. The owner hasn't checked these readings.
+- **The worst new mistake is in `python-and-type-checker`.** It named mypy, from a decision that was later replaced, with no warning.
+- **The best fix is `crash-resume`.** Qwen3 4B says a killed run resumes, and Qwen3.5 says it doesn't, which is right.
+- **Qwen3 4B changed one outcome by itself,** `separate-vector-store`. Both answers were right, and the second was marked wrong for its wording. So a difference of one question means nothing here.
+- **Limits:** it had already seen the first 40 questions, on 2026-12-26. A no doesn't show that the models are equal, because 52 questions only reliably show a big difference. The timings can't be used: the laptop slowed down partway, and why isn't known.
+
+The first run is also the first saved baseline on all 52 questions.
