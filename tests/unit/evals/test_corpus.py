@@ -45,6 +45,16 @@ def test_a_mistyped_excluded_file_is_rejected(tmp_path: Path, corpus: Corpus) ->
         load_corpus(mistyped, tmp_path)
 
 
+def test_a_document_that_cannot_be_read_is_rejected(tmp_path: Path, corpus: Corpus) -> None:
+    (tmp_path / "docs" / "oil.md").write_bytes(b"\xff\xfe")
+    git(tmp_path, "add", ".")
+    git(tmp_path, "commit", "-qm", "damaged")
+    damaged = Corpus(commit=git(tmp_path, "rev-parse", "HEAD"), folder="docs")
+
+    with pytest.raises(ValueError, match=r"can't be read:\n  oil\.md: it isn't UTF-8 text"):
+        load_corpus(damaged, tmp_path)
+
+
 def test_a_mistyped_section_is_reported(tmp_path: Path, corpus: Corpus) -> None:
     case = Case(
         id="limit",

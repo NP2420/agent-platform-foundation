@@ -15,7 +15,7 @@ from agent_platform.application.answering import MAX_PASSAGES
 from agent_platform.application.ports import ModelError
 from agent_platform.domain.passages import Passage
 from agent_platform.evals.cases import load_cases
-from agent_platform.evals.corpus import Corpus, load_corpus, unknown_sources
+from agent_platform.evals.corpus import Corpus, load_corpus, read_all, unknown_sources
 from agent_platform.evals.report import Run, passed, rate, report
 from agent_platform.evals.runner import Result, Settings, run_case
 from agent_platform.models.ollama import (
@@ -25,7 +25,6 @@ from agent_platform.models.ollama import (
     ollama_address,
 )
 from agent_platform.models.prompt import PROMPT_VERSION, SEARCH_VERSION
-from agent_platform.retrieval.markdown import load_markdown
 
 
 def _git(folder: Path, *arguments: str) -> str:
@@ -45,7 +44,7 @@ def _documents(dataset: Path) -> tuple[list[Passage], str]:
     """The documents a case set is asked about, and which version they are."""
     docs = dataset / "docs"
     if docs.is_dir():
-        passages = load_markdown(docs, docs.rglob("*.md"))
+        passages = read_all(docs)
         content = "".join(passage.model_dump_json() for passage in passages)
         return passages, f"docs {hashlib.sha256(content.encode()).hexdigest()[:12]}"
 

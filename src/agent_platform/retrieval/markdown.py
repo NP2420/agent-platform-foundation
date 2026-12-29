@@ -1,7 +1,7 @@
 """Splits Markdown documents into passages along their headings."""
 
 import re
-from collections.abc import Iterable, Iterator
+from collections.abc import Iterator
 from pathlib import Path
 
 from agent_platform.domain.passages import Passage
@@ -80,13 +80,3 @@ def split_markdown(file: str, source: str) -> list[Passage]:
 
     close_passage()
     return passages
-
-
-def load_markdown(root: Path, files: Iterable[Path]) -> list[Passage]:
-    return [
-        passage
-        for file in sorted(files)
-        for passage in split_markdown(
-            file.relative_to(root).as_posix(), file.read_text(encoding="utf-8-sig")
-        )
-    ]

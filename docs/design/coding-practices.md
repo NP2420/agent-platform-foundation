@@ -101,7 +101,7 @@ If a tool can check a rule, a tool does. Each rule names its check, and a check 
 **Test the thing you ship.** The eval runs the same code a person runs.
 
 - Why: if the two differ, a good score describes a product nobody has.
-- Check: one function answers in both. Planned: one loader for documents.
+- Check: one function answers in both, and one loads the documents.
 - Sources: [The Twelve-Factor App: dev and prod parity](https://12factor.net/dev-prod-parity), [Rules of Machine Learning](https://developers.google.com/machine-learning/guides/rules-of-ml).
 
 ## Where these are contested
