@@ -119,7 +119,8 @@ CaMeL-style data-flow capabilities (arXiv 2503.18813) are the reference if neith
 |---|---|
 | Give a false answer | Quotes are checked and the source is shown. A false document with real quotes still gets through |
 | Keep searching | A limit on searches and on time |
-| Read other files | Search covers only the chosen folder, without hidden files or links that lead out of it |
+| Read other files | Search covers only the chosen folder, without hidden files, or links to them or out of the folder. Each file is checked once it is open, so swapping it for a link in between doesn't help. A hard link can't be told apart from the file itself, so one placed in the folder is read |
+| Fill the memory | A file over 10 MB is skipped. There is no limit on the whole folder yet |
 | Send text elsewhere | The only network call goes to the Ollama address the person set |
 | Pass on harmful search words | They are only compared with words, never run, and are cleaned before they're printed |
 

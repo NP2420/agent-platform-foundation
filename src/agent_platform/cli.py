@@ -2,12 +2,14 @@
 
 import asyncio
 import unicodedata
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Annotated
 
 import typer
 from pydantic import TypeAdapter, ValidationError
 
+from agent_platform.adapters.documents import read_documents
 from agent_platform.adapters.run_files import (
     NoRunFiles,
     RunFiles,
@@ -28,7 +30,6 @@ from agent_platform.domain.passages import Passage
 from agent_platform.domain.runs import IllegalTransitionError
 from agent_platform.models.ollama import DEFAULT_ADDRESS, OllamaModel, connect, ollama_address
 from agent_platform.models.prompt import PROMPT_VERSION
-from agent_platform.retrieval.markdown import load_markdown
 
 app = typer.Typer(no_args_is_help=True)
 
@@ -42,36 +43,17 @@ def main() -> None:
     """Answers questions about your documents, with quotes you can check."""
 
 
-def _load(folder: Path) -> list[Passage]:
+def _load(folder: Path) -> Sequence[Passage]:
     """Every passage in the folder. A file that can't be used is named on stderr.
 
     Raises NothingToSearchError if there are none.
     """
-    passages: list[Passage] = []
-    inside = folder.resolve()
-    for file in sorted(folder.rglob("*.md")):
-        name = file.relative_to(folder)
-        # Hidden folders such as .venv and .git hold other people's documents.
-        if not file.is_file() or any(part.startswith(".") for part in name.parts):
-            continue
-        if not file.resolve().is_relative_to(inside):
-            _skipped(name, "it links to a file outside the folder")
-            continue
-        try:
-            passages += load_markdown(folder, [file])
-        except UnicodeDecodeError:
-            _skipped(name, "it isn't UTF-8 text")
-        except OSError as exc:
-            _skipped(name, exc.strerror or "it can't be read")
-        except ValidationError:
-            _skipped(name, "its name can't be used")
-    if not passages:
+    documents = read_documents(folder)
+    for skipped in documents.skipped:
+        warn(f"Skipped {one_line(skipped.file)}: {skipped.why}.")
+    if not documents.passages:
         raise NothingToSearchError
-    return passages
-
-
-def _skipped(name: Path, why: str) -> None:
-    warn(f"Skipped {one_line(name.as_posix())}: {why}.")
+    return documents.passages
 
 
 def _delete_old_content(clock: SystemClock) -> None:

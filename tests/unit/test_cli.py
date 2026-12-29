@@ -11,6 +11,7 @@ import pytest
 from typer.testing import CliRunner, Result
 
 from agent_platform import cli
+from agent_platform.adapters import documents
 from agent_platform.application.ports import ModelError, ModelReply, ModelUsage
 from agent_platform.application.recording import record_run
 from agent_platform.cli import MAX_QUESTION, RUNS, app
@@ -180,10 +181,10 @@ def test_a_file_that_cannot_be_used_is_skipped_and_named(
 
 
 def test_a_file_that_cannot_be_opened_says_why(monkeypatch: pytest.MonkeyPatch, docs: Path) -> None:
-    def refuse(self: Path, **_: object) -> str:
+    def refuse(path: Path, inside: Path) -> bytes:
         raise PermissionError(13, "Permission denied")
 
-    monkeypatch.setattr(Path, "read_text", refuse)
+    monkeypatch.setattr(documents, "_read", refuse)
     result = ask(monkeypatch, docs, Draft(answered=False, text="", quotes=()))
 
     assert result.stderr == f"Skipped pump.md: Permission denied.\n{NOTHING}"
