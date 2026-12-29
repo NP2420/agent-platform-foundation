@@ -2,6 +2,7 @@
 
 import math
 import re
+import unicodedata
 from collections.abc import Sequence
 
 from agent_platform.domain.passages import Passage
@@ -22,8 +23,11 @@ _ENDINGS = ("ing", "ed", "es", "s")
 
 def tokenize(text: str) -> list[str]:
     """Lower-case words without stop words or simple endings, so "indexes" matches "indexed"."""
+    normalized = unicodedata.normalize("NFKD", text).casefold()
+    normalized = "".join(c for c in normalized if not unicodedata.combining(c))
+
     tokens: list[str] = []
-    for word in re.findall(r"[a-z0-9]+", text.lower()):
+    for word in re.findall(r"[^\W\d_](?:\+\+|#)|[^\W_]+", normalized):
         if word not in _STOP_WORDS:
             ending = next((e for e in _ENDINGS if word.endswith(e)), "")
             tokens.append(word.removesuffix(ending) if len(word) - len(ending) >= 4 else word)

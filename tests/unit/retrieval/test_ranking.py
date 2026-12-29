@@ -23,6 +23,34 @@ def test_tokenize_leaves_short_words_whole() -> None:
     assert tokenize("rows used") == ["rows", "used"]
 
 
+@pytest.mark.parametrize(
+    ("text", "words"),
+    [
+        ("Poincaré naïve", ["poincare", "naive"]),
+        # The accent is a character of its own, which PDFs often do.
+        ("Poincare\u0301", ["poincare"]),
+        ("the β term", ["β", "term"]),
+        # A slanted beta from a formula, and a capital one.
+        ("\U0001d6fd and \u0392", ["β", "β"]),
+        # "fi" and "ff", each printed as one joined character.
+        ("\ufb01nite di\ufb00erence", ["finite", "difference"]),
+        ("C++ vs C#", ["c++", "vs", "c#"]),
+        ("num_ctx page#anchor", ["num", "ctx", "page", "anchor"]),
+    ],
+    ids=[
+        "accents",
+        "accent-as-its-own-character",
+        "greek",
+        "greek-in-other-forms",
+        "joined-letters",
+        "language-names",
+        "joining-marks",
+    ],
+)
+def test_tokenize_keeps_letters_and_symbols_that_matter(text: str, words: list[str]) -> None:
+    assert tokenize(text) == words
+
+
 def test_scores_match_a_calculation_by_hand() -> None:
     # Rarity of "vacuum": ln(1 + (3 - 2 + 0.5) / (2 + 0.5)) = ln(1.6) = 0.4700.
     assert bm25_scores(["vacuum"], DOCUMENTS) == pytest.approx([0.5908617, 0.7385771, 0.0])
