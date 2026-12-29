@@ -29,7 +29,7 @@ from agent_platform.domain.events import (
 from agent_platform.domain.evidence import Quote
 from agent_platform.domain.passages import Passage
 from agent_platform.domain.runs import (
-    Active,
+    Cancelled,
     Completed,
     ErrorClass,
     ErrorDetails,
@@ -38,7 +38,7 @@ from agent_platform.domain.runs import (
     FailureReason,
     LimitFailure,
     Outcome,
-    RunStatus,
+    RequestedBy,
 )
 
 QUESTION = "pump pressure?"
@@ -110,7 +110,9 @@ class Recorded:
         model = RecordedModel(self.model, self.log, name, "abc123")
         try:
             self.answer = asyncio.run(record_run(QUESTION, load, model, self.log, seconds))
-        except (RunError, OSError, RuntimeError, ValidationError, asyncio.CancelledError) as exc:
+        except (RunError, OSError, RuntimeError, ValidationError) as exc:
+            self.error = exc
+        except (asyncio.CancelledError, KeyboardInterrupt) as exc:
             self.error = exc
 
     @property
@@ -228,13 +230,28 @@ def test_an_event_that_cannot_be_made_leaves_no_gap() -> None:
     assert replay(run.store.events) == Failed(failure=ErrorFailure(error=UNEXPECTED))
 
 
-def test_stopping_during_the_call_leaves_the_question_and_an_unfinished_history() -> None:
-    run = Recorded(asyncio.CancelledError())
+@pytest.mark.parametrize("stop", [asyncio.CancelledError(), KeyboardInterrupt()], ids=["1", "2"])
+def test_stopping_during_the_call_ends_the_run_as_cancelled(stop: BaseException) -> None:
+    run = Recorded(stop)
 
-    assert isinstance(run.error, asyncio.CancelledError)
-    assert run.types[2:] == ["model.requested", "attempt.outcome_unknown"]
-    assert replay(run.store.events) == Active(status=RunStatus.RUNNING)
-    assert run.store.content.question == QUESTION
+    assert run.error is stop
+    assert run.types[2:] == [
+        "model.requested",
+        "run.cancel_requested",
+        "attempt.outcome_unknown",
+        "run.cancelled",
+    ]
+    assert replay(run.store.events) == Cancelled(requested_by=RequestedBy.USER)
+    assert run.store.content == RunContent(run_id=run.log.run_id, question=QUESTION)
+
+
+def test_stopping_before_the_call_leaves_no_call_in_the_history() -> None:
+    def load() -> Sequence[Passage]:
+        raise KeyboardInterrupt
+
+    run = Recorded(ANSWERED, load=load)
+
+    assert run.types[2:] == ["run.cancel_requested", "run.cancelled"]
 
 
 def test_a_run_past_its_time_limit_ends_and_says_why() -> None:

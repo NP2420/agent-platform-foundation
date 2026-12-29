@@ -249,6 +249,8 @@ A queued or waiting run has nothing in flight and goes straight to `CANCELLED`. 
 
 Settling is bounded by a settle timeout, configured per deployment, with a starting default of **30 seconds**, revisited once the M1.7 baseline measures how long cancellation actually takes to settle. When it passes, the run ends `CANCELLED`; every unsettled operation gets an "outcome unknown" marker, and the timeout itself is recorded. Results that arrive later are appended as late outcomes (see [Transitions](#transitions)) and never change the run. Fencing workers off a terminal run comes with leases in M2.1. Uncertain writes are reconciled first, never blindly retried. An internal fault while settling ends the run `FAILED` with `error`; an unresponsive external operation is not an internal fault.
 
+**Built so far:** Ctrl+C cancels an `agent ask` run. There is no settle timeout yet, because dropping the connection is all it can do. If it is pressed while the folder is being read, the run stops once reading ends, or at a second press.
+
 `CANCELLED` means orchestration stopped after a cancellation request. It does not prove that every remote operation stopped or that every external effect was rolled back.
 
 ## Orchestration

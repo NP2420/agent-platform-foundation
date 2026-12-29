@@ -13,6 +13,7 @@ from agent_platform.domain.events import (
 )
 from agent_platform.domain.runs import (
     Active,
+    Cancelled,
     Completed,
     ErrorClass,
     ErrorDetails,
@@ -21,6 +22,7 @@ from agent_platform.domain.runs import (
     IllegalTransitionError,
     Lifecycle,
     Outcome,
+    RequestedBy,
     RunStatus,
 )
 
@@ -43,6 +45,8 @@ ANSWERED = [
     "model.completed",
     "run.completed",
 ]
+
+CANCELLED = ["run.cancel_requested", "attempt.outcome_unknown", "run.cancelled"]
 
 
 def history(*types: str) -> list[Event]:
@@ -74,10 +78,12 @@ def changed(event: Event, **fields: object) -> Event:
         (["run.accepted", "run.failed"], Failed(failure=ErrorFailure(error=ERROR))),
         # The run stopped waiting for the model, and then the program died.
         ([*ANSWERED[:3], "attempt.outcome_unknown"], Active(status=RunStatus.RUNNING)),
+        ([*ANSWERED[:3], "run.cancel_requested"], Active(status=RunStatus.CANCELLING)),
+        ([*ANSWERED[:3], *CANCELLED], Cancelled(requested_by=RequestedBy.USER)),
     ],
     ids=[
         *("accepted", "started", "crashed", "answered", "no model call", "failed"),
-        *("never started", "stopped waiting"),
+        *("never started", "stopped waiting", "cancelling", "cancelled"),
     ],
 )
 def test_replay_gives_the_state_after_the_last_event(types: list[str], expected: Lifecycle) -> None:
@@ -142,6 +148,14 @@ def test_the_model_is_only_used_while_the_run_is_running(late: str) -> None:
         replay(history("run.accepted", late))
     with pytest.raises(BrokenHistoryError):
         replay(history(*ANSWERED, late))
+    with pytest.raises(BrokenHistoryError):
+        replay(history(*ANSWERED[:3], *CANCELLED, late))
+
+
+@pytest.mark.parametrize("late", ["model.requested", "model.completed", "model.failed"])
+def test_the_model_is_not_used_while_the_run_is_being_cancelled(late: str) -> None:
+    with pytest.raises(BrokenHistoryError):
+        replay(history(*ANSWERED[:3], "run.cancel_requested", late))
 
 
 @pytest.mark.parametrize(
@@ -152,8 +166,14 @@ def test_the_model_is_only_used_while_the_run_is_running(late: str) -> None:
         ["run.accepted", "run.started", "run.started"],
         [*ANSWERED, "run.started"],
         [*ANSWERED, "run.failed"],
+        [*ANSWERED, "run.cancel_requested"],
+        # Work could still be in flight, so the request is recorded first.
+        ["run.accepted", "run.started", "run.cancelled"],
     ],
-    ids=["accepted twice", "not started", "started twice", "restarted", "ended twice"],
+    ids=[
+        *("accepted twice", "not started", "started twice", "restarted", "ended twice"),
+        *("cancelled too late", "cancelled without a request"),
+    ],
 )
 def test_a_move_the_run_cannot_make_is_refused(types: list[str]) -> None:
     with pytest.raises(IllegalTransitionError):

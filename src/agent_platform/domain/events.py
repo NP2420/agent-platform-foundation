@@ -10,6 +10,7 @@ from agent_platform.domain.base import DomainModel
 from agent_platform.domain.ids import AttemptIdField, EventIdField, RunIdField
 from agent_platform.domain.runs import (
     Active,
+    Cancelled,
     Completed,
     ErrorDetails,
     ErrorFailure,
@@ -17,6 +18,7 @@ from agent_platform.domain.runs import (
     Lifecycle,
     LimitFailure,
     Outcome,
+    RequestedBy,
     RunStatus,
     transition,
 )
@@ -34,8 +36,10 @@ class EventType(StrEnum):
     MODEL_COMPLETED = "model.completed"
     MODEL_FAILED = "model.failed"
     ATTEMPT_OUTCOME_UNKNOWN = "attempt.outcome_unknown"
+    RUN_CANCEL_REQUESTED = "run.cancel_requested"
     RUN_COMPLETED = "run.completed"
     RUN_FAILED = "run.failed"
+    RUN_CANCELLED = "run.cancelled"
 
 
 class EventBase(DomainModel):
@@ -93,6 +97,11 @@ class AttemptOutcomeUnknown(EventBase):
     attempt_id: AttemptIdField
 
 
+class RunCancelRequested(EventBase):
+    type: Literal[EventType.RUN_CANCEL_REQUESTED] = EventType.RUN_CANCEL_REQUESTED
+    requested_by: RequestedBy
+
+
 class RunCompleted(EventBase):
     type: Literal[EventType.RUN_COMPLETED] = EventType.RUN_COMPLETED
     outcome: Outcome
@@ -103,6 +112,11 @@ class RunFailed(EventBase):
     failure: Annotated[ErrorFailure | LimitFailure, Field(discriminator="reason")]
 
 
+class RunCancelled(EventBase):
+    type: Literal[EventType.RUN_CANCELLED] = EventType.RUN_CANCELLED
+    requested_by: RequestedBy
+
+
 Event = Annotated[
     RunAccepted
     | RunStarted
@@ -110,8 +124,10 @@ Event = Annotated[
     | ModelCompleted
     | ModelFailed
     | AttemptOutcomeUnknown
+    | RunCancelRequested
     | RunCompleted
-    | RunFailed,
+    | RunFailed
+    | RunCancelled,
     Field(discriminator="type"),
 ]
 
@@ -129,10 +145,14 @@ def new_state(event: Event) -> Lifecycle | None:
             return Active(status=RunStatus.RUNNING)
         case ModelRequested() | ModelCompleted() | ModelFailed() | AttemptOutcomeUnknown():
             return None
+        case RunCancelRequested():
+            return Active(status=RunStatus.CANCELLING)
         case RunCompleted(outcome=outcome):
             return Completed(outcome=outcome)
         case RunFailed(failure=failure):
             return Failed(failure=failure)
+        case RunCancelled(requested_by=requested_by):
+            return Cancelled(requested_by=requested_by)
         case _:
             assert_never(event)
 
@@ -164,7 +184,9 @@ def replay(events: Sequence[Event]) -> Lifecycle:
 
         if next_lifecycle is not None:
             state = transition(state, next_lifecycle)
-        elif state != Active(status=RunStatus.RUNNING):
+        elif state.status is RunStatus.CANCELLING and isinstance(event, AttemptOutcomeUnknown):
+            continue
+        elif state.status is not RunStatus.RUNNING:
             raise BrokenHistoryError("Model events are only allowed while the run is running.")
 
     return state

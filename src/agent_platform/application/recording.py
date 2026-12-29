@@ -24,6 +24,8 @@ from agent_platform.domain.events import (
     ModelFailed,
     ModelRequested,
     RunAccepted,
+    RunCancelled,
+    RunCancelRequested,
     RunCompleted,
     RunFailed,
     RunStarted,
@@ -37,6 +39,7 @@ from agent_platform.domain.runs import (
     FailureReason,
     LimitFailure,
     Outcome,
+    RequestedBy,
 )
 
 # About twice the longest answer measured, which included loading the model
@@ -60,6 +63,7 @@ class RunLog:
         self._clock = clock
         self._ids = ids
         self._last = 0
+        self._waiting_for: AttemptId | None = None
 
     def stamp(self) -> Stamp:
         return Stamp(
@@ -72,7 +76,16 @@ class RunLog:
     def add(self, event: Event) -> None:
         # Counted here, so an event that couldn't be made leaves no gap in the numbers.
         self._last = event.seq
+        if isinstance(event, ModelRequested):
+            self._waiting_for = event.attempt_id
+        elif isinstance(event, ModelCompleted | ModelFailed):
+            self._waiting_for = None
         self.store.add_event(event)
+
+    def stop_waiting(self) -> None:
+        """Marks a call that has no outcome yet. Used just before the run ends."""
+        if self._waiting_for is not None:
+            self.add(AttemptOutcomeUnknown(**self.stamp(), attempt_id=self._waiting_for))
 
     def new_attempt(self) -> AttemptId:
         return AttemptId(self._ids.new_id())
@@ -114,9 +127,6 @@ class RecordedModel:
         )
         try:
             reply = await self._model.draft(question, passages)
-        except asyncio.CancelledError:
-            self._log.add(AttemptOutcomeUnknown(**self._log.stamp(), attempt_id=attempt))
-            raise
         except Exception as exc:
             self._log.add(ModelFailed(**self._log.stamp(), attempt_id=attempt, error=_details(exc)))
             raise
@@ -135,7 +145,7 @@ async def record_run(
 ) -> Answer:
     """Answers the question, leaving a history that says how the run ended.
 
-    If the program is killed, or stopped with Ctrl+C, the history ends where the run did.
+    If the program is killed, the history ends where the run did.
     """
     log.store.save_content(RunContent(run_id=log.run_id, question=question))
     log.add(RunAccepted(**log.stamp()))
@@ -148,7 +158,14 @@ async def record_run(
             await asyncio.sleep(0.001)
             answer = await answer_question(question, passages, model)
         log.store.save_content(RunContent(run_id=log.run_id, question=question, answer=answer))
+    except asyncio.CancelledError, KeyboardInterrupt:
+        # Ctrl+C. The second kind is a second press, while the first waits for reading to end.
+        log.add(RunCancelRequested(**log.stamp(), requested_by=RequestedBy.USER))
+        log.stop_waiting()
+        log.add(RunCancelled(**log.stamp(), requested_by=RequestedBy.USER))
+        raise
     except Exception as exc:
+        log.stop_waiting()
         # Asked of the limit, because a slow network folder can raise TimeoutError too.
         if limit.expired():
             out_of_time = LimitFailure(reason=FailureReason.DEADLINE_EXCEEDED)

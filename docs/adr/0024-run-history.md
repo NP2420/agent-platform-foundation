@@ -232,14 +232,14 @@ Until M2.1, events carry no content references or digests. The run ID links the 
 | Duplicate and conflicting appends | PostgreSQL (M2.1) | One program writes one file |
 | `trace_id`, `correlation_id`, and `actor` | M2 | One user, one command, and no traces |
 
-**Event types so far:** `run.accepted`, `run.started`, `run.completed`, `run.failed`, `model.requested`, `model.completed`, `model.failed`, and `attempt.outcome_unknown`. An event is one flat record: the fields of its payload sit beside those of the envelope.
+**Event types so far:** `run.accepted`, `run.started`, `run.completed`, `run.failed`, `model.requested`, `model.completed`, `model.failed`, `attempt.outcome_unknown`, `run.cancel_requested`, and `run.cancelled`. An event is one flat record: the fields of its payload sit beside those of the envelope.
 
-**Replay is stricter than the general rule.** Nothing in a run overlaps yet, so a model event is accepted only while the run is `RUNNING`. Late outcomes arrive with cancellation in step 4. Replay doesn't yet match each model reply to its request, because a run makes one call; that check arrives with the loop, also in step 4.
+**Replay is stricter than the general rule.** Nothing in a run overlaps yet, so a model event is accepted only while the run is `RUNNING`. Late outcomes can't happen yet: stopping a run drops the connection, so no reply can arrive afterwards. Replay doesn't yet match each model reply to its request, because a run makes one call; that check arrives with the loop, also in step 4.
 
 **How a run is saved:**
 
 - The content file is written when the run starts, with the question alone, and again with the answer. The second time, a finished copy is swapped in, so a full disk, or killing the program, can't damage the first. A run that fails or is cut short keeps its question.
-- A bug that stops a run is saved as `internal_error`, with a fixed message, because the error's own words could quote a document. Killing the program, or Ctrl+C, leaves the history unfinished, and so does a full disk.
+- A bug that stops a run is saved as `internal_error`, with a fixed message, because the error's own words could quote a document. Ctrl+C ends it as cancelled, unless the reply had already arrived: that run is saved as completed, with its answer. Killing the program leaves the history unfinished, and so does a full disk.
 - An `UNVERIFIED` answer ends as `answered`, because the person was shown one. The status is in the content file.
 - If a file can't be written, the answer still appears, with a warning, and nothing more is saved for that run. Writing on would leave a gap in its history.
 - `agent show` replays the events before printing a run. A history that breaks the rules is refused, and so is a file that is damaged or from another version.

@@ -1,9 +1,12 @@
 import hashlib
 import json
 import os
+import signal
+import socket
 import subprocess
 import sys
 import threading
+import time
 from collections.abc import Iterator
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
@@ -15,7 +18,7 @@ from pydantic import TypeAdapter
 from agent_platform.application.ports import RunContent
 from agent_platform.cli import RUNS
 from agent_platform.domain.events import Event, replay
-from agent_platform.domain.runs import Completed
+from agent_platform.domain.runs import Cancelled, Completed, RequestedBy
 from agent_platform.evals.report import Run
 from agent_platform.evals.scoring import Outcome
 from agent_platform.models.ollama import OPTIONS
@@ -88,10 +91,14 @@ def repo(tmp_path: Path) -> Path:
     return tmp_path
 
 
-def run(*command: str, cwd: Path, **settings: str) -> str:
+def environment(**settings: str) -> dict[str, str]:
     # A proxy that isn't there: a request that used it would fail.
     proxies = dict.fromkeys(("HTTP_PROXY", "http_proxy", "ALL_PROXY"), f"http://{HOST}:9")
-    env = os.environ | proxies | {"NO_PROXY": "", "no_proxy": ""} | settings
+    return os.environ | proxies | {"NO_PROXY": "", "no_proxy": ""} | settings
+
+
+def run(*command: str, cwd: Path, **settings: str) -> str:
+    env = environment(**settings)
     done = subprocess.run(command, cwd=cwd, env=env, capture_output=True, text=True, timeout=60)  # noqa: S603
     assert done.returncode == 0, done.stderr
     return done.stdout
@@ -191,3 +198,27 @@ def test_an_eval_run_goes_from_a_commit_to_a_scored_report(ollama: FakeOllama, r
     [report] = (repo / "new" / "out").glob("*.md")
     assert "Wrong with no warning: 1." in report.read_text(encoding="utf-8")
     assert not (repo / RUNS).exists()
+
+
+def test_ctrl_c_is_saved_as_a_cancelled_run(repo: Path) -> None:
+    def saved() -> list[bytes]:
+        return [line for f in (repo / RUNS).glob("*.jsonl") for line in f.read_bytes().splitlines()]
+
+    # A shell that runs the tests in the background makes its children ignore Ctrl+C.
+    listen = "import signal; signal.signal(signal.SIGINT, signal.default_int_handler); "
+    program = listen + "from agent_platform.cli import app; app()"
+    command = [sys.executable, "-c", program, "ask", "What is the pump pressure?"]
+    # It takes the question, and never answers.
+    with socket.create_server((HOST, 0)) as silent:
+        env = environment(OLLAMA_BASE_URL=f"http://{HOST}:{silent.getsockname()[1]}")
+        with subprocess.Popen(command, cwd=repo, env=env, stderr=subprocess.PIPE) as asked:  # noqa: S603
+            give_up = time.monotonic() + 30
+            while len(saved()) < 3 and time.monotonic() < give_up:
+                time.sleep(0.05)
+            asked.send_signal(signal.SIGINT)
+            _, errors = asked.communicate(timeout=30)
+
+    assert asked.returncode == 130
+    assert b"Traceback" not in errors
+    events = [TypeAdapter[Event](Event).validate_json(line) for line in saved()]
+    assert replay(events) == Cancelled(requested_by=RequestedBy.USER)
