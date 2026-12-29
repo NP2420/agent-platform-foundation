@@ -1,6 +1,6 @@
 # ADR 0011: File Agent as the Reference Use Case
 
-- **Status:** Accepted; the corpus list is superseded by [ADR 0020](0020-data-and-model-governance.md) and the retrieval line by [ADR 0019](0019-search-architecture.md)
+- **Status:** Accepted; the corpus list and the retrieval line are superseded by [ADR 0025](0025-lecture-slides-and-search-without-a-database.md)
 - **Date:** 2026-11-26
 
 ## Context
