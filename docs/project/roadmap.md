@@ -24,6 +24,8 @@ This table is the single place that tracks project status.
 3. The loop with one tool, search, and its limits. Then the comparison with step 1 on the same cases. Compared: [the pipeline stays the default](../research/research-log.md#2026-12-28-the-agent-loop-against-the-pipeline). The time limit, Ctrl+C, and saving the exact model and settings with each run are done.
 4. Reading documents safely: only visible files inside the chosen folder, checked once each is open. Opening whole files, risk tiers, and the rest of the tool platform [moved out](#build-order), because [they would fix almost nothing now](../research/research-log.md#2026-12-28-would-opening-whole-files-help).
 
+Before step 5: the answer form and the quote check. [Better search alone would hardly help](../research/research-log.md#2026-12-28-how-much-could-better-search-help) on today's questions, because half of what still fails is a right answer marked as something else. Quoting a table's header with one of its rows is accepted now. A third choice on the form, for a question that assumes something wrong, [made things worse](../research/research-log.md#2026-12-28-a-third-choice-on-the-answer-form), so the form stays. Whether a bigger model does better is tested next.
+
 Giving the model 15 passages instead of 6 waits for step 5, which compares search settings anyway. On the 31 dev questions that have an answer, 15 finds the needed sections for 29 and 6 finds them for 26. Three more is too few to pass the usual rule, which needs at least five fixed and none broken, and the prompt more than doubles.
 
 The [learning note for steps 1 to 3](../learning/steps-1-to-3-cited-answers.md) replaces separate notes for M1.1, M1.3, and M1.7. The [note for step 4](../learning/step-4-the-agent-loop.md) covers M1.5 and M1.8.
@@ -127,7 +129,7 @@ First the threat model (the OWASP Top 10 for LLM Applications 2026, the Top 10 f
 
 ### M1.6: Corpus, extraction, and search
 
-**First, the ceiling.** Before building embeddings or a reranker, give the model the correct passages directly and score the answers. That estimates the most that better search could gain with this model and prompt. If the gain is small, fewer search arms are built.
+**First, the ceiling.** Before building embeddings or a reranker, give the model the correct passages directly and score the answers. That estimates the most that better search could gain with this model and prompt. If the gain is small, fewer search arms are built. Measured once on the 40 repo questions: [no gain](../research/research-log.md#2026-12-28-how-much-could-better-search-help). It is repeated on the new corpus, which is about 30 times larger, before any arm is dropped.
 
 The corpus manifest and fetch script ([ADR 0020](../adr/0020-data-and-model-governance.md#amendment-2026-12-26)): NIST security guides and the PostgreSQL 18 and 19 manuals. Extraction for Markdown, text, code, text-based PDF (pypdf vs pdfplumber), and HTML. Structure-aware chunking. PostgreSQL 18 in Docker Compose with pg_textsearch and pgvector, through psycopg 3. `search_files` with passage IDs, token budgets, and freshness checks. Then the staged retrieval comparison, on retrieval metrics alone ([ADR 0019](../adr/0019-search-architecture.md)).
 **Exit:** a retrieval report per arm (recall@k, MRR, latency, VRAM) on the dev set, and the winning arm recorded; tests cover re-indexing, freshness, hash re-checks, passage lineage, and deleted files and withdrawn folders leaving the results.
