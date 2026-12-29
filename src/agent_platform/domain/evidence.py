@@ -15,8 +15,8 @@ from agent_platform.domain.passages import Passage
 WORD = re.compile(r"(?:(?<![\w.%°)\]])-?\.?(?=\d))?\w+(?:(?<=\d)(?:\.(?=\d)|,(?=\d{3}(?!\d)))\w+)*")
 # Hyphens that don't break a line, the typeset minus sign, and the longer dash used in its place.
 DASHES = str.maketrans("\u2010\u2011\u2212\u2013", "----")
-# Lines next to each other that start with "|".
-TABLE = re.compile(r"(?:^[ \t]*\|.*\n?)+", re.MULTILINE)
+# A header, a line such as |---|:-:|, and rows. Other lines can start with "|" too, as in code.
+TABLE = re.compile(r"^[ \t]*\|.*\n[ \t]*\|[ \t:|-]*-[ \t:|-]*(?:\n[ \t]*\|.*)*", re.MULTILINE)
 
 
 class Quote(DomainModel):
@@ -48,25 +48,33 @@ def _in_order(parts: Sequence[list[str]], source: list[str]) -> bool:
     return True
 
 
-def _is_from_a_table(quote: str, source: str) -> bool:
-    """Whether the quote is rows of one table, in order. Rows in between may be left out.
+def _cells(row: str) -> list[list[str]]:
+    # Empty cells count, or a value could seem to be in the column next to its own. A cell without
+    # words is compared as it is, because a tick isn't a cross. The line under a header may differ.
+    cells = row.strip().removeprefix("|").removesuffix("|").split("|")
+    return [_words(cell) or [cell.strip(" \t:-")] for cell in cells]
 
-    A table's header is needed to understand a row further down.
+
+def _is_from_a_table(quote: str, source: str) -> bool:
+    """Whether every line of the quote is a whole row of one table, in order.
+
+    Rows in between may be left out, so a row can be quoted with its header.
     """
     lines = [line for line in quote.splitlines() if line.strip()]
-    if not all(line.lstrip().startswith("|") for line in lines):
-        return False
-    rows = [_words(line) for line in lines]
-    # A row under another table's header would mean something else.
-    return any(_in_order(rows, _words(table)) for table in TABLE.findall(source))
+    for table in TABLE.findall(source):
+        rows = iter([_cells(row) for row in table.splitlines()])
+        # Each search goes on from the row after the last one found.
+        if all(_cells(line) in rows for line in lines):
+            return True
+    return False
 
 
 def quote_problem(quote: Quote, passages: Sequence[Passage]) -> QuoteProblem | None:
     """What is wrong with the quote, or None if its words are in the passage it cites.
 
     Capitals, punctuation, and spacing may differ; words and numbers may not. Parts joined by
-    "..." or "…" must all appear, in order, and so must the rows of a table. This shows that a
-    quote exists, not that it supports the answer.
+    "..." or "…" must all appear, in order. Rows of a table must be whole, and in order. This shows
+    that a quote exists, not that it supports the answer.
     """
     if quote.passage < 1 or quote.passage > len(passages):
         return QuoteProblem.UNKNOWN_PASSAGE
