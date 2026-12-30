@@ -58,7 +58,7 @@ Each case records:
 
 Each result records the model digest, prompt or agent version, tool registry version, runtime version, and settings.
 
-Cases are versioned and reviewed by the owner. The case schema is designed in M1.3; the statistics are set in the [ADR 0017 amendment of 2026-11-29](../adr/0017-eval-first.md#amendment-2026-11-29).
+Cases are versioned. The owner reviewed those about this repository, and a second AI those on slides ([why](../adr/0017-eval-first.md#amendment-2026-12-30)). The case schema is designed in M1.3; the statistics are set in the [ADR 0017 amendment of 2026-11-29](../adr/0017-eval-first.md#amendment-2026-11-29).
 
 Model screening cases are listed in [models.md](models.md#evaluation-plan).
 
@@ -74,7 +74,7 @@ Public cases and results are versioned files under `evals/`, not database tables
 
 Methodology and reasons are in [ADR 0017](../adr/0017-eval-first.md).
 
-- **Dev:** about 120 public cases, used freely while building and tuning, for error analysis, for tool and search-arm comparisons, and in the CI gate.
+- **Dev:** about 150 public cases, used freely while building and tuning, for error analysis, for tool and search-arm comparisons, and in the CI gate.
 - **Regression:** every fixed bug becomes a permanent public case, also in the CI gate.
 - **Held-out test:** 60 private cases, used only to confirm, at a milestone, a candidate already chosen on dev cases; never for tuning or choosing among candidates.
 

@@ -59,6 +59,14 @@ Runs saved before 2026-12-30 count unsupported answers as misled, in their files
 uv run python -m agent_platform.evals.fetch
 ```
 
+`slides` asks 90 questions about them, which needs the files above:
+
+```bash
+uv run python -m agent_platform.evals --model qwen3:4b-q4_K_M --dataset evals/slides
+```
+
+One AI drafted the questions from the pages. A second, which saw only the questions and the lectures, read every one against its source on 2026-12-30. The owner hasn't checked them. Most reuse the page's own words, which makes them easy for keyword search. The IDs that end in `-reworded` ask again in everyday words.
+
 ## context_scaling.py
 
 Measures how each model behaves as `num_ctx` grows: Ollama's reported allocation, the GPU/CPU split, `nvidia-smi` memory, prompt and generation speed, and whether a code word placed at the start of a long prompt is still recalled at the end.

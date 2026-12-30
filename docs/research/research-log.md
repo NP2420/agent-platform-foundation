@@ -296,3 +296,12 @@ The owner marked 40 answers about lecture slides from a practice run, whose ques
 - **The first set of marks agrees.** In that run all 4 stay in the group, and the owner had marked 3 wrong and 1 incomplete.
 - **Matching words also passes a wrong answer.** One began with "Yes" where the slide says no. Telling these apart is the judge's job.
 - **Past runs:** every pass stays a pass, so no case changes between fixed and broken.
+
+### 2026-12-30: A second reader for the slide questions
+
+An AI that hadn't written them read 96 draft questions against the lectures. It kept 53, corrected 42, and dropped 1. The assistant then read every correction and changed some of them. 90 are in [the set](../../evals/slides/cases.jsonl), and 5 about charts wait for the test on slide pictures.
+
+- **The worst flaw:** all 9 questions that assume something false accepted an answer that went along with it. "Random forests lower variance and bias" passed, because the word "variance" was enough. A third reader then found five that still did, and 7 questions that failed a natural right answer. Those examples are fixed, but others surely remain.
+- **Others:** two questions contained their own answer, two named a university that no slide mentions, and nine missed a page that also answers them.
+- **Checked on 64 answers from a practice run,** whose marks the reader never saw: all 58 right ones still match, and 3 of the 6 others now fail, against 2 before. One was tightened after that answer was read, so it isn't independent.
+- **What words can't catch:** 3 answers still match and aren't right, such as a "Yes" where the slide says no. That is for the judge.

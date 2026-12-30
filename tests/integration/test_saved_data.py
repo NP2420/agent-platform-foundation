@@ -6,7 +6,8 @@ import pytest
 
 from agent_platform.application.answering import MAX_PASSAGES
 from agent_platform.evals.cases import load_cases
-from agent_platform.evals.corpus import Corpus, read_all, unknown_sources
+from agent_platform.evals.corpus import Corpus, PublicCorpus, read_all, unknown_sources
+from agent_platform.evals.fetch import load_manifest
 from agent_platform.evals.report import Run, report
 from agent_platform.retrieval.ranking import KeywordSearch
 
@@ -73,3 +74,13 @@ def test_every_answer_the_owner_marked_is_in_the_saved_run() -> None:
 def test_the_committed_questions_are_valid() -> None:
     assert load_cases(EVALS / "repo-docs" / "cases.jsonl")
     Corpus.model_validate_json((EVALS / "repo-docs" / "corpus.json").read_bytes())
+
+
+def test_every_slide_question_relies_on_a_listed_lecture() -> None:
+    cases = load_cases(EVALS / "slides" / "cases.jsonl")
+    corpus = PublicCorpus.model_validate_json((EVALS / "slides" / "corpus.json").read_bytes())
+    listed = {document.file for document in load_manifest(EVALS.parent / corpus.manifest).documents}
+
+    files = {source.split(" > ")[0] for case in cases for group in case.sources for source in group}
+
+    assert files <= listed

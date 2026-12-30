@@ -145,3 +145,16 @@ Where this section and the text above disagree, this section wins.
 **One comparison, not four.** The pipeline and the loop are compared with the JSON form only.
 
 **The judge** may run on the owner's Claude plan, or on a free service whose terms are acceptable. It sees public documents only. Answers about private notes are scored by code and by the owner.
+
+## Amendment, 2026-12-30
+
+Where this section and the text above disagree, this section wins.
+
+**The owner no longer marks answers or checks dev questions.** It took hours. For public documents, a fresh AI does it: one that didn't write the material, and isn't shown earlier marks or scores. Its marks are labelled as made by an AI. The owner's 71 marks stay the only human ones, and every marker is tested against them.
+
+- **The test, with the rule set before the result:** of the owner's 8 wrong answers, at most 1 may be marked right, and of the 56 right ones, at most 5 may be marked anything else. A fresh Claude Opus 5.6 marked 1 and 0.
+- **How far that goes:** 7 of the 8 wrong ones had been discussed with the assistant before the owner settled the mark, so agreeing on those proves less. The two also disagreed on 2 of the 5 incomplete ones, where the AI was stricter.
+- **What it costs:** an AI wrote the questions, checked them, and marks the answers. A mistake that all three share stays hidden.
+- **Private notes** never go to a hosted model, so only code or a local judge scores those.
+- **The dev set grows to about 150:** the 52 about this repository, 90 on slides, and the 10 from the held-out draft.
+- **The held-out cases** keep the rules above.
