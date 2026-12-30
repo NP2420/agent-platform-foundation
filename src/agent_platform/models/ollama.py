@@ -123,17 +123,25 @@ class OllamaModel:
     async def draft(self, question: str, passages: Sequence[Passage]) -> ModelReply:
         user = user_message(question, passages)
         reply = await self._chat(SYSTEM_PROMPT, user, REPLY_SCHEMA, OPTIONS)
+        return ModelReply(draft=self._read(reply, Draft), usage=_usage(reply))
+
+    async def fill_in[T: BaseModel](
+        self, system: str, user: str, schema: dict[str, Any], shape: type[T]
+    ) -> T:
+        """Any other form, filled in. Raises ModelError if the reply can't be used."""
+        return self._read(await self._chat(system, user, schema, OPTIONS), shape)
+
+    def _read[T: BaseModel](self, reply: _Reply, shape: type[T]) -> T:
         if reply.done_reason == "length":
             raise ModelError(
                 f"{self._model} ran out of room before finishing its answer", "answer_cut_off"
             )
         try:
-            draft = Draft.model_validate_json(reply.message.content)
+            return shape.model_validate_json(reply.message.content)
         except ValidationError as exc:
             raise ModelError(
                 f"{self._model} didn't reply in the requested format", "bad_reply"
             ) from exc
-        return ModelReply(draft=draft, usage=_usage(reply))
 
     async def next_search(
         self, question: str, searches: Sequence[str], passages: Sequence[Passage]
