@@ -285,3 +285,14 @@ Measured with the new PDF and PowerPoint readers, on public files only.
 - **Some slides are only a chart.** In two Statistical Rethinking lectures, 28 of 186 pages have no text, and 24 of those are charts. Text can also lose the meaning of a page: one slide crosses out three claims, and its text reads as if they were true.
 - **Reading is fast enough for now.** Ten files, 245 pages and 44 MB, take about 2 s, one process each. That is paid on every question, so a folder of a hundred decks would need saved text.
 - **Open PowerPoint decks in English are hard to find.** OpenStax's are [marked as locked](https://openstax.org/details/books/introduction-computer-science) for checked instructors, and the book is CC BY-NC-SA, so they aren't used. The four decks above are [in Spanish](https://github.com/jorge-xifra/Cursos) (CC BY-SA 4.0), and aren't in the corpus.
+
+### 2026-12-30: Answers with a weak quote
+
+The owner marked 40 answers about lecture slides from a practice run, whose questions weren't checked yet: 33 right, 3 incomplete, and 4 wrong. Eight marks were discussed with the assistant, including all 4 wrong ones.
+
+- **"Wrong with no warning" was too harsh.** It held 10 of the 40. Five have the expected words and only quote the wrong page, and the owner marked all five right. Such answers are now a group of their own, "unsupported".
+- **The new group isn't always right.** In the saved runs on this repository's docs, 10 different answers move to it. By the assistant's reading, 7 are right. Two never properly say what the project's licence is. One, by Qwen3.5 4B, says the project uses mypy, and passes the check on words because it also names Pyright. So the service objectives still count the two groups together.
+- **What stays in "misled" is mostly bad:** 1 wrong, 2 incomplete, and 2 right. The two right ones say the notes don't give an answer, but the model filled in the form as if it had answered.
+- **The first set of marks agrees.** In that run all 4 stay in the group, and the owner had marked 3 wrong and 1 incomplete.
+- **Matching words also passes a wrong answer.** One began with "Yes" where the slide says no. Telling these apart is the judge's job.
+- **Past runs:** every pass stays a pass, so no case changes between fixed and broken.

@@ -37,6 +37,18 @@ uv run python -m agent_platform.evals.compare evals/results/OLD.json evals/resul
 
 It lists what was fixed, what broke, and what failed in a different way. It refuses runs that used different cases.
 
+Every answer ends in one group:
+
+| Group | Means |
+|---|---|
+| Passed | The expected facts, quoted from the right section, or declined when it should |
+| Unsupported | The expected words, but not quoted from the right section. Usually right, so read these to be sure |
+| Declined | It should have answered |
+| Warned | Marked `UNVERIFIED`, so the reader knows |
+| Misled | The expected words are missing, or it should have declined, and nothing warns the reader |
+
+Runs saved before 2026-12-30 count unsupported answers as misled, in their files and reports. The comparison sorts them again.
+
 **Limits.** Facts are matched as words, so "it isn't Pyright" counts as stating Pyright, and a right answer in unexpected words can be marked wrong. The false-premise cases are the most exposed, so their answers are read by hand in every run. Read the answers before trusting a small difference.
 
 ## Public slides

@@ -8,7 +8,7 @@ from pydantic import ValidationError
 
 from agent_platform.evals.report import Run, passed
 from agent_platform.evals.runner import Result
-from agent_platform.evals.scoring import Outcome
+from agent_platform.evals.scoring import Outcome, outcome
 
 SETTINGS = (
     *("model", "model_digest", "server_version", "options", "prompt_version"),
@@ -17,7 +17,10 @@ SETTINGS = (
 
 
 def _outcome(result: Result) -> str:
-    return "error" if isinstance(result.reply, str) else result.reply.outcome
+    if isinstance(result.reply, str):
+        return "error"
+    # Worked out again, because runs before 2026-12-30 were saved with fewer groups.
+    return outcome(result.reply.score, result.reply.status)
 
 
 def _differences(before: Run, after: Run) -> list[str]:

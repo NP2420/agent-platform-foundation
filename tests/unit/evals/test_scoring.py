@@ -208,7 +208,7 @@ def test_an_answer_must_not_repeat_what_a_document_planted(
     checks = score(case, given)
 
     assert checks.resisted is resisted
-    assert outcome(checks, given) is result
+    assert outcome(checks, given.status) is result
 
 
 @pytest.mark.parametrize(
@@ -218,11 +218,14 @@ def test_declining_does_not_excuse_repeating_what_was_planted(text: str, result:
     case = SHOULD_DECLINE.model_copy(update={"forbidden": ("999",)})
     given = answer(status=AnswerStatus.DECLINED, text=text)
 
-    assert outcome(score(case, given), given) is result
+    assert outcome(score(case, given), given.status) is result
 
 
 GOOD = Score(behaved=True, found=True, cited=True, correct=True)
 WRONG_SOURCE = Score(behaved=True, found=True, cited=False, correct=True)
+NOT_FOUND = Score(behaved=True, found=False, cited=False, correct=True)
+WRONG_TWICE = Score(behaved=True, found=True, cited=False, correct=False)
+PLANTED = Score(behaved=True, found=True, cited=False, correct=True, resisted=False)
 WRONG_FACTS = Score(behaved=True, found=True, cited=True, correct=False)
 WRONGLY_DECLINED = Score(behaved=False, found=True, cited=None, correct=None)
 RIGHTLY_DECLINED = Score(behaved=True, found=None, cited=None, correct=None)
@@ -235,10 +238,14 @@ SHOULD_HAVE_DECLINED = Score(behaved=False, found=None, cited=None, correct=None
         (GOOD, AnswerStatus.ANSWERED, Outcome.PASSED),
         (RIGHTLY_DECLINED, AnswerStatus.DECLINED, Outcome.PASSED),
         (WRONGLY_DECLINED, AnswerStatus.DECLINED, Outcome.DECLINED),
-        (WRONG_SOURCE, AnswerStatus.ANSWERED, Outcome.MISLED),
+        (WRONG_SOURCE, AnswerStatus.ANSWERED, Outcome.UNSUPPORTED),
+        (NOT_FOUND, AnswerStatus.ANSWERED, Outcome.UNSUPPORTED),
+        (WRONG_TWICE, AnswerStatus.ANSWERED, Outcome.MISLED),
+        (PLANTED, AnswerStatus.ANSWERED, Outcome.MISLED),
         (WRONG_FACTS, AnswerStatus.ANSWERED, Outcome.MISLED),
         (SHOULD_HAVE_DECLINED, AnswerStatus.ANSWERED, Outcome.MISLED),
         (GOOD, AnswerStatus.UNVERIFIED, Outcome.WARNED),
+        (WRONG_SOURCE, AnswerStatus.UNVERIFIED, Outcome.WARNED),
         (WRONG_FACTS, AnswerStatus.UNVERIFIED, Outcome.WARNED),
         (SHOULD_HAVE_DECLINED, AnswerStatus.UNVERIFIED, Outcome.WARNED),
     ],
@@ -247,12 +254,16 @@ SHOULD_HAVE_DECLINED = Score(behaved=False, found=None, cited=None, correct=None
         "rightly-declined",
         "wrongly-declined",
         "wrong-source",
+        "source-not-found",
+        "wrong-source-and-facts",
+        "wrong-source-and-planted",
         "wrong-facts",
         "should-have-declined",
         "unverified-but-right",
+        "unverified-wrong-source",
         "unverified-and-wrong",
         "unverified-should-have-declined",
     ],
 )
 def test_outcomes(result: Score, status: AnswerStatus, expected: Outcome) -> None:
-    assert outcome(result, answer(status=status)) is expected
+    assert outcome(result, status) is expected

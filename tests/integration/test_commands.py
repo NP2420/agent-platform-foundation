@@ -202,7 +202,7 @@ def test_an_eval_run_goes_from_a_commit_to_a_scored_report(ollama: FakeOllama, r
     outcomes = [r.reply if isinstance(r.reply, str) else r.reply.outcome for r in result.results]
     assert outcomes == [Outcome.PASSED, Outcome.MISLED]
     [report] = (repo / "new" / "out").glob("*.md")
-    assert "Wrong with no warning: 1." in report.read_text(encoding="utf-8")
+    assert "Wrong with no warning: 1, " in report.read_text(encoding="utf-8")
     assert not (repo / RUNS).exists()
 
 

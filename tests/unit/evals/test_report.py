@@ -34,6 +34,10 @@ WRONG = result(
     reply(Outcome.MISLED, Score(behaved=True, found=True, cited=False, correct=False)),
     seconds=9.0,
 )
+UNSUPPORTED = result(
+    "unsupported",
+    reply(Outcome.UNSUPPORTED, Score(behaved=True, found=True, cited=False, correct=True)),
+)
 DECLINED = result(
     "declined",
     reply(Outcome.DECLINED, Score(behaved=False, found=False, cited=None, correct=None), text=""),
@@ -71,12 +75,16 @@ def test_a_rate_shows_how_uncertain_it_is(good: int, total: int, expected: str) 
 
 
 def test_the_headline_counts_every_case_including_errors() -> None:
-    text = show(GOOD, WRONG, DECLINED, BROKEN)
+    results = (GOOD, UNSUPPORTED, WRONG, DECLINED, BROKEN)
+    text = show(*results)
 
-    assert "**Passed 1/4 = 25% (5% to 70%).** Wrong with no warning: 1. " in text
-    assert "Median time 1.5 s, longest 9.0 s." in text
-    assert [passed(r) for r in (GOOD, WRONG, DECLINED, BROKEN)] == [True, False, False, False]
-    assert "| Passed | 1 |\n| Declined | 1 |\n| Warned | 0 |\n| Misled | 1 |\n| Error | 1 |" in text
+    assert "**Passed 1/5 = 20% (4% to 62%).** Wrong with no warning: 1, " in text
+    assert "and up to 1 more that are unsupported. Median time 1.0 s, longest 9.0 s." in text
+    assert [passed(result) for result in results] == [True, False, False, False, False]
+    assert (
+        "| Passed | 1 |\n| Unsupported | 1 |\n| Declined | 1 |\n| Warned | 0 |\n| Misled | 1 |\n"
+        "| Error | 1 |"
+    ) in text
 
 
 def test_a_check_counts_only_the_cases_it_applies_to() -> None:
