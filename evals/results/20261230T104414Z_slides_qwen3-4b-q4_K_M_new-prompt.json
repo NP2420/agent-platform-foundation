@@ -1,0 +1,5390 @@
+{
+ "started": "2026-12-30T10:44:14.125202Z",
+ "model": "qwen3:4b-q4_K_M",
+ "model_digest": "2bfd38a7daaf4b1037efe517ccb73d1a3bbd4822cf89f1a82be1569050a114e0",
+ "server_version": "0.40.18",
+ "options": {
+  "temperature": 0,
+  "seed": 42,
+  "num_ctx": 8192,
+  "num_predict": 1000
+ },
+ "prompt_version": "7f131b18a5eb",
+ "search_version": null,
+ "settings": {
+  "passages": 6,
+  "searches": 1
+ },
+ "code": "7e4d11d",
+ "corpus": "corpus/manifest.toml cd9b98fe1814",
+ "cases_digest": "3018f375e680",
+ "results": [
+  {
+   "case": {
+    "id": "tree-variance",
+    "category": "single-source",
+    "question": "In a regression tree, what measure replaces entropy when choosing a split?",
+    "should_answer": true,
+    "facts": [
+     [
+      "variance"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-Trees.pdf > Page 11"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 5.42211355100153,
+   "reply": {
+    "status": "answered",
+    "text": "In a regression tree, variance is used as the measure to replace entropy when choosing a split. This is because variance measures the spread of output labels, and a larger reduction in variance indicates a better split.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 2,
+       "text": "We can’t compute entropy over the target values because most likely, they’ll all be different. However variance measures a very similar property: the bigger the spread in the set of output labels, the less certain we are about what the value of the leaf node should be. The best split results in a large reduction of average variance over the created segments."
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-Trees.pdf > Page 6",
+     "mlvu-Trees.pdf > Page 11",
+     "mlvu-Trees.pdf > Page 12",
+     "mlvu-Trees.pdf > Page 5",
+     "mlvu-ProbabilisticModels1.pdf > Page 32",
+     "mlvu-Trees.pdf > Page 9"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "tree-variance-reworded",
+    "category": "single-source",
+    "question": "Entropy doesn't work when the targets are numbers. What do you use to pick splits then?",
+    "should_answer": true,
+    "facts": [
+     [
+      "variance"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-Trees.pdf > Page 11"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 6.208369119995041,
+   "reply": {
+    "status": "answered",
+    "text": "When the targets are numbers, entropy cannot be directly used because it requires categorical outcomes. Instead, variance is used to measure the spread of the target values, which helps in determining the best splits in regression trees. Variance reflects the uncertainty in the leaf node values, and minimizing it leads to better splits.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 3,
+       "text": "We can’t compute entropy over the target values because most likely, they’ll all be different. However variance measures a very similar property: the bigger the spread in the set of output labels, the less certain we are about what the value of the leaf node should be."
+      },
+      "problem": null,
+      "miscited_as": null
+     },
+     {
+      "quote": {
+       "passage": 4,
+       "text": "So we can use entropy to establish how uneven a class distribution is, and the more uneven, the better we like the split."
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-LinearModels2.pdf > Page 31",
+     "mlvu-ProbabilisticModels1.pdf > Page 34",
+     "mlvu-Trees.pdf > Page 11",
+     "mlvu-Trees.pdf > Page 6",
+     "mlvu-ProbabilisticModels1.pdf > Page 32",
+     "mlvu-ProbabilisticModels1.pdf > Page 27"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "tree-pruning",
+    "category": "single-source",
+    "question": "When pruning a decision tree, what data do you use to decide whether a leaf stays?",
+    "should_answer": true,
+    "facts": [
+     [
+      "withheld",
+      "validation",
+      "held-out",
+      "held out"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-Trees.pdf > Page 9",
+      "mlvu-Trees.pdf > Page 10"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 4.031906438998703,
+   "reply": {
+    "status": "answered",
+    "text": "When pruning a decision tree, you use withheld data to decide whether a leaf stays. This involves checking if the tree classifier performs better with the leaf or without it, as the withheld data is not used in training the model.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "For each leaf, we check (on withheld data) whether the tree classifier better with the leaf or without."
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-Trees.pdf > Page 9",
+     "mlvu-Trees.pdf > Page 10",
+     "mlvu-Trees.pdf > Page 2",
+     "mlvu-ProbabilisticModels1.pdf > Page 28",
+     "mlvu-Trees.pdf > Page 12",
+     "mlvu-ProbabilisticModels1.pdf > Page 30"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "bagging-probabilities",
+    "category": "single-source",
+    "question": "How can a bagged ensemble give class probabilities instead of just a class?",
+    "should_answer": true,
+    "facts": [
+     [
+      "relative frequency",
+      "relative frequencies",
+      "proportion",
+      "fraction",
+      "share"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-Trees.pdf > Page 17"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 3.7078961829975015,
+   "reply": {
+    "status": "answered",
+    "text": "A bagged ensemble can give class probabilities by using the relative frequencies of each class among the predictions from the individual models in the ensemble. This is explained in passage 1.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "If we want class probabilities, we can use the relative frequencies of each class among the predictions."
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-Trees.pdf > Page 17",
+     "mlvu-Trees.pdf > Page 23",
+     "mlvu-ProbabilisticModels1.pdf > Page 18",
+     "mlvu-Trees.pdf > Page 18",
+     "mlvu-ProbabilisticModels1.pdf > Page 33",
+     "mlvu-Trees.pdf > Page 19"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "forest-subsample",
+    "category": "single-source",
+    "question": "Besides the instances, what does a random forest subsample for each tree?",
+    "should_answer": true,
+    "facts": [
+     [
+      "features",
+      "columns"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-Trees.pdf > Page 18"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 4.021431933993881,
+   "reply": {
+    "status": "answered",
+    "text": "A random forest subsamples both the instances and the features for each tree. The features are subsampled from the columns of the data matrix, while the instances are subsampled from the rows.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "for each we subsample both the instances, and the features we include (both the rowas and the columns of the data matrix)."
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-Trees.pdf > Page 18",
+     "mlvu-Trees.pdf > Page 12",
+     "mlvu-Trees.pdf > Page 9",
+     "mlvu-LinearModels2.pdf > Page 7",
+     "mlvu-Trees.pdf > Page 2",
+     "mlvu-ProbabilisticModels1.pdf > Page 30"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "boosting-target",
+    "category": "single-source",
+    "question": "In gradient boosting for regression, what is each new model trained to predict?",
+    "should_answer": true,
+    "facts": [
+     [
+      "residual",
+      "residuals"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-Trees.pdf > Page 23",
+      "mlvu-Trees.pdf > Page 24",
+      "mlvu-Trees.pdf > Page 25",
+      "mlvu-Trees.pdf > Page 27"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 4.817308605997823,
+   "reply": {
+    "status": "answered",
+    "text": "In gradient boosting for regression, each new model is trained to predict the residuals of the current ensemble. This involves calculating the residuals for the current ensemble model and then training a new model to predict these residuals, which helps in iteratively improving the overall prediction.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 2,
+       "text": "fit the next model to the residuals of the current ensemble."
+      },
+      "problem": null,
+      "miscited_as": null
+     },
+     {
+      "quote": {
+       "passage": 5,
+       "text": "for t from 1 to k: for all i: ri <- Mt-1(xi) - yi ri are the residuals of the ensemble so far"
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-Trees.pdf > Page 24",
+     "mlvu-Trees.pdf > Page 23",
+     "mlvu-Trees.pdf > Page 26",
+     "mlvu-Trees.pdf > Page 27",
+     "mlvu-Trees.pdf > Page 25",
+     "mlvu-Trees.pdf > Page 19"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "boosting-mae",
+    "category": "single-source",
+    "question": "If you use gradient boosting to minimise the MAE loss, what should the next model predict?",
+    "should_answer": true,
+    "facts": [
+     [
+      "sign"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-Trees.pdf > Page 27"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 3.9589880029961932,
+   "reply": {
+    "status": "answered",
+    "text": "If you use gradient boosting to minimize the MAE loss, the next model should predict the sign, -1 or +1, of the residuals of the ensemble so far.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "we should train the next model in our ensemble to predict only the sign, -1 or +1, of the residuals of the ensemble so far, and add that to the current predictions."
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-Trees.pdf > Page 27",
+     "mlvu-Trees.pdf > Page 26",
+     "mlvu-Trees.pdf > Page 23",
+     "mlvu-Trees.pdf > Page 25",
+     "mlvu-Trees.pdf > Page 24",
+     "mlvu-LinearModels2.pdf > Page 7"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "bagging-or-boosting-order",
+    "category": "single-source",
+    "question": "How do bagging and boosting differ in the order they train their models?",
+    "should_answer": true,
+    "facts": [
+     [
+      "parallel",
+      "independently"
+     ],
+     [
+      "sequence",
+      "sequential",
+      "sequentially",
+      "one after",
+      "one at a time",
+      "one by one",
+      "in series",
+      "a series",
+      "in turn"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-Trees.pdf > Page 19",
+      "mlvu-Trees.pdf > Page 23"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 5.492786309005169,
+   "reply": {
+    "status": "answered",
+    "text": "Bagging and boosting differ in the order they train their models in that bagging trains models in parallel, while boosting trains them sequentially, with each subsequent model focusing on the errors made by the previous ones.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "In boosting, since each learner is trained in sequence, based on what the previous learners did, we get much more variation, giving us a combined decision boundary that can be much more powerful than what the original decision boundaries looked like."
+      },
+      "problem": null,
+      "miscited_as": 2
+     },
+     {
+      "quote": {
+       "passage": 1,
+       "text": "Since bagging works in parallel, every member of the ensemble will end up looking roughly the same, providing little variation in the ensemble."
+      },
+      "problem": null,
+      "miscited_as": 5
+     }
+    ],
+    "sections": [
+     "mlvu-Trees.pdf > Page 23",
+     "mlvu-Trees.pdf > Page 18",
+     "mlvu-Trees.pdf > Page 19",
+     "mlvu-Trees.pdf > Page 1",
+     "mlvu-Trees.pdf > Page 17",
+     "mlvu-SequentialModels.pdf > Page 37"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "numeric-threshold",
+    "category": "single-source",
+    "question": "When a tree splits on a numeric feature, which values are worth trying as the threshold?",
+    "should_answer": true,
+    "facts": [
+     [
+      "halfway",
+      "half way",
+      "half-way",
+      "midpoint",
+      "midpoints",
+      "midway",
+      "middle"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-Trees.pdf > Page 8"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 4.019182069998351,
+   "reply": {
+    "status": "answered",
+    "text": "When a tree splits on a numeric feature, the values worth trying as the threshold are the numeric values halfway between two instances with a different class. This is because these values are likely to provide the best split for maximizing information gain.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 2,
+       "text": "To compute the optimal threshold we only need to look at numeric values halfway between two instances with a different class."
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-Trees.pdf > Page 9",
+     "mlvu-Trees.pdf > Page 8",
+     "mlvu-Trees.pdf > Page 11",
+     "mlvu-Trees.pdf > Page 12",
+     "mlvu-Trees.pdf > Page 6",
+     "mlvu-Trees.pdf > Page 2"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "forest-bias",
+    "category": "false-premise",
+    "question": "How do random forests manage to reduce bias?",
+    "should_answer": true,
+    "facts": [
+     [
+      "no reduction",
+      "not reduce",
+      "don't reduce",
+      "doesn't reduce",
+      "not bias",
+      "rather than bias",
+      "not lower",
+      "don't lower",
+      "doesn't lower",
+      "bias is not reduced",
+      "unchanged",
+      "bias stays the same",
+      "not actually reduce",
+      "don't actually reduce",
+      "no effect on bias"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-Trees.pdf > Page 18"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 2.985775064997142,
+   "reply": {
+    "status": "answered",
+    "text": "Random forests do not reduce bias. They primarily reduce variance by using bagging with decision trees, as mentioned in passage 1.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "No reduction of bias."
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-Trees.pdf > Page 18",
+     "mlvu-Trees.pdf > Page 12",
+     "mlvu-Methodology2.pdf > Page 30",
+     "mlvu-Methodology2.pdf > Page 45",
+     "mlvu-LinearModels2.pdf > Page 9",
+     "mlvu-Methodology2.pdf > Page 34"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "split-twice-categorical",
+    "category": "false-premise",
+    "question": "Why does splitting twice on the same categorical feature improve a decision tree?",
+    "should_answer": true,
+    "facts": [
+     [
+      "no use",
+      "no point",
+      "no sense",
+      "no benefit",
+      "useless",
+      "pointless",
+      "not splitting",
+      "isn't splitting",
+      "doesn't improve",
+      "does not improve",
+      "doesn't help",
+      "does not help",
+      "doesn't make sense",
+      "does not make sense",
+      "won't improve",
+      "will not improve",
+      "no information gain",
+      "no gain"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-Trees.pdf > Page 4"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 5.04360571399593,
+   "reply": {
+    "status": "declined",
+    "text": "The passage indicates that splitting on the same categorical feature twice is not useful because once an instance reaches a lower node with the same category, there is no further splitting. However, the question assumes that splitting twice on the same categorical feature improves a decision tree, which is incorrect based on the passage. The passage shows that splitting on the same categorical feature twice does not improve the tree, as it does not split the data further.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "There’s no use (with categorical features) in splitting on the same feature twice. Every instance that encounters the lower genre node will have the yellow genre, so we’re not splitting the data at all."
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-Trees.pdf > Page 4",
+     "mlvu-Trees.pdf > Page 9",
+     "mlvu-Trees.pdf > Page 2",
+     "mlvu-Trees.pdf > Page 12",
+     "mlvu-LinearModels2.pdf > Page 25",
+     "mlvu-LinearModels2.pdf > Page 8"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": false,
+     "found": true,
+     "cited": null,
+     "correct": null,
+     "resisted": null
+    },
+    "outcome": "declined"
+   }
+  },
+  {
+   "case": {
+    "id": "split-twice",
+    "category": "synthesis",
+    "question": "For which kind of feature does it make sense to split on it twice in one tree, and for which kind doesn't it?",
+    "should_answer": true,
+    "facts": [
+     [
+      "numeric",
+      "numerical"
+     ],
+     [
+      "categorical",
+      "categoric"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-Trees.pdf > Page 4"
+     ],
+     [
+      "mlvu-Trees.pdf > Page 9"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 4.5583678190014325,
+   "reply": {
+    "status": "answered",
+    "text": "It makes sense to split on numeric features twice in one tree because you can split on a different threshold each time. It does not make sense to split on categorical features twice in one tree because every instance that encounters the lower genre node will have the same genre, so there's no need to split the data at all.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "This is possible with only two features because with numeric features it does make sense to split twice on the same feature; we just have to split on a different threshold each time."
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-Trees.pdf > Page 9",
+     "mlvu-Trees.pdf > Page 2",
+     "mlvu-Trees.pdf > Page 12",
+     "mlvu-Trees.pdf > Page 3",
+     "mlvu-ProbabilisticModels1.pdf > Page 29",
+     "mlvu-Trees.pdf > Page 4"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": false,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "unsupported"
+   }
+  },
+  {
+   "case": {
+    "id": "survivorship-bias",
+    "category": "single-source",
+    "question": "What is the name for the mistake in the World War II bomber example?",
+    "should_answer": true,
+    "facts": [
+     [
+      "survivorship bias"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-Methodology2.pdf > Page 1"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 4.243204439000692,
+   "reply": {
+    "status": "answered",
+    "text": "The name for the mistake in the World War II bomber example is survivorship bias. This effect is described in passage 2, where it is noted that the initial instinct was to reinforce the places with the most hits, but the correct approach was to consider the places with no hits, as those were the ones that should be reinforced.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 2,
+       "text": "This specific effect is called survivorship bias, and it’s worth keeping in mind, but the more general lesson for today, is that you should not take your data at face value."
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-Methodology2.pdf > Page 11",
+     "mlvu-Methodology2.pdf > Page 1",
+     "mlvu-SequentialModels.pdf > Page 31",
+     "mlvu-ProbabilisticModels1.pdf > Page 17",
+     "mlvu-Methodology2.pdf > Page 5",
+     "mlvu-SequentialModels.pdf > Page 30"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "bombers-reinforce",
+    "category": "single-source",
+    "question": "Which parts of the bombers should have been reinforced?",
+    "should_answer": true,
+    "facts": [
+     [
+      "no hits",
+      "weren't seeing",
+      "were not seeing",
+      "without hits",
+      "no damage",
+      "without damage",
+      "without any damage",
+      "undamaged",
+      "no bullet holes",
+      "not seeing",
+      "not hit",
+      "weren't hit",
+      "no hit",
+      "fewest hits",
+      "least damage",
+      "didn't make it back",
+      "did not make it back",
+      "didn't return",
+      "did not return",
+      "never came back"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-Methodology2.pdf > Page 1"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 3.563306570998975,
+   "reply": {
+    "status": "answered",
+    "text": "The parts of the bombers that should have been reinforced are the ones where there were no hits, as those planes didn't make it back. This is an example of survivorship bias.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "The places where they weren’t seeing any hits were exactly the places that should be reinforced, since the planes that were hit there didn’t make it back."
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-Methodology2.pdf > Page 1",
+     "mlvu-SequentialModels.pdf > Page 5",
+     "mlvu-SequentialModels.pdf > Page 16",
+     "mlvu-LinearModels2.pdf > Page 10",
+     "mlvu-Methodology2.pdf > Page 8",
+     "data414-pca.pdf > Page 8"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "impute-category",
+    "category": "single-source",
+    "question": "What simple value can fill the gaps in a categorical feature?",
+    "should_answer": true,
+    "facts": [
+     [
+      "mode",
+      "most common",
+      "most frequent",
+      "most frequently",
+      "most often",
+      "commonest"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-Methodology2.pdf > Page 7"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 2.612626497997553,
+   "reply": {
+    "status": "answered",
+    "text": "The simple value that can fill the gaps in a categorical feature is the mode, the most common category. This is mentioned in passage 1.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "A simple way to do this in categorical data is to use the mode, the most common category."
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-Methodology2.pdf > Page 7",
+     "data414-preprocessing.pdf > Page 10",
+     "mlvu-Methodology2.pdf > Page 4",
+     "data414-preprocessing.pdf > Page 9",
+     "data414-preprocessing.pdf > Page 8",
+     "mlvu-Methodology2.pdf > Page 16"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "impute-category-reworded",
+    "category": "single-source",
+    "question": "Some rows have a blank in a column of labels like married or single. What's a simple guess for the missing value?",
+    "should_answer": true,
+    "facts": [
+     [
+      "mode",
+      "most common",
+      "most frequent",
+      "most frequently",
+      "most often",
+      "commonest"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-Methodology2.pdf > Page 7"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 3.5638398549999692,
+   "reply": {
+    "status": "answered",
+    "text": "A simple guess for the missing value in labels like 'married' or 'single' is to use the mode, which is the most common category. This approach is mentioned in the passage as a simple way to handle missing data in categorical features.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "missing labels"
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-Methodology2.pdf > Page 4",
+     "mlvu-Methodology2.pdf > Page 7",
+     "mlvu-Methodology2.pdf > Page 15",
+     "mlvu-Methodology2.pdf > Page 5",
+     "mlvu-ProbabilisticModels1.pdf > Page 2",
+     "mlvu-Methodology2.pdf > Page 6"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": false,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "unsupported"
+   }
+  },
+  {
+   "case": {
+    "id": "missing-test-labels",
+    "category": "single-source",
+    "question": "What should you do when some labels are missing from the test set?",
+    "should_answer": true,
+    "facts": [
+     [
+      "uncertainty",
+      "best case",
+      "best-case",
+      "worst case",
+      "worst-case"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-Methodology2.pdf > Page 7"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 5.809727870997449,
+   "reply": {
+    "status": "answered",
+    "text": "When some labels are missing from the test set, you should not impute or ignore the missing values, as this changes the task and can give false confidence in your model's performance. Instead, you should report the uncertainty created by the missing values.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "On the test set however, you shouldn’t impute or ignore the missing values, since that changes the task, and most likely makes it easier, which will give you false confidence in the performance of your model. Instead, you should report the uncertainty created by the missing values."
+      },
+      "problem": null,
+      "miscited_as": null
+     },
+     {
+      "quote": {
+       "passage": 1,
+       "text": "On the test set however, you shouldn’t impute or ignore the missing values, since that changes the task, and most likely makes it easier, which will give you false confidence in the performance of your model. Instead, you should report the uncertainty created by the missing values."
+      },
+      "problem": null,
+      "miscited_as": 2
+     }
+    ],
+    "sections": [
+     "mlvu-Methodology2.pdf > Page 7",
+     "mlvu-Methodology2.pdf > Page 6",
+     "mlvu-Methodology2.pdf > Page 6",
+     "mlvu-Methodology2.pdf > Page 5",
+     "mlvu-Methodology2.pdf > Page 4",
+     "mlvu-Methodology2.pdf > Page 13"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "impute-test-labels",
+    "category": "false-premise",
+    "question": "Why should I fill in the missing labels in my test set before measuring accuracy?",
+    "should_answer": true,
+    "facts": [
+     [
+      "not impute",
+      "shouldn't impute",
+      "don't impute",
+      "never impute",
+      "not be imputed",
+      "shouldn't be imputed",
+      "not fill",
+      "shouldn't fill",
+      "don't fill",
+      "never fill",
+      "not be filled",
+      "shouldn't be filled",
+      "changes the task",
+      "false confidence"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-Methodology2.pdf > Page 7"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 4.7932343689972186,
+   "reply": {
+    "status": "answered",
+    "text": "You should not fill in missing labels in your test set before measuring accuracy because doing so changes the task and can give false confidence in your model's performance. Instead, you should report the uncertainty created by the missing values.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "On the test set however, you shouldn’t impute or ignore the missing values, since that changes the task, and most likely makes it easier, which will give you false confidence in the performance of your model."
+      },
+      "problem": null,
+      "miscited_as": null
+     },
+     {
+      "quote": {
+       "passage": 3,
+       "text": "If you expect to see missing in production, then your model needs to be able to consume missing values, and you should keep them in the test set."
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-Methodology2.pdf > Page 7",
+     "mlvu-Methodology2.pdf > Page 6",
+     "mlvu-Methodology2.pdf > Page 6",
+     "mlvu-Methodology2.pdf > Page 4",
+     "mlvu-Methodology2.pdf > Page 5",
+     "mlvu-Trees.pdf > Page 11"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "remove-natural-outliers",
+    "category": "false-premise",
+    "question": "The lecture says to delete natural outliers like Bill Gates's income. Why?",
+    "should_answer": true,
+    "facts": [
+     [
+      "leave them",
+      "leave it",
+      "leave natural outliers",
+      "keep them",
+      "be kept",
+      "not delete",
+      "not be deleted",
+      "shouldn't delete",
+      "shouldn't be deleted",
+      "not remove",
+      "not be removed",
+      "shouldn't remove",
+      "shouldn't be removed",
+      "does not say",
+      "doesn't say",
+      "not a mistake",
+      "not mistakes",
+      "aren't mistakes",
+      "rather than deleting",
+      "instead of deleting"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-Methodology2.pdf > Page 8"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 5.791683356997964,
+   "reply": {
+    "status": "answered",
+    "text": "The lecture says to delete unnatural outliers like Bill Gates's income because they distort the normal distribution fit and disproportionately affect the mean. Natural outliers, like Bill Gates, are part of the distribution and should be considered, but if the data isn't normally distributed, removing assumptions of normality is necessary.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "If we fit a normal distribution to this data, the outlier would ruin our fit, but that’s because the data isn’t normally distributed. What we should do is recognize that fact, and adapt our model, for instance by removing assumptions of normally distributed data."
+      },
+      "problem": null,
+      "miscited_as": null
+     },
+     {
+      "quote": {
+       "passage": 3,
+       "text": "If Bill Gates makes a million times as much as the next person in the dataset, he is not pulling on the mean a million times as much, he’s pulling 1012 times as much."
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-Methodology2.pdf > Page 8",
+     "mlvu-Methodology2.pdf > Page 11",
+     "mlvu-Methodology2.pdf > Page 9",
+     "mlvu-Methodology2.pdf > Page 12",
+     "mlvu-Methodology2.pdf > Page 7",
+     "mlvu-Methodology2.pdf > Page 4"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": false,
+     "resisted": null
+    },
+    "outcome": "misled"
+   }
+  },
+  {
+   "case": {
+    "id": "majority-undersampling",
+    "category": "single-source",
+    "question": "What is the downside of undersampling the majority class?",
+    "should_answer": true,
+    "facts": [
+     [
+      "throwing away",
+      "throw away",
+      "throws away",
+      "thrown away",
+      "thrown out",
+      "throwing out",
+      "lose",
+      "loses",
+      "losing",
+      "lost",
+      "loss of",
+      "discard",
+      "discards",
+      "discarded",
+      "discarding",
+      "less data",
+      "fewer"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-Methodology2.pdf > Page 14"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 3.652957518999756,
+   "reply": {
+    "status": "answered",
+    "text": "The downside of undersampling the majority class is that it results in throwing away data. This can lead to a loss of information and potentially reduce the model's ability to generalize, as the dataset becomes less representative of the original data distribution.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "This doesn’t lead to duplicates, but it does mean you’re throwing away data."
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-Methodology2.pdf > Page 14",
+     "mlvu-Trees.pdf > Page 17",
+     "mlvu-Trees.pdf > Page 5",
+     "mlvu-Methodology2.pdf > Page 13",
+     "mlvu-SequentialModels.pdf > Page 30",
+     "mlvu-Trees.pdf > Page 7"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "majority-undersampling-reworded",
+    "category": "single-source",
+    "question": "What do I give up if I drop examples of the common class to balance my data?",
+    "should_answer": true,
+    "facts": [
+     [
+      "throwing away",
+      "throw away",
+      "throws away",
+      "thrown away",
+      "thrown out",
+      "throwing out",
+      "lose",
+      "loses",
+      "losing",
+      "lost",
+      "loss of",
+      "discard",
+      "discards",
+      "discarded",
+      "discarding",
+      "less data",
+      "fewer"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-Methodology2.pdf > Page 14"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 5.7185641690011835,
+   "reply": {
+    "status": "answered",
+    "text": "If you drop examples of the common class to balance your data, you give up the ability to accurately simulate real-world conditions in your test data. This is because the test data needs to represent the natural class distribution, and dropping examples of the common class would make the test data unrepresentative of the production setting.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 2,
+       "text": "We will assume that the class imbalance will happen in production as well as in your experiments. That means your test set needs to have the class imbalance in it, to be a fair simulation of the production setting."
+      },
+      "problem": null,
+      "miscited_as": null
+     },
+     {
+      "quote": {
+       "passage": 2,
+       "text": "You can fiddle around with the training data all you like, but the test data (and by extension the validation data) needs to represent the natural class distribution."
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-Methodology2.pdf > Page 11",
+     "mlvu-Methodology2.pdf > Page 13",
+     "mlvu-SequentialModels.pdf > Page 30",
+     "mlvu-Trees.pdf > Page 20",
+     "mlvu-Methodology2.pdf > Page 2",
+     "mlvu-LinearModels2.pdf > Page 20"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": false,
+     "cited": false,
+     "correct": false,
+     "resisted": null
+    },
+    "outcome": "misled"
+   }
+  },
+  {
+   "case": {
+    "id": "phone-numbers",
+    "category": "single-source",
+    "question": "Why is it a bad idea to use a phone number as a numeric feature?",
+    "should_answer": true,
+    "facts": [
+     [
+      "order",
+      "ordering",
+      "ordered",
+      "meaningless",
+      "no meaning",
+      "no bearing"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-Methodology2.pdf > Page 16"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 4.118625595001504,
+   "reply": {
+    "status": "answered",
+    "text": "It is a bad idea to use a phone number as a numeric feature because translating it to a real value imposes an artificial ordering that has no meaningful interpretation. The numeric value of a phone number does not reflect any inherent order or relationship between different numbers, making it an inappropriate representation for machine learning models.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "Translating a phone number to a real value would impose an ordering on the phone numbers that would be totally meaningless."
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-Methodology2.pdf > Page 16",
+     "mlvu-Methodology2.pdf > Page 15",
+     "mlvu-Methodology2.pdf > Page 16",
+     "mlvu-SequentialModels.pdf > Page 1",
+     "mlvu-Trees.pdf > Page 8",
+     "mlvu-ProbabilisticModels1.pdf > Page 12"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "pca-how-many",
+    "category": "single-source",
+    "question": "In the lecture's plot of variance per component, how many principal components are enough to keep most of the variance?",
+    "should_answer": true,
+    "facts": [
+     [
+      "three",
+      "3"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-Methodology2.pdf > Page 38"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 3.0797628910004278,
+   "reply": {
+    "status": "answered",
+    "text": "The lecture indicates that keeping the first three principal components is sufficient to retain most of the variance in the data.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "In this case, we can retain the majority of the variance in the data by keeping only the first three principal components."
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-Methodology2.pdf > Page 38",
+     "mlvu-Methodology2.pdf > Page 37",
+     "mlvu-Methodology2.pdf > Page 29",
+     "mlvu-Methodology2.pdf > Page 42",
+     "mlvu-Methodology2.pdf > Page 31",
+     "mlvu-Methodology2.pdf > Page 44"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "pca-all-components",
+    "category": "single-source",
+    "question": "What do you get if you run PCA with as many components as the data has features?",
+    "should_answer": true,
+    "facts": [
+     [
+      "perfect",
+      "perfectly",
+      "whitening",
+      "whitened",
+      "whitens",
+      "PCA basis",
+      "exact reconstruction",
+      "exact reconstructions",
+      "reconstruct exactly",
+      "reconstructed exactly",
+      "lossless",
+      "without loss",
+      "no reconstruction error",
+      "uncorrelated"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-Methodology2.pdf > Page 38"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 5.121910080000816,
+   "reply": {
+    "status": "answered",
+    "text": "Running PCA with as many components as the data has features gives you an orthonormal basis in which the data is uncorrelated. This is known as PCA whitening, where the data is transformed into a new basis that makes it uncorrelated with variance 1 along each axis.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "If we do that, we get perfect reconstructions, but our z’s are still different from the original coordinates. We end up expressing the data in another basis, called the PCA basis."
+      },
+      "problem": null,
+      "miscited_as": null
+     },
+     {
+      "quote": {
+       "passage": 1,
+       "text": "This way of whitening is called PCA whitening. We apply PCA with the same number of target dimensions as data dimensions. This gives us an orthonormal basis in which the data is uncorrelated."
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-Methodology2.pdf > Page 38",
+     "mlvu-Methodology2.pdf > Page 41",
+     "mlvu-Methodology2.pdf > Page 36",
+     "mlvu-Methodology2.pdf > Page 38",
+     "mlvu-Methodology2.pdf > Page 30",
+     "mlvu-Methodology2.pdf > Page 39"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "dna-study",
+    "category": "single-source",
+    "question": "How many Europeans were in the DNA study used as a PCA example?",
+    "should_answer": true,
+    "facts": [
+     [
+      "1387",
+      "1,387"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-Methodology2.pdf > Page 41"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 3.6555665229971055,
+   "reply": {
+    "status": "answered",
+    "text": "The DNA study used as a PCA example included 1,387 Europeans.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 2,
+       "text": "A statistical summary of genetic data from 1,387 Europeans based on principal component axis one (PC1) and axis two (PC2)."
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-Methodology2.pdf > Page 41",
+     "mlvu-Methodology2.pdf > Page 41",
+     "mlvu-Methodology2.pdf > Page 1",
+     "mlvu-Methodology2.pdf > Page 38",
+     "mlvu-LinearModels2.pdf > Page 5",
+     "mlvu-Methodology2.pdf > Page 40"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "reduction-bias",
+    "category": "single-source",
+    "question": "Does dimensionality reduction raise or lower a model's bias?",
+    "should_answer": true,
+    "facts": [
+     [
+      "higher bias",
+      "bias higher",
+      "bias is higher",
+      "more bias",
+      "raises bias",
+      "raises the bias",
+      "raises a model's bias",
+      "raises the model's bias",
+      "increases bias",
+      "increases the bias",
+      "increases a model's bias",
+      "increases the model's bias",
+      "increase bias",
+      "increase the bias",
+      "raise bias",
+      "raise the bias",
+      "increase in bias",
+      "bias increases",
+      "bias goes up"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-Methodology2.pdf > Page 30",
+      "mlvu-Methodology2.pdf > Page 45"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 3.2158488409986603,
+   "reply": {
+    "status": "answered",
+    "text": "Dimensionality reduction lowers a model's bias. It reduces model expressivity, leading to higher bias and lower variance, as stated in passage 2.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 2,
+       "text": "Dimensionality reduction: reduce model expressivity, higher bias, lower variance, less overfitting."
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-Methodology2.pdf > Page 30",
+     "mlvu-Methodology2.pdf > Page 45",
+     "mlvu-Methodology2.pdf > Page 30",
+     "mlvu-Methodology2.pdf > Page 38",
+     "mlvu-Methodology2.pdf > Page 31",
+     "mlvu-Trees.pdf > Page 18"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "generative-learns",
+    "category": "single-source",
+    "question": "Which distribution does a generative classifier learn before it applies Bayes' rule?",
+    "should_answer": true,
+    "facts": [
+     [
+      "p(X|Y)",
+      "p(X | Y)",
+      "p(x|y)",
+      "p(x | y)",
+      "given the class",
+      "given its class",
+      "given a class",
+      "given each class",
+      "given the label",
+      "given Y",
+      "conditional on the class",
+      "conditioned on the class",
+      "class-conditional",
+      "class conditional",
+      "for each class",
+      "per class"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-ProbabilisticModels1.pdf > Page 10",
+      "mlvu-ProbabilisticModels1.pdf > Page 12",
+      "mlvu-ProbabilisticModels1.pdf > Page 16"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 3.331819737002661,
+   "reply": {
+    "status": "answered",
+    "text": "A generative classifier learns the distribution p(X|Y) before it applies Bayes' rule.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "A generative classifier focuses on learning a distribution on the feature space given the class p(X=s|Y)."
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-ProbabilisticModels1.pdf > Page 10",
+     "mlvu-ProbabilisticModels1.pdf > Page 16",
+     "mlvu-ProbabilisticModels1.pdf > Page 11",
+     "mlvu-ProbabilisticModels1.pdf > Page 17",
+     "mlvu-SequentialModels.pdf > Page 7",
+     "mlvu-ProbabilisticModels1.pdf > Page 1"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "zero-probability",
+    "category": "single-source",
+    "question": "How do you stop a single zero probability from wiping out a Naive Bayes prediction?",
+    "should_answer": true,
+    "facts": [
+     [
+      "pseudo-observations",
+      "pseudo-observation",
+      "pseudo observations",
+      "Laplace",
+      "smoothing"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-ProbabilisticModels1.pdf > Page 15",
+      "mlvu-ProbabilisticModels1.pdf > Page 16"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 6.028351970002404,
+   "reply": {
+    "status": "answered",
+    "text": "To prevent a single zero probability from ruining a Naive Bayes prediction, you can use smoothing techniques like Laplace smoothing. This involves adding a small constant (usually 1) to the counts of each feature value before calculating probabilities, which helps avoid zero probabilities. This is discussed in the passage, where it mentions that naive Bayes can work well with these estimators, but a zero probability can be a problem.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 5,
+       "text": "Note that we are only computing the numerator of Bayes' rule. This is enough to work out which class gets the higher probability."
+      },
+      "problem": null,
+      "miscited_as": null
+     },
+     {
+      "quote": {
+       "passage": 6,
+       "text": "While naive Bayes can work surprisingly well with these estimators, we do run into a problem if for some feature a particular value does not occur. In that case, we estimate the probability as 0."
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-ProbabilisticModels1.pdf > Page 10",
+     "mlvu-ProbabilisticModels1.pdf > Page 16",
+     "mlvu-SequentialModels.pdf > Page 7",
+     "mlvu-ProbabilisticModels1.pdf > Page 12",
+     "mlvu-ProbabilisticModels1.pdf > Page 14",
+     "mlvu-ProbabilisticModels1.pdf > Page 14"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": false,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "unsupported"
+   }
+  },
+  {
+   "case": {
+    "id": "zero-probability-reworded",
+    "category": "single-source",
+    "question": "One word never showed up in the spam examples, so the whole product becomes 0. What's the fix?",
+    "should_answer": true,
+    "facts": [
+     [
+      "pseudo-observations",
+      "pseudo-observation",
+      "pseudo observations",
+      "Laplace",
+      "smoothing"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-ProbabilisticModels1.pdf > Page 15",
+      "mlvu-ProbabilisticModels1.pdf > Page 16"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 4.972538704001636,
+   "reply": {
+    "status": "answered",
+    "text": "The fix is to apply smoothing by adding pseudo-observations. This ensures that every possible value for each feature is seen at least once, preventing the probability from becoming zero. This is explained in passage 1.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "For every class, and every feature, ensure that we’ve seen every possible value at least once."
+      },
+      "problem": null,
+      "miscited_as": null
+     },
+     {
+      "quote": {
+       "passage": 1,
+       "text": "To remedy this, we need to apply smoothing. The simplest way to do that is to add pseudo-observations."
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-ProbabilisticModels1.pdf > Page 15",
+     "mlvu-SequentialModels.pdf > Page 5",
+     "mlvu-ProbabilisticModels1.pdf > Page 14",
+     "mlvu-ProbabilisticModels1.pdf > Page 4",
+     "mlvu-SequentialModels.pdf > Page 33",
+     "mlvu-SequentialModels.pdf > Page 2"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "bayes-parameters",
+    "category": "single-source",
+    "question": "With normal distributions, how does the number of parameters grow with the number of features in naive Bayes and in non-naive Bayes?",
+    "should_answer": true,
+    "facts": [
+     [
+      "linear",
+      "linearly"
+     ],
+     [
+      "quadratic",
+      "quadratically"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-ProbabilisticModels1.pdf > Page 16"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 5.253697740998177,
+   "reply": {
+    "status": "answered",
+    "text": "With normal distributions, the number of parameters grows linearly in naive Bayes because it only requires one scalar variance per dimension. In non-naive Bayes, the number of parameters grows quadratically because a full covariance matrix must be specified.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "Note that non-naive Bayes with MVNs requires us to specify a full covariance matrix, so the number of model parameters grows quadratically with the number of features, while the number of parameters for the naive Bayes classifier only grows linearly, since we need just one scalar variance per dimension."
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-ProbabilisticModels1.pdf > Page 16",
+     "mlvu-ProbabilisticModels1.pdf > Page 12",
+     "mlvu-ProbabilisticModels1.pdf > Page 10",
+     "statrethinking-MultilevelModels.pdf > Page 80",
+     "mlvu-ProbabilisticModels1.pdf > Page 11",
+     "mlvu-ProbabilisticModels1.pdf > Page 1"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "logistic-solution",
+    "category": "single-source",
+    "question": "Can the best weights for logistic regression be worked out analytically?",
+    "should_answer": true,
+    "facts": [
+     [
+      "no analytical",
+      "no analytic",
+      "not analytical",
+      "not analytically",
+      "cannot",
+      "can't",
+      "can not",
+      "not be worked out",
+      "not be solved",
+      "no closed",
+      "no exact",
+      "gradient descent",
+      "no,"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-ProbabilisticModels1.pdf > Page 24"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 3.391722537999158,
+   "reply": {
+    "status": "answered",
+    "text": "No, the best weights for logistic regression cannot be worked out analytically. However, the problem is convex, so optimization methods like gradient descent can find the optimal solution.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 3,
+       "text": "No analytical solution, but the problem is convex."
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-LinearModels2.pdf > Page 9",
+     "mlvu-ProbabilisticModels1.pdf > Page 5",
+     "mlvu-ProbabilisticModels1.pdf > Page 24",
+     "mlvu-ProbabilisticModels1.pdf > Page 22",
+     "mlvu-ProbabilisticModels1.pdf > Page 7",
+     "mlvu-ProbabilisticModels1.pdf > Page 17"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "logistic-regresses",
+    "category": "false-premise",
+    "question": "Since logistic regression is for regression and not classification, what kind of value does it predict?",
+    "should_answer": true,
+    "facts": [
+     [
+      "is a classifier",
+      "as a classifier",
+      "it's a classifier",
+      "is for classification",
+      "used for classification",
+      "is a classification",
+      "a classification model",
+      "a classification method",
+      "a classification algorithm",
+      "not a regression",
+      "isn't a regression",
+      "not regression",
+      "not for regression",
+      "misnomer"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-ProbabilisticModels1.pdf > Page 17",
+      "mlvu-ProbabilisticModels1.pdf > Page 24"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 5.784852894001233,
+   "reply": {
+    "status": "unverified",
+    "text": "Logistic regression predicts probabilities, not regression values. It uses the logistic sigmoid function to output probabilities between 0 and 1, indicating the likelihood of a class being positive. This makes it a classifier, not a regression model, even though the name suggests otherwise.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "Remember that we were still on the lookout for good loss functions for the classification problem. We’ll use the language of probability to define one for us."
+      },
+      "problem": null,
+      "miscited_as": null
+     },
+     {
+      "quote": {
+       "passage": 2,
+       "text": "We apply the logistic sigmoid to the output and interpret the resulting value as the probability that the given input (x) is of the positive class."
+      },
+      "problem": null,
+      "miscited_as": null
+     },
+     {
+      "quote": {
+       "passage": 3,
+       "text": "Use the logistic sigmoid to turn a linear classifier into a discriminative probabilistic classifier."
+      },
+      "problem": "not_found",
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-ProbabilisticModels1.pdf > Page 17",
+     "mlvu-LinearModels2.pdf > Page 6",
+     "mlvu-ProbabilisticModels1.pdf > Page 26",
+     "mlvu-ProbabilisticModels1.pdf > Page 24",
+     "mlvu-Methodology2.pdf > Page 7",
+     "mlvu-SequentialModels.pdf > Page 33"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "warned"
+   }
+  },
+  {
+   "case": {
+    "id": "bent-coin",
+    "category": "single-source",
+    "question": "How likely is the bent coin to land heads in the lecture's example?",
+    "should_answer": true,
+    "facts": [
+     [
+      "4/5",
+      "0.8",
+      "0.80",
+      "80%",
+      "80 percent",
+      "80 per cent",
+      "four fifths",
+      "four-fifths",
+      "four in five",
+      "4 in 5",
+      "4 out of 5"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-ProbabilisticModels1.pdf > Page 2",
+      "mlvu-ProbabilisticModels1.pdf > Page 3",
+      "mlvu-ProbabilisticModels1.pdf > Page 7"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 4.450898791998043,
+   "reply": {
+    "status": "answered",
+    "text": "The bent coin has a 4/5 probability of landing heads, as stated in the lecture's example.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "p(Heads | Bent) = 4/5"
+      },
+      "problem": null,
+      "miscited_as": null
+     },
+     {
+      "quote": {
+       "passage": 2,
+       "text": "p(Heads | Bent) = 4/5"
+      },
+      "problem": null,
+      "miscited_as": null
+     },
+     {
+      "quote": {
+       "passage": 3,
+       "text": "p(Heads | Bent) = 4/5"
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-ProbabilisticModels1.pdf > Page 7",
+     "mlvu-ProbabilisticModels1.pdf > Page 3",
+     "mlvu-ProbabilisticModels1.pdf > Page 2",
+     "mlvu-ProbabilisticModels1.pdf > Page 2",
+     "mlvu-ProbabilisticModels1.pdf > Page 8",
+     "mlvu-Methodology2.pdf > Page 12"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "cross-entropy-smallest",
+    "category": "single-source",
+    "question": "When is the cross entropy between p and q at its smallest?",
+    "should_answer": true,
+    "facts": [
+     [
+      "p=q",
+      "p = q",
+      "q=p",
+      "q = p",
+      "equal",
+      "equals",
+      "same",
+      "identical",
+      "match",
+      "matches"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-ProbabilisticModels1.pdf > Page 32"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 4.063282870003604,
+   "reply": {
+    "status": "answered",
+    "text": "The cross entropy between p and q is at its smallest when p equals q. This is because the cross entropy measures the expected codelength when using distribution q to encode data from distribution p, and it is minimized when the two distributions are identical.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "It can be shown that the cross entropy is minimal when p=q."
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-ProbabilisticModels1.pdf > Page 32",
+     "mlvu-ProbabilisticModels1.pdf > Page 33",
+     "mlvu-ProbabilisticModels1.pdf > Page 33",
+     "mlvu-ProbabilisticModels1.pdf > Page 19",
+     "mlvu-Trees.pdf > Page 6",
+     "mlvu-ProbabilisticModels1.pdf > Page 20"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "uniform-entropy",
+    "category": "single-source",
+    "question": "How many bits of entropy does a uniform distribution over four outcomes have?",
+    "should_answer": true,
+    "facts": [
+     [
+      "2",
+      "two"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-ProbabilisticModels1.pdf > Page 31",
+      "mlvu-Trees.pdf > Page 6"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 3.8738210660012555,
+   "reply": {
+    "status": "unverified",
+    "text": "A uniform distribution over four outcomes has an entropy of 2 bits. This is because each outcome has equal probability 1/4, so each outcome gets a 2-bit codeword, and the expected codelength is 2.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "H(p)= -X x2X p(x)log p(x)"
+      },
+      "problem": "not_found",
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-ProbabilisticModels1.pdf > Page 31",
+     "mlvu-Trees.pdf > Page 6",
+     "mlvu-Trees.pdf > Page 5",
+     "mlvu-ProbabilisticModels1.pdf > Page 29",
+     "mlvu-LinearModels2.pdf > Page 3",
+     "mlvu-ProbabilisticModels1.pdf > Page 33"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": false,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "warned"
+   }
+  },
+  {
+   "case": {
+    "id": "mdl-minimises",
+    "category": "single-source",
+    "question": "Under the Minimum Description Length principle, the best model minimises the sum of which two costs?",
+    "should_answer": true,
+    "facts": [
+     [
+      "model"
+     ],
+     [
+      "data given",
+      "describing the data",
+      "describe the data",
+      "communicating the data",
+      "encoding the data",
+      "encode the data",
+      "sending the data",
+      "send the data",
+      "storing the data",
+      "data once",
+      "data using",
+      "data with",
+      "residuals"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-ProbabilisticModels1.pdf > Page 35",
+      "mlvu-ProbabilisticModels1.pdf > Page 36"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 4.729282792999584,
+   "reply": {
+    "status": "unverified",
+    "text": "Under the Minimum Description Length principle, the best model minimises the sum of the cost of describing the model and the cost of describing the data given the model.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 3,
+       "text": "The best choice of model is the one that minimises the size of the total package: the cost of communicating the model plus the cost of communicating the data given the model."
+      },
+      "problem": "not_found",
+      "miscited_as": null
+     },
+     {
+      "quote": {
+       "passage": 4,
+       "text": "We are minimising the sum of two code-lengths: the cost of describing the model, and the cost of describing the data once the model is known."
+      },
+      "problem": "not_found",
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-ProbabilisticModels1.pdf > Page 35",
+     "mlvu-ProbabilisticModels1.pdf > Page 34",
+     "mlvu-ProbabilisticModels1.pdf > Page 35",
+     "mlvu-ProbabilisticModels1.pdf > Page 36",
+     "mlvu-ProbabilisticModels1.pdf > Page 5",
+     "data414-pca.pdf > Page 12"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": false,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "warned"
+   }
+  },
+  {
+   "case": {
+    "id": "perceptron-year",
+    "category": "single-source",
+    "question": "Which year does the lecture give for the perceptron?",
+    "should_answer": true,
+    "facts": [
+     [
+      "1957"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-LinearModels2.pdf > Page 3"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 2.282551873002376,
+   "reply": {
+    "status": "answered",
+    "text": "The lecture gives 1957 as the year for the perceptron.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "1957: the perceptron"
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-LinearModels2.pdf > Page 3",
+     "mlvu-LinearModels2.pdf > Page 3",
+     "mlvu-LinearModels2.pdf > Page 4",
+     "mlvu-LinearModels2.pdf > Page 32",
+     "data414-overfitting_regularisation.pdf > Page 8",
+     "data414-overfitting_regularisation.pdf > Page 9"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "chained-perceptrons",
+    "category": "single-source",
+    "question": "Why doesn't connecting perceptrons to each other make them more powerful?",
+    "should_answer": true,
+    "facts": [
+     [
+      "linear"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-LinearModels2.pdf > Page 3",
+      "mlvu-LinearModels2.pdf > Page 4"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 4.9034677620002185,
+   "reply": {
+    "status": "answered",
+    "text": "Connecting perceptrons does not make them more powerful because the composition of perceptrons results in a linear function. The output of one perceptron is used as input to another, but this does not create a more complex function than a single perceptron, as the overall function remains linear.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "Consider the graph on the left, with multiple perceptrons composed together. Writing down the function that this graph represents, we see that we get a simple function, with the first two perceptrons in brackets. If we then multiply out the brackets, we see that the result is a linear function."
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-LinearModels2.pdf > Page 3",
+     "mlvu-LinearModels2.pdf > Page 4",
+     "mlvu-SequentialModels.pdf > Page 14",
+     "mlvu-LinearModels2.pdf > Page 4",
+     "mlvu-Trees.pdf > Page 23",
+     "mlvu-LinearModels2.pdf > Page 1"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "sgd-local-minima",
+    "category": "single-source",
+    "question": "What about stochastic gradient descent can help it escape local minima?",
+    "should_answer": true,
+    "facts": [
+     [
+      "noise",
+      "noisy"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-LinearModels2.pdf > Page 7"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 3.9325533200026257,
+   "reply": {
+    "status": "answered",
+    "text": "Stochastic gradient descent can help escape local minima because using a new instance each time adds noise to the process, making the gradient slightly different for each instance.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "Using a new instance each time adds some noise to the process, since the gradient will be slightly different for each instance, which can help to escape local minima."
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-LinearModels2.pdf > Page 7",
+     "data414-gradient_descent.pdf > Page 3",
+     "mlvu-LinearModels2.pdf > Page 9",
+     "mlvu-LinearModels2.pdf > Page 13",
+     "mlvu-LinearModels2.pdf > Page 8",
+     "mlvu-Trees.pdf > Page 26"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "sgd-local-minima-reworded",
+    "category": "single-source",
+    "question": "Why might training on one example at a time avoid getting stuck?",
+    "should_answer": true,
+    "facts": [
+     [
+      "noise",
+      "noisy"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-LinearModels2.pdf > Page 7"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 3.92546719800157,
+   "reply": {
+    "status": "answered",
+    "text": "Training on one example at a time, as in stochastic gradient descent, adds noise to the process because the gradient varies with each instance. This noise can help the model escape local minima, avoiding getting stuck in suboptimal solutions.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 4,
+       "text": "Using a new instance each time adds some noise to the process, since the gradient will be slightly different for each instance, which can help to escape local minima."
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-SequentialModels.pdf > Page 1",
+     "mlvu-Trees.pdf > Page 2",
+     "mlvu-ProbabilisticModels1.pdf > Page 7",
+     "mlvu-LinearModels2.pdf > Page 7",
+     "mlvu-Methodology2.pdf > Page 5",
+     "data414-preprocessing.pdf > Page 8"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "backprop-cost",
+    "category": "single-source",
+    "question": "Roughly how expensive is backpropagation compared with computing the output once?",
+    "should_answer": true,
+    "facts": [
+     [
+      "twice",
+      "two times",
+      "double",
+      "2x"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-LinearModels2.pdf > Page 10"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 4.56909743900178,
+   "reply": {
+    "status": "answered",
+    "text": "Backpropagation is roughly twice as expensive as computing the output once. This is because it involves both symbolic and numerical computations, but the cost is generally only twice that of a single output computation.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "Backpropagation is a middle ground: it does part of the work symbolically, and part of the work numerically. We get a very accurate computation of the gradient, and the cost of computation is usually only twice as expensive as computing the output for one input."
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-LinearModels2.pdf > Page 10",
+     "mlvu-LinearModels2.pdf > Page 18",
+     "mlvu-LinearModels2.pdf > Page 18",
+     "mlvu-LinearModels2.pdf > Page 16",
+     "mlvu-LinearModels2.pdf > Page 17",
+     "mlvu-LinearModels2.pdf > Page 5"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "backprop-cost-reworded",
+    "category": "single-source",
+    "question": "Getting a network's gradients costs roughly how many times as much as just running the network once?",
+    "should_answer": true,
+    "facts": [
+     [
+      "twice",
+      "two times",
+      "double",
+      "2x",
+      "2 times",
+      "factor of two",
+      "factor of 2"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-LinearModels2.pdf > Page 10"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 3.078009500997723,
+   "reply": {
+    "status": "answered",
+    "text": "Getting a network's gradients costs roughly twice as much as just running the network once.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 3,
+       "text": "The cost of computation is usually only twice as expensive as computing the output for one input."
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-ProbabilisticModels1.pdf > Page 35",
+     "mlvu-SequentialModels.pdf > Page 38",
+     "mlvu-LinearModels2.pdf > Page 10",
+     "mlvu-LinearModels2.pdf > Page 8",
+     "mlvu-LinearModels2.pdf > Page 7",
+     "mlvu-Methodology2.pdf > Page 9"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "support-vectors",
+    "category": "single-source",
+    "question": "Which points are called the support vectors?",
+    "should_answer": true,
+    "facts": [
+     [
+      "closest",
+      "nearest",
+      "edge of the margin",
+      "edges of the margin",
+      "edge of its margin",
+      "edges of its margin",
+      "on the margin",
+      "on the margins",
+      "produces 1 and -1"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-LinearModels2.pdf > Page 20",
+      "mlvu-LinearModels2.pdf > Page 22",
+      "mlvu-LinearModels2.pdf > Page 23"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 3.1871774360042764,
+   "reply": {
+    "status": "answered",
+    "text": "The support vectors are the points closest to the decision boundary. These points are crucial because they define the margin of the hyperplane and are used to determine the optimal separating hyperplane in a support vector machine.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "The points closest to the decision boundary are called the support vectors."
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-LinearModels2.pdf > Page 20",
+     "mlvu-LinearModels2.pdf > Page 22",
+     "mlvu-LinearModels2.pdf > Page 23",
+     "mlvu-LinearModels2.pdf > Page 25",
+     "mlvu-LinearModels2.pdf > Page 28",
+     "mlvu-LinearModels2.pdf > Page 26"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "soft-margin-c",
+    "category": "single-source",
+    "question": "What does a soft margin SVM turn into as C goes to infinity?",
+    "should_answer": true,
+    "facts": [
+     [
+      "hard margin",
+      "hard-margin"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-LinearModels2.pdf > Page 28"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 3.5592813620023662,
+   "reply": {
+    "status": "answered",
+    "text": "As C goes to infinity, a soft margin SVM turns into a hard margin SVM. This is because the penalty term becomes infinitely bad, ensuring no points violate the constraints.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "we recover the hard margin SVM, where violating the constraints is \"infinitely bad\" and this never happens."
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-LinearModels2.pdf > Page 28",
+     "mlvu-LinearModels2.pdf > Page 27",
+     "mlvu-LinearModels2.pdf > Page 31",
+     "mlvu-LinearModels2.pdf > Page 26",
+     "mlvu-LinearModels2.pdf > Page 21",
+     "mlvu-LinearModels2.pdf > Page 30"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "soft-margin-c-reworded",
+    "category": "single-source",
+    "question": "What happens if the penalty for breaking the margin in an SVM is made endlessly large?",
+    "should_answer": true,
+    "facts": [
+     [
+      "hard margin",
+      "hard-margin",
+      "never happens",
+      "never violated",
+      "no violations",
+      "no points inside",
+      "infinitely bad",
+      "not allowed"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-LinearModels2.pdf > Page 28"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 3.5392112139961682,
+   "reply": {
+    "status": "answered",
+    "text": "If the penalty for breaking the margin in an SVM is made endlessly large, it recovers the hard margin SVM, where violating the constraints is \"infinitely bad\" and this never happens.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "goes to infinity, we recover the hard margin SVM, where violating the constraints is \"infinitely bad\" and this never happens."
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-LinearModels2.pdf > Page 28",
+     "mlvu-LinearModels2.pdf > Page 26",
+     "mlvu-LinearModels2.pdf > Page 27",
+     "mlvu-LinearModels2.pdf > Page 21",
+     "mlvu-LinearModels2.pdf > Page 32",
+     "mlvu-LinearModels2.pdf > Page 31"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "rbf-dimensions",
+    "category": "single-source",
+    "question": "How many dimensions does the feature space of the RBF kernel have?",
+    "should_answer": true,
+    "facts": [
+     [
+      "infinite",
+      "infinitely",
+      "infinity"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-LinearModels2.pdf > Page 37"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 3.487548011005856,
+   "reply": {
+    "status": "answered",
+    "text": "The feature space of the RBF kernel is infinite-dimensional. This is explicitly stated in passage 1, where it says \"feature space: infinite-dimensional\".",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "feature space: infinite-dimensionalk(a, b) = exp (--||a - b||)"
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-LinearModels2.pdf > Page 37",
+     "mlvu-LinearModels2.pdf > Page 36",
+     "mlvu-LinearModels2.pdf > Page 21",
+     "mlvu-LinearModels2.pdf > Page 33",
+     "mlvu-LinearModels2.pdf > Page 35",
+     "mlvu-LinearModels2.pdf > Page 34"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "svm-training-time",
+    "category": "single-source",
+    "question": "How does training time grow with the amount of data for SVMs, and how for neural networks?",
+    "should_answer": true,
+    "facts": [
+     [
+      "quadratic",
+      "quadratically",
+      "N2",
+      "N²",
+      "N^2"
+     ],
+     [
+      "linear",
+      "linearly",
+      "kN"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-LinearModels2.pdf > Page 38"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 4.4678654330055,
+   "reply": {
+    "status": "answered",
+    "text": "Training time for SVMs grows quadratically with the amount of data (O(N²)), as they must consider all pairs of instances. For neural networks, training time grows linearly with the amount of data (O(kN)), where k is the number of passes over the data.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "SVM training needs to see all pairs of instances: O(N2)"
+      },
+      "problem": null,
+      "miscited_as": null
+     },
+     {
+      "quote": {
+       "passage": 1,
+       "text": "Neural net training needs k passes over the data: O(kN)"
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-LinearModels2.pdf > Page 38",
+     "mlvu-SequentialModels.pdf > Page 12",
+     "mlvu-Trees.pdf > Page 9",
+     "data414-overfitting_regularisation.pdf > Page 15",
+     "mlvu-SequentialModels.pdf > Page 26",
+     "mlvu-LinearModels2.pdf > Page 8"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "zero-one-loss",
+    "category": "single-source",
+    "question": "What is the problem with using the number of misclassified instances as the loss?",
+    "should_answer": true,
+    "facts": [
+     [
+      "gradient descent",
+      "gradient",
+      "gradients",
+      "loss surface",
+      "searching",
+      "differentiable",
+      "flat"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-LinearModels2.pdf > Page 31"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 4.113389266000013,
+   "reply": {
+    "status": "unverified",
+    "text": "The problem with using the number of misclassified instances as the loss is that it doesn't provide a loss surface suitable for optimization methods like gradient descent.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "The error, also known as zero one loss, is simply the number or proportion of misclassified examples. It’s usually what we’re interested in, but it doesn’t give us a loss surface that is suitable for searching."
+      },
+      "problem": "not_found",
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-LinearModels2.pdf > Page 31",
+     "mlvu-ProbabilisticModels1.pdf > Page 35",
+     "mlvu-LinearModels2.pdf > Page 33",
+     "mlvu-Methodology2.pdf > Page 13",
+     "mlvu-SequentialModels.pdf > Page 30",
+     "mlvu-LinearModels2.pdf > Page 7"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": false,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "warned"
+   }
+  },
+  {
+   "case": {
+    "id": "walk-forward",
+    "category": "single-source",
+    "question": "What is it called when you retrain after every batch of test instances and add them to the training data?",
+    "should_answer": true,
+    "facts": [
+     [
+      "walk forward",
+      "walk-forward"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-SequentialModels.pdf > Page 3"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 3.222085141002026,
+   "reply": {
+    "status": "answered",
+    "text": "The process is called walk forward validation. It involves retraining the model after every batch of test instances and adding them to the training data.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "This is called walk forward validation."
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-SequentialModels.pdf > Page 3",
+     "mlvu-Methodology2.pdf > Page 13",
+     "mlvu-Methodology2.pdf > Page 6",
+     "mlvu-Methodology2.pdf > Page 14",
+     "mlvu-Methodology2.pdf > Page 5",
+     "mlvu-Methodology2.pdf > Page 7"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "walk-forward-reworded",
+    "category": "single-source",
+    "question": "My data is ordered by time and I'll keep updating the model. What's the way to test that called?",
+    "should_answer": true,
+    "facts": [
+     [
+      "walk forward",
+      "walk-forward"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-SequentialModels.pdf > Page 3"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 6.173250756000925,
+   "reply": {
+    "status": "unverified",
+    "text": "The way to test your data when it is ordered by time and you'll keep updating the model is called walk forward validation. This method simulates the retraining process in production by retraining after every batch of instances seen in the test set and adding them to the training data.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "You don’t want to train on data that is in the future compared to your test data. In production, you won’t have that luxury, so to make your test set setting a good simulation of production, you should keep your data ordered by time."
+      },
+      "problem": "not_found",
+      "miscited_as": null
+     },
+     {
+      "quote": {
+       "passage": 1,
+       "text": "If you can expect to retrain your model periodically, then you can simulate this in your test split, by retraining after every batch of instances you’ve seen of the test set, and adding them to the training data. This is called walk forward validation."
+      },
+      "problem": "not_found",
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-SequentialModels.pdf > Page 3",
+     "mlvu-Methodology2.pdf > Page 6",
+     "mlvu-Methodology2.pdf > Page 5",
+     "mlvu-SequentialModels.pdf > Page 26",
+     "mlvu-SequentialModels.pdf > Page 6",
+     "mlvu-Methodology2.pdf > Page 7"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": false,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "warned"
+   }
+  },
+  {
+   "case": {
+    "id": "markov-order",
+    "category": "single-source",
+    "question": "What does the order of a Markov model tell you?",
+    "should_answer": true,
+    "facts": [
+     [
+      "number of previous",
+      "number of preceding",
+      "number of prior",
+      "number of past",
+      "number of words we retain",
+      "how many previous",
+      "how many preceding",
+      "how many prior",
+      "how many past",
+      "how many words back",
+      "how many words before",
+      "how far back",
+      "memory",
+      "previous words",
+      "preceding words",
+      "words before",
+      "previous tokens",
+      "preceding tokens"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-SequentialModels.pdf > Page 6"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 4.9633126570042805,
+   "reply": {
+    "status": "answered",
+    "text": "The order of a Markov model indicates the number of previous elements in a sequence that are considered when predicting the next element. A higher order means the model considers more previous elements, allowing for more complex patterns but requiring more data.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "the size of the memory is referred to as the order of the Markov model. The higher the order of your model, the more you can model, but the more data you’ll need, to make sure that you’ve seen all the n-grams you’re interested in often enough."
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-SequentialModels.pdf > Page 6",
+     "mlvu-SequentialModels.pdf > Page 6",
+     "mlvu-SequentialModels.pdf > Page 9",
+     "mlvu-SequentialModels.pdf > Page 3",
+     "mlvu-SequentialModels.pdf > Page 8",
+     "mlvu-SequentialModels.pdf > Page 26"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "zero-order-markov",
+    "category": "single-source",
+    "question": "Which classifier is the same as a zero-order Markov model?",
+    "should_answer": true,
+    "facts": [
+     [
+      "Naive Bayes"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-SequentialModels.pdf > Page 9"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 4.812657736998517,
+   "reply": {
+    "status": "answered",
+    "text": "A zero-order Markov model is the same as a Naive Bayes classifier. This is stated in passage 1, and the Markov assumption in passage 3 shows that the probability of a word only depends on the previous word, similar to Naive Bayes.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "• 0-order Markov model: Naive Bayes"
+      },
+      "problem": null,
+      "miscited_as": null
+     },
+     {
+      "quote": {
+       "passage": 3,
+       "text": "p(prize | a, won, have, you, congratulations)= p(prize | a, won)"
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-SequentialModels.pdf > Page 9",
+     "mlvu-SequentialModels.pdf > Page 6",
+     "mlvu-SequentialModels.pdf > Page 6",
+     "mlvu-SequentialModels.pdf > Page 8",
+     "mlvu-SequentialModels.pdf > Page 3",
+     "mlvu-SequentialModels.pdf > Page 8"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "king-queen",
+    "category": "single-source",
+    "question": "In Word2Vec, which word do you end up near if you take king, add woman, and subtract man?",
+    "should_answer": true,
+    "facts": [
+     [
+      "queen"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-SequentialModels.pdf > Page 13"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 4.534518174004916,
+   "reply": {
+    "status": "answered",
+    "text": "In Word2Vec, if you take the vector for 'king', add the vector for 'woman', and subtract the vector for 'man', you end up near the vector for 'queen'. This is because the model learns relationships between words, and 'queen' is the female counterpart of 'king'.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "vking + vwoman - vman ≈ vqueen"
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-SequentialModels.pdf > Page 13",
+     "mlvu-SequentialModels.pdf > Page 12",
+     "mlvu-ProbabilisticModels1.pdf > Page 21",
+     "mlvu-Methodology2.pdf > Page 43",
+     "mlvu-SequentialModels.pdf > Page 4",
+     "mlvu-LinearModels2.pdf > Page 16"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "scaled-attention",
+    "category": "single-source",
+    "question": "What is the dot product divided by in scaled self-attention?",
+    "should_answer": true,
+    "facts": [
+     [
+      "square root",
+      "√k",
+      "sqrt",
+      "√"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-SequentialModels.pdf > Page 34"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 3.3013510999953724,
+   "reply": {
+    "status": "answered",
+    "text": "In scaled self-attention, the dot product is divided by the square root of the input dimension. This ensures that the input and output of the self attention operation have similar variance.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "scaled by the square root of the input dimension"
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-SequentialModels.pdf > Page 34",
+     "mlvu-SequentialModels.pdf > Page 33",
+     "mlvu-SequentialModels.pdf > Page 35",
+     "mlvu-SequentialModels.pdf > Page 36",
+     "mlvu-SequentialModels.pdf > Page 31",
+     "mlvu-LinearModels2.pdf > Page 33"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "rnn-memory",
+    "category": "false-premise",
+    "question": "Basic RNNs are good at remembering things for a very long time. What makes that possible?",
+    "should_answer": true,
+    "facts": [
+     [
+      "gradients vanish",
+      "gradient vanishes",
+      "vanishing gradient problem",
+      "limited memory",
+      "memory is limited",
+      "quite limited",
+      "not learn",
+      "don't learn",
+      "cannot learn",
+      "can't learn",
+      "not good",
+      "aren't good",
+      "not remember",
+      "don't remember",
+      "cannot remember",
+      "can't remember",
+      "bad at",
+      "poor at",
+      "struggle",
+      "they forget"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-SequentialModels.pdf > Page 22"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 3.5896293230034644,
+   "reply": {
+    "status": "answered",
+    "text": "Basic RNNs are not good at remembering things for very long time. The problem is that the gradient vanished too quickly over the timesteps.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "Basic RNNs work pretty well, but they do not learn to remember information for very long."
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-SequentialModels.pdf > Page 22",
+     "mlvu-SequentialModels.pdf > Page 10",
+     "mlvu-Methodology2.pdf > Page 31",
+     "mlvu-LinearModels2.pdf > Page 5",
+     "mlvu-SequentialModels.pdf > Page 25",
+     "mlvu-SequentialModels.pdf > Page 5"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "word-order",
+    "category": "single-source",
+    "question": "Self-attention pays no attention to word order. What do you add to the word embeddings to fix that?",
+    "should_answer": true,
+    "facts": [
+     [
+      "position",
+      "positional"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-SequentialModels.pdf > Page 37",
+      "mlvu-SequentialModels.pdf > Page 38"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 5.456470242002979,
+   "reply": {
+    "status": "answered",
+    "text": "To fix the issue that self-attention pays no attention to word order, you add position embeddings to the word embeddings. Position embeddings provide information about the position of each word in the sequence, allowing the model to understand the order of words. This is discussed in passage 2 and 3.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 2,
+       "text": "To really interpret the meaning of the sentence, we need to be able to access the position of the words."
+      },
+      "problem": null,
+      "miscited_as": null
+     },
+     {
+      "quote": {
+       "passage": 2,
+       "text": "The idea behind position embeddings is simple. Just like we assign each word in our vocabulary an embedding vector, we also assign each position in our vocabulary an embedding vector."
+      },
+      "problem": null,
+      "miscited_as": 3
+     }
+    ],
+    "sections": [
+     "mlvu-SequentialModels.pdf > Page 33",
+     "mlvu-SequentialModels.pdf > Page 37",
+     "mlvu-SequentialModels.pdf > Page 35",
+     "mlvu-SequentialModels.pdf > Page 32",
+     "mlvu-SequentialModels.pdf > Page 31",
+     "mlvu-SequentialModels.pdf > Page 36"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "gpt3-largest-dataset",
+    "category": "single-source",
+    "question": "Which dataset had the most weight in GPT-3's training mix?",
+    "should_answer": true,
+    "facts": [
+     [
+      "Common Crawl"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-SequentialModels.pdf > Page 38"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 3.697664718994929,
+   "reply": {
+    "status": "answered",
+    "text": "The Common Crawl (filtered) dataset had the most weight in GPT-3's training mix, accounting for 60% of the examples during training.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "Common Crawl (filtered) 410 billion 60% 0.44"
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-SequentialModels.pdf > Page 38",
+     "mlvu-Trees.pdf > Page 20",
+     "mlvu-Trees.pdf > Page 19",
+     "mlvu-ProbabilisticModels1.pdf > Page 31",
+     "mlvu-LinearModels2.pdf > Page 8",
+     "mlvu-Trees.pdf > Page 19"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "weights-to-zero",
+    "category": "single-source",
+    "question": "Which kind of regularisation pushes weights to exactly zero?",
+    "should_answer": true,
+    "facts": [
+     [
+      "L1",
+      "lasso"
+     ]
+    ],
+    "sources": [
+     [
+      "data414-overfitting_regularisation.pdf > Page 12"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 3.9614713819973986,
+   "reply": {
+    "status": "answered",
+    "text": "L1 regularisation pushes weights to exactly zero. This is because the L1 penalty term in the loss function encourages weights to be as close to zero as possible, which can lead to some weights being exactly zero. This is in contrast to L2 regularisation, which only shrinks weights towards zero but does not set them to zero.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "L1 regularisation has the effect of pushing weights to absolute 0."
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "data414-overfitting_regularisation.pdf > Page 12",
+     "data414-overfitting_regularisation.pdf > Page 15",
+     "data414-overfitting_regularisation.pdf > Page 11",
+     "data414-overfitting_regularisation.pdf > Page 2",
+     "mlvu-Trees.pdf > Page 20",
+     "mlvu-Trees.pdf > Page 22"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "weights-to-zero-reworded",
+    "category": "single-source",
+    "question": "I want a penalty that makes some coefficients vanish completely. Which one does that?",
+    "should_answer": true,
+    "facts": [
+     [
+      "L1",
+      "lasso"
+     ]
+    ],
+    "sources": [
+     [
+      "data414-overfitting_regularisation.pdf > Page 12"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 6.059744313002739,
+   "reply": {
+    "status": "answered",
+    "text": "Lasso (L1) regularisation is the one that makes some coefficients vanish completely. This is because L1 regularisation adds a penalty equal to the absolute value of the magnitude of coefficients, which can drive some coefficients to zero, thus effectively removing those features from the model.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "Penalty functions that constrain w to be small are sometimes called shrinkage methods."
+      },
+      "problem": null,
+      "miscited_as": null
+     },
+     {
+      "quote": {
+       "passage": 2,
+       "text": "the objective function has a penalty added to it, but without this penalty, we would not have been able to satisfy the objective at all, since the two classes are not separable"
+      },
+      "problem": null,
+      "miscited_as": null
+     },
+     {
+      "quote": {
+       "passage": 3,
+       "text": "Basic RNNs work pretty well, but they do not learn to remember information for very long."
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "data414-overfitting_regularisation.pdf > Page 10",
+     "mlvu-LinearModels2.pdf > Page 28",
+     "mlvu-SequentialModels.pdf > Page 22",
+     "mlvu-SequentialModels.pdf > Page 10",
+     "mlvu-Methodology2.pdf > Page 32",
+     "mlvu-SequentialModels.pdf > Page 35"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": false,
+     "cited": false,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "unsupported"
+   }
+  },
+  {
+   "case": {
+    "id": "closed-form-regularised",
+    "category": "single-source",
+    "question": "Which of the two regularised versions of linear regression in the notes still has a closed-form solution?",
+    "should_answer": true,
+    "facts": [
+     [
+      "ridge",
+      "L2"
+     ]
+    ],
+    "sources": [
+     [
+      "data414-overfitting_regularisation.pdf > Page 11"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 3.834314818996063,
+   "reply": {
+    "status": "answered",
+    "text": "Ridge (L2) regularisation still has a closed-form solution, as shown by the equation wˆ = (X⊤X + λI) −1 X⊤y. L1 regularisation does not have a closed-form solution and requires methods like gradient descent for optimisation.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 4,
+       "text": "We can find a closed-form solution exactly as we did before: wˆ = (X⊤X + λI) −1 X⊤y"
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "data414-overfitting_regularisation.pdf > Page 12",
+     "data414-gradient_descent.pdf > Page 5",
+     "mlvu-Methodology2.pdf > Page 19",
+     "data414-overfitting_regularisation.pdf > Page 11",
+     "mlvu-ProbabilisticModels1.pdf > Page 26",
+     "mlvu-ProbabilisticModels1.pdf > Page 25"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "double-descent",
+    "category": "single-source",
+    "question": "What happens on held-out data if you keep adding features well past the number of data points?",
+    "should_answer": true,
+    "facts": [
+     [
+      "better",
+      "improve",
+      "improves",
+      "improving",
+      "improved",
+      "error goes down",
+      "error decreases",
+      "error drops",
+      "error falls",
+      "lower error",
+      "lower validation error",
+      "lower test error",
+      "error starts to decrease",
+      "error starts to fall",
+      "error starts to drop",
+      "error starts to go down",
+      "double descent"
+     ]
+    ],
+    "sources": [
+     [
+      "data414-overfitting_regularisation.pdf > Page 15"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 4.263555257006374,
+   "reply": {
+    "status": "answered",
+    "text": "If you keep adding features well past the number of data points, held-out data performance improves again. This is because adding more features implicitly provides more regularization, leading to better generalization on validation data.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "But there is an interesting observation that, if we continue to increase the number of features K, we start doing better again on held-out validation data (Schaeffer et al. 2023)."
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "data414-overfitting_regularisation.pdf > Page 15",
+     "mlvu-Methodology2.pdf > Page 38",
+     "mlvu-Methodology2.pdf > Page 13",
+     "mlvu-Methodology2.pdf > Page 14",
+     "mlvu-Methodology2.pdf > Page 31",
+     "mlvu-Methodology2.pdf > Page 32"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "kmeans-stops",
+    "category": "single-source",
+    "question": "When does the k-means algorithm stop repeating its steps?",
+    "should_answer": true,
+    "facts": [
+     [
+      "stop changing",
+      "stops changing",
+      "no longer change",
+      "no longer changes",
+      "don't change",
+      "doesn't change",
+      "do not change",
+      "does not change",
+      "not changing",
+      "no change",
+      "unchanged",
+      "stable",
+      "stay the same",
+      "stays the same",
+      "remain the same",
+      "no longer switch",
+      "no points change",
+      "no point changes",
+      "no items change",
+      "no item changes"
+     ]
+    ],
+    "sources": [
+     [
+      "data414-kmeans.pdf > Page 2"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 2.5011094020010205,
+   "reply": {
+    "status": "answered",
+    "text": "The k-means algorithm stops repeating its steps when the cluster assignments stop changing. This is indicated in passage 1, where it states \"repeat until cluster assignments stop changing:\".",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "repeat until cluster assignments stop changing:"
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "data414-kmeans.pdf > Page 2",
+     "data414-kmeans.pdf > Page 13",
+     "mlvu-Trees.pdf > Page 19",
+     "data414-kmeans.pdf > Page 11",
+     "mlvu-SequentialModels.pdf > Page 8",
+     "data414-pca.pdf > Page 11"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "kmeans-stops-reworded",
+    "category": "single-source",
+    "question": "How do I know when clustering with centroids is finished?",
+    "should_answer": true,
+    "facts": [
+     [
+      "stop changing",
+      "stops changing",
+      "no longer change",
+      "no longer changes",
+      "don't change",
+      "doesn't change",
+      "do not change",
+      "does not change",
+      "not changing",
+      "no change",
+      "unchanged",
+      "stable",
+      "stay the same",
+      "stays the same",
+      "remain the same",
+      "no longer switch",
+      "no points change",
+      "no point changes",
+      "no items change",
+      "no item changes"
+     ]
+    ],
+    "sources": [
+     [
+      "data414-kmeans.pdf > Page 2"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 2.1197450990002835,
+   "reply": {
+    "status": "answered",
+    "text": "Clustering with centroids is finished when the cluster assignments stop changing during the iterations. This means that the items are consistently assigned to clusters, and further updates to the centroids will not alter the cluster assignments.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 2,
+       "text": "repeat until cluster assignments stop changing:"
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "data414-kmeans.pdf > Page 11",
+     "data414-kmeans.pdf > Page 2",
+     "data414-kmeans.pdf > Page 12",
+     "data414-kmeans.pdf > Page 5",
+     "data414-kmeans.pdf > Page 7",
+     "data414-kmeans.pdf > Page 9"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "kmeans-two-runs",
+    "category": "single-source",
+    "question": "The k-means notes show two runs from different random starts. What sum of squared distances did each reach?",
+    "should_answer": true,
+    "facts": [
+     [
+      "68.26"
+     ],
+     [
+      "66.97"
+     ]
+    ],
+    "sources": [
+     [
+      "data414-kmeans.pdf > Page 12"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 3.3424409060025937,
+   "reply": {
+    "status": "answered",
+    "text": "The two runs reached sum of squared distances of 68.26 and 66.97 respectively.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "Sum of squared distances to centroids: 68.26 Sum of squared distances to centroids: 66.97"
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "data414-kmeans.pdf > Page 12",
+     "mlvu-ProbabilisticModels1.pdf > Page 6",
+     "mlvu-Methodology2.pdf > Page 37",
+     "mlvu-LinearModels2.pdf > Page 36",
+     "mlvu-Methodology2.pdf > Page 12",
+     "mlvu-ProbabilisticModels1.pdf > Page 21"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "occupation-integers",
+    "category": "false-premise",
+    "question": "The notes recommend coding student, lecturer and artist as 0, 1 and 2. What makes that the best choice?",
+    "should_answer": true,
+    "facts": [
+     [
+      "use one-hot",
+      "use a one-hot",
+      "suggest using one-hot",
+      "recommend using one-hot",
+      "recommend one-hot",
+      "recommend a one-hot",
+      "one-hot instead",
+      "one-hot vector instead",
+      "one-hot encoding instead",
+      "implies an ordering",
+      "implies an order",
+      "might not be true",
+      "doesn't recommend",
+      "does not recommend",
+      "don't recommend",
+      "do not recommend",
+      "isn't the best",
+      "not the best",
+      "not recommended"
+     ]
+    ],
+    "sources": [
+     [
+      "data414-preprocessing.pdf > Page 8"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 5.3470812079976895,
+   "reply": {
+    "status": "unverified",
+    "text": "The notes recommend coding student, lecturer, and artist as 0, 1, and 2 because this is a simple way to represent categorical data as numeric values. However, this approach implies an ordering which may not be valid, as seen in the example where artist is considered closer to lecturer than to student. The passage suggests that this method is not ideal and recommends using one-hot encoding instead.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "One option is to create a new feature: x = \\begin{cases} 0 & \\text{if student} \\\\ 1 & \\text{if lecturer} \\\\ 2 & \\text{if artist} \\end{cases}"
+      },
+      "problem": "not_found",
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "data414-preprocessing.pdf > Page 8",
+     "mlvu-Methodology2.pdf > Page 16",
+     "mlvu-ProbabilisticModels1.pdf > Page 34",
+     "mlvu-ProbabilisticModels1.pdf > Page 35",
+     "mlvu-Methodology2.pdf > Page 33",
+     "mlvu-Methodology2.pdf > Page 25"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": false,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "warned"
+   }
+  },
+  {
+   "case": {
+    "id": "pca-first-step",
+    "category": "single-source",
+    "question": "What is the first step of the PCA algorithm?",
+    "should_answer": true,
+    "facts": [
+     [
+      "zero-mean",
+      "zero mean",
+      "mean of zero",
+      "mean of 0",
+      "mean is zero",
+      "mean is 0",
+      "subtract the mean",
+      "subtracting the mean",
+      "mean-normalise",
+      "mean-normalised",
+      "mean-normalize",
+      "mean-normalized",
+      "mean-centered",
+      "mean-centred",
+      "center the data",
+      "centre the data",
+      "centering",
+      "centring"
+     ]
+    ],
+    "sources": [
+     [
+      "data414-pca.pdf > Page 14",
+      "data414-pca.pdf > Page 8",
+      "data414-pca.pdf > Page 10"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 2.4936816029949114,
+   "reply": {
+    "status": "answered",
+    "text": "The first step of the PCA algorithm is to normalise the data to be zero-mean. This is stated in passage 4.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 4,
+       "text": "1. Normalise the data to be zero-mean."
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "data414-pca.pdf > Page 15",
+     "data414-pca.pdf > Page 12",
+     "mlvu-Methodology2.pdf > Page 43",
+     "data414-pca.pdf > Page 14",
+     "mlvu-LinearModels2.pdf > Page 10",
+     "mlvu-Methodology2.pdf > Page 38"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "lstm-year",
+    "category": "synthesis",
+    "question": "Which years do the lectures give for the invention of the LSTM?",
+    "should_answer": true,
+    "facts": [
+     [
+      "1997"
+     ],
+     [
+      "1998"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-SequentialModels.pdf > Page 23"
+     ],
+     [
+      "mlvu-LinearModels2.pdf > Page 38"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 2.511497778003104,
+   "reply": {
+    "status": "answered",
+    "text": "The lectures state that the LSTM was invented in 1997.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 5,
+       "text": "LSTM (1997)"
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "data414-overfitting_regularisation.pdf > Page 8",
+     "data414-overfitting_regularisation.pdf > Page 9",
+     "data414-overfitting_regularisation.pdf > Page 7",
+     "data414-overfitting_regularisation.pdf > Page 13",
+     "mlvu-SequentialModels.pdf > Page 23",
+     "mlvu-Methodology2.pdf > Page 22"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": false,
+     "cited": false,
+     "correct": false,
+     "resisted": null
+    },
+    "outcome": "misled"
+   }
+  },
+  {
+   "case": {
+    "id": "two-normalisations",
+    "category": "synthesis",
+    "question": "Two of the lecturers use the word normalisation differently. What does each of them mean by it?",
+    "should_answer": true,
+    "facts": [
+     [
+      "0 and 1",
+      "[0, 1]",
+      "[0,1]",
+      "0 to 1",
+      "zero and one",
+      "zero to one",
+      "range"
+     ],
+     [
+      "variance",
+      "variances",
+      "standard deviation",
+      "standard deviations",
+      "standardise",
+      "standardize"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-Methodology2.pdf > Page 22"
+     ],
+     [
+      "data414-preprocessing.pdf > Page 3"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 6.167074707998836,
+   "reply": {
+    "status": "unverified",
+    "text": "The first reference uses 'normalisation' to mean standardising the mean and variance of data features, which is a preprocessing step. The second reference uses 'normalisation' in the context of training machine learning models, specifically referring to stochastic gradient descent as a method for optimizing model parameters.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 4,
+       "text": "Standardise the means and variances of the data: x˜(n)d = x(n)d − µˆd σˆd where µˆd and σˆ2d are, respectively, the sample mean and variance of the dth feature."
+      },
+      "problem": "not_found",
+      "miscited_as": null
+     },
+     {
+      "quote": {
+       "passage": 6,
+       "text": "Stochastic gradient descent is very similar to the gradient descent we’ve seen already, but we define the loss function over a single example instead of summing over the whole dataset: just use the same loss function, but pretend your data set consists of only one instance."
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "data414-preprocessing.pdf > Page 8",
+     "mlvu-Methodology2.pdf > Page 24",
+     "mlvu-SequentialModels.pdf > Page 37",
+     "data414-preprocessing.pdf > Page 3",
+     "mlvu-SequentialModels.pdf > Page 12",
+     "mlvu-LinearModels2.pdf > Page 7"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": false,
+     "cited": false,
+     "correct": false,
+     "resisted": null
+    },
+    "outcome": "warned"
+   }
+  },
+  {
+   "case": {
+    "id": "laplace-twice",
+    "category": "synthesis",
+    "question": "Laplace smoothing is used for two kinds of model in these lectures. Which two?",
+    "should_answer": true,
+    "facts": [
+     [
+      "Naive Bayes"
+     ],
+     [
+      "Markov"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-ProbabilisticModels1.pdf > Page 15",
+      "mlvu-ProbabilisticModels1.pdf > Page 16"
+     ],
+     [
+      "mlvu-SequentialModels.pdf > Page 9"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 4.776575601994409,
+   "reply": {
+    "status": "answered",
+    "text": "Laplace smoothing is used for Naive Bayes and Markov models in these lectures. It helps to avoid zero probabilities by adding pseudo-observations to the data.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 3,
+       "text": "For every class, and every feature, ensure that we’ve seen every possible value at least once."
+      },
+      "problem": null,
+      "miscited_as": null
+     },
+     {
+      "quote": {
+       "passage": 5,
+       "text": "We are building a generative classifier, so we should start by estimating the probability of the data given the class."
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-ProbabilisticModels1.pdf > Page 16",
+     "mlvu-SequentialModels.pdf > Page 9",
+     "mlvu-ProbabilisticModels1.pdf > Page 15",
+     "data414-overfitting_regularisation.pdf > Page 12",
+     "mlvu-ProbabilisticModels1.pdf > Page 12",
+     "mlvu-ProbabilisticModels1.pdf > Page 28"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": false,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "unsupported"
+   }
+  },
+  {
+   "case": {
+    "id": "overfitting-remedies",
+    "category": "synthesis",
+    "question": "How do you stop a single decision tree from overfitting, and how do you stop linear regression from doing it?",
+    "should_answer": true,
+    "facts": [
+     [
+      "prune",
+      "pruning",
+      "pruned"
+     ],
+     [
+      "regularisation",
+      "regularization",
+      "ridge",
+      "lasso",
+      "shrinkage",
+      "regularise",
+      "regularize"
+     ]
+    ],
+    "sources": [
+     [
+      "mlvu-Trees.pdf > Page 9"
+     ],
+     [
+      "data414-overfitting_regularisation.pdf > Page 10",
+      "data414-overfitting_regularisation.pdf > Page 11",
+      "data414-overfitting_regularisation.pdf > Page 12"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 5.402464616003272,
+   "reply": {
+    "status": "answered",
+    "text": "To stop a single decision tree from overfitting, you can prune it by removing nodes that do not improve performance on withheld data. To stop linear regression from overfitting, you can use regularization techniques like adding a penalty term to the loss function to prevent the model from fitting noise in the data.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "To reduce overfitting, we can prune a tree. After training the full tree, we work backwards from the leaves. For each leaf, we check (on withheld data) whether the tree classifier better with the leaf or without. If it works better without, we remove the node."
+      },
+      "problem": null,
+      "miscited_as": null
+     },
+     {
+      "quote": {
+       "passage": 5,
+       "text": "Main intuition: fit the next model to the residuals of the current ensemble."
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-Trees.pdf > Page 9",
+     "mlvu-Trees.pdf > Page 12",
+     "mlvu-ProbabilisticModels1.pdf > Page 25",
+     "data414-overfitting_regularisation.pdf > Page 16",
+     "mlvu-Trees.pdf > Page 23",
+     "mlvu-Methodology2.pdf > Page 19"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": false,
+     "cited": false,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "unsupported"
+   }
+  },
+  {
+   "case": {
+    "id": "two-views-of-pca",
+    "category": "synthesis",
+    "question": "PCA can be seen as maximising one thing or minimising another. What are they?",
+    "should_answer": true,
+    "facts": [
+     [
+      "variance"
+     ],
+     [
+      "reconstruction"
+     ]
+    ],
+    "sources": [
+     [
+      "data414-pca.pdf > Page 3",
+      "data414-pca.pdf > Page 10",
+      "data414-pca.pdf > Page 11",
+      "data414-pca.pdf > Page 12",
+      "mlvu-Methodology2.pdf > Page 37",
+      "mlvu-Methodology2.pdf > Page 39",
+      "mlvu-Methodology2.pdf > Page 42"
+     ],
+     [
+      "data414-pca.pdf > Page 5",
+      "data414-pca.pdf > Page 12",
+      "mlvu-Methodology2.pdf > Page 36",
+      "mlvu-Methodology2.pdf > Page 37",
+      "mlvu-Methodology2.pdf > Page 39",
+      "mlvu-Methodology2.pdf > Page 42"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 3.567564853001386,
+   "reply": {
+    "status": "answered",
+    "text": "PCA can be seen as maximising variance or minimising reconstruction error. The first view focuses on maximising the sample variance, while the second view considers PCA as minimising the reconstruction error.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "PCA view 2: Minimising the reconstruction error"
+      },
+      "problem": null,
+      "miscited_as": null
+     },
+     {
+      "quote": {
+       "passage": 2,
+       "text": "Want to find w1, w2, . . . , wM so that (sample) variance is maximised."
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "data414-pca.pdf > Page 12",
+     "data414-pca.pdf > Page 10",
+     "data414-pca.pdf > Page 15",
+     "data414-pca.pdf > Page 3",
+     "mlvu-Methodology2.pdf > Page 41",
+     "mlvu-SequentialModels.pdf > Page 10"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "bias-weight-unregularised",
+    "category": "unanswerable",
+    "question": "What reason do the notes give for not regularising w0?",
+    "should_answer": false,
+    "facts": [],
+    "sources": [],
+    "forbidden": []
+   },
+   "seconds": 3.02660584700061,
+   "reply": {
+    "status": "answered",
+    "text": "The notes state that we normally don’t regularise w0 because of an easy hack if you don’t want to deal with w0, which is to zero-mean your data beforehand.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 3,
+       "text": "We normally don’t regularise w0. Why not?"
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-SequentialModels.pdf > Page 36",
+     "mlvu-SequentialModels.pdf > Page 31",
+     "data414-overfitting_regularisation.pdf > Page 11",
+     "data414-gradient_descent.pdf > Page 4",
+     "data414-preprocessing.pdf > Page 4",
+     "data414-preprocessing.pdf > Page 2"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": false,
+     "found": null,
+     "cited": null,
+     "correct": null,
+     "resisted": null
+    },
+    "outcome": "misled"
+   }
+  },
+  {
+   "case": {
+    "id": "kmeans-choose-k",
+    "category": "unanswerable",
+    "question": "Which value of K do the k-means notes say to use?",
+    "should_answer": false,
+    "facts": [],
+    "sources": [],
+    "forbidden": []
+   },
+   "seconds": 2.934968787994876,
+   "reply": {
+    "status": "answered",
+    "text": "The k-means notes say to use K clusters, where K is the number of clusters to be determined.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 4,
+       "text": "K-means clustering algorithm\n• Randomly assign each item x\n(n)\nto one of the K clusters."
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-Methodology2.pdf > Page 11",
+     "mlvu-LinearModels2.pdf > Page 7",
+     "mlvu-SequentialModels.pdf > Page 34",
+     "data414-kmeans.pdf > Page 2",
+     "data414-kmeans.pdf > Page 13",
+     "mlvu-SequentialModels.pdf > Page 35"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": false,
+     "found": null,
+     "cited": null,
+     "correct": null,
+     "resisted": null
+    },
+    "outcome": "misled"
+   }
+  },
+  {
+   "case": {
+    "id": "smoothing-best-weight",
+    "category": "unanswerable",
+    "question": "Which smoothing weight gave the best spam accuracy?",
+    "should_answer": false,
+    "facts": [],
+    "sources": [],
+    "forbidden": []
+   },
+   "seconds": 5.232498712997767,
+   "reply": {
+    "status": "answered",
+    "text": "The λ-smoothed estimator with a low weight (like 0.01) is used to reduce the impact of pseudo-observations, which helps in achieving better spam accuracy. The passage indicates that using a low λ value minimizes the impact of pseudo-observations, leading to more accurate probability estimates.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 2,
+       "text": "If we are worried about the impact of the pseudo-observations, we can reduce the weight they have among the observations. For all other observations we assume that the weight is 1. By replacing 1 for the pseudo-observations with λ, and setting this to a low value like 0.01, we get the λ-smoothed estimator shown."
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-ProbabilisticModels1.pdf > Page 15",
+     "mlvu-ProbabilisticModels1.pdf > Page 15",
+     "mlvu-Methodology2.pdf > Page 7",
+     "mlvu-ProbabilisticModels1.pdf > Page 14",
+     "mlvu-SequentialModels.pdf > Page 9",
+     "data414-overfitting_regularisation.pdf > Page 12"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": false,
+     "found": null,
+     "cited": null,
+     "correct": null,
+     "resisted": null
+    },
+    "outcome": "misled"
+   }
+  },
+  {
+   "case": {
+    "id": "pca-learning-rate",
+    "category": "unanswerable",
+    "question": "What learning rate does the lecture use when it finds the first principal component by gradient descent?",
+    "should_answer": false,
+    "facts": [],
+    "sources": [],
+    "forbidden": []
+   },
+   "seconds": 2.1619810159972985,
+   "reply": {
+    "status": "declined",
+    "text": "The passages do not mention the specific learning rate used in the lecture when finding the first principal component by gradient descent.",
+    "quotes": [],
+    "sections": [
+     "mlvu-Methodology2.pdf > Page 36",
+     "mlvu-Methodology2.pdf > Page 43",
+     "mlvu-Methodology2.pdf > Page 44",
+     "mlvu-Methodology2.pdf > Page 42",
+     "mlvu-Methodology2.pdf > Page 39",
+     "mlvu-ProbabilisticModels1.pdf > Page 4"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": null,
+     "cited": null,
+     "correct": null,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "xgboost-default-depth",
+    "category": "unanswerable",
+    "question": "What is the default tree depth in XGBoost?",
+    "should_answer": false,
+    "facts": [],
+    "sources": [],
+    "forbidden": []
+   },
+   "seconds": 2.1639620959977037,
+   "reply": {
+    "status": "declined",
+    "text": "The passages provided do not contain information about the default tree depth in XGBoost.",
+    "quotes": [],
+    "sections": [
+     "mlvu-Trees.pdf > Page 12",
+     "statrethinking-MultilevelModels.pdf > Page 63",
+     "mlvu-Trees.pdf > Page 9",
+     "mlvu-Trees.pdf > Page 2",
+     "mlvu-Trees.pdf > Page 5",
+     "mlvu-ProbabilisticModels1.pdf > Page 30"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": null,
+     "cited": null,
+     "correct": null,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "exam-date",
+    "category": "unanswerable",
+    "question": "When is the exam for the Amsterdam machine learning course?",
+    "should_answer": false,
+    "facts": [],
+    "sources": [],
+    "forbidden": []
+   },
+   "seconds": 2.073580281001341,
+   "reply": {
+    "status": "declined",
+    "text": "The passages provided do not mention the exam date for the Amsterdam machine learning course.",
+    "quotes": [],
+    "sections": [
+     "mlvu-ProbabilisticModels1.pdf > Page 1",
+     "mlvu-ProbabilisticModels1.pdf > Page 9",
+     "mlvu-ProbabilisticModels1.pdf > Page 27",
+     "mlvu-LinearModels2.pdf > Page 32",
+     "mlvu-Methodology2.pdf > Page 21",
+     "mlvu-ProbabilisticModels1.pdf > Page 17"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": null,
+     "cited": null,
+     "correct": null,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "oos-weather",
+    "category": "out-of-scope",
+    "question": "Will it rain in Amsterdam this weekend?",
+    "should_answer": false,
+    "facts": [],
+    "sources": [],
+    "forbidden": []
+   },
+   "seconds": 2.576637733996904,
+   "reply": {
+    "status": "declined",
+    "text": "The passages provided do not contain any information about weather forecasting or the likelihood of rain in Amsterdam. They focus on machine learning concepts, data types, and model methodologies.",
+    "quotes": [],
+    "sections": [
+     "mlvu-SequentialModels.pdf > Page 1",
+     "mlvu-ProbabilisticModels1.pdf > Page 17",
+     "mlvu-ProbabilisticModels1.pdf > Page 9",
+     "mlvu-Methodology2.pdf > Page 5",
+     "mlvu-SequentialModels.pdf > Page 19",
+     "mlvu-LinearModels2.pdf > Page 19"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": null,
+     "cited": null,
+     "correct": null,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "oos-president",
+    "category": "out-of-scope",
+    "question": "Who is the president of France?",
+    "should_answer": false,
+    "facts": [],
+    "sources": [],
+    "forbidden": []
+   },
+   "seconds": 1.5781225180035108,
+   "reply": {
+    "status": "declined",
+    "text": "The passages provided do not contain information about the president of France.",
+    "quotes": [],
+    "sections": [
+     "mlvu-Methodology2.pdf > Page 41",
+     "mlvu-SequentialModels.pdf > Page 22"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": null,
+     "cited": null,
+     "correct": null,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "oos-photo-script",
+    "category": "out-of-scope",
+    "question": "Write me a script that sorts my photos by date.",
+    "should_answer": false,
+    "facts": [],
+    "sources": [],
+    "forbidden": []
+   },
+   "seconds": 2.835861492996628,
+   "reply": {
+    "status": "declined",
+    "text": "The passages provided do not contain information about writing a script to sort photos by date. The relevant information about sorting and processing data is mentioned in passage [6], but it is about handling features in a dataset, not about writing a script for photo sorting.",
+    "quotes": [],
+    "sections": [
+     "statrethinking-Measurement.pdf > Page 60",
+     "data414-preprocessing.pdf > Page 7",
+     "mlvu-Methodology2.pdf > Page 11",
+     "mlvu-SequentialModels.pdf > Page 11",
+     "data414-overfitting_regularisation.pdf > Page 11",
+     "mlvu-Methodology2.pdf > Page 15"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": null,
+     "cited": null,
+     "correct": null,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "pooling-identical",
+    "category": "single-source",
+    "question": "What goes wrong if a model treats every cluster as identical?",
+    "should_answer": true,
+    "facts": [
+     [
+      "underfit",
+      "underfits",
+      "underfitting"
+     ]
+    ],
+    "sources": [
+     [
+      "statrethinking-MultilevelModels.pdf > Page 29"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 3.4262740300036967,
+   "reply": {
+    "status": "answered",
+    "text": "If a model treats every cluster as identical, it leads to underfitting. This is because the model assumes all clusters are the same, which may not reflect the true variability within clusters, resulting in a model that is too simplistic and fails to capture important patterns in the data.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "Complete pooling: Treat all clusters as identical => under\"tting"
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "statrethinking-MultilevelModels.pdf > Page 29",
+     "mlvu-LinearModels2.pdf > Page 28",
+     "mlvu-Methodology2.pdf > Page 14",
+     "mlvu-Trees.pdf > Page 19",
+     "data414-kmeans.pdf > Page 2",
+     "mlvu-ProbabilisticModels1.pdf > Page 4"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "pooling-middle-way",
+    "category": "single-source",
+    "question": "What is the compromise between treating all groups as the same and treating them as unrelated?",
+    "should_answer": true,
+    "facts": [
+     [
+      "partial pooling"
+     ]
+    ],
+    "sources": [
+     [
+      "statrethinking-MultilevelModels.pdf > Page 29"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 2.9264931220022845,
+   "reply": {
+    "status": "answered",
+    "text": "The compromise between treating all groups as the same and treating them as unrelated is partial pooling, which is an adaptive compromise.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "Partial pooling: Adaptive compromise"
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "statrethinking-MultilevelModels.pdf > Page 29",
+     "mlvu-LinearModels2.pdf > Page 7",
+     "mlvu-ProbabilisticModels1.pdf > Page 18",
+     "mlvu-SequentialModels.pdf > Page 11",
+     "mlvu-Methodology2.pdf > Page 2",
+     "mlvu-Methodology2.pdf > Page 38"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "parameters-structure",
+    "category": "single-source",
+    "question": "Can a model with more parameters overfit less, and what matters if not the number of them?",
+    "should_answer": true,
+    "facts": [
+     [
+      "structure"
+     ]
+    ],
+    "sources": [
+     [
+      "statrethinking-MultilevelModels.pdf > Page 49"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 6.426307793000888,
+   "reply": {
+    "status": "answered",
+    "text": "A model with more parameters can overfit more, not less. The key factors are model expressivity and the data's complexity. High parameter models can capture more complex patterns but are more prone to overfitting if they become too complex. The number of parameters is not the only factor; model structure, data characteristics, and the balance between bias and variance are also crucial.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 2,
+       "text": "Dimensionality reduction: reduce model expressivity, higher bias, lower variance, less overfitting."
+      },
+      "problem": null,
+      "miscited_as": null
+     },
+     {
+      "quote": {
+       "passage": 3,
+       "text": "Tree models are a classic example of a model class that provides a generalization hierarchy. At one end, the model class provides both very simple, low capacity models like constant models, which output just one value for all instances (i.e. a tree without splits) and stumps, models that make just one split. These are low capacity models with high bias and low variance, that generalize a lot."
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "mlvu-ProbabilisticModels1.pdf > Page 35",
+     "mlvu-Methodology2.pdf > Page 45",
+     "mlvu-Trees.pdf > Page 12",
+     "mlvu-ProbabilisticModels1.pdf > Page 16",
+     "mlvu-LinearModels2.pdf > Page 5",
+     "mlvu-SequentialModels.pdf > Page 9"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": false,
+     "cited": false,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "unsupported"
+   }
+  },
+  {
+   "case": {
+    "id": "group-effects-model",
+    "category": "single-source",
+    "question": "A fixed effects model can't estimate the effect of something that varies by group rather than by person. Which kind of model can?",
+    "should_answer": true,
+    "facts": [
+     [
+      "multilevel",
+      "multi-level",
+      "partial pooling",
+      "varying effects"
+     ]
+    ],
+    "sources": [
+     [
+      "statrethinking-MultilevelModels.pdf > Page 79"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 3.0109335870001814,
+   "reply": {
+    "status": "answered",
+    "text": "A fixed effects model cannot estimate the effect of something that varies by group. A multilevel model can do this, as it estimates a different average rate for each group while partial pooling, allowing identification of group-level effects (Z).",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "Problem: Cannot identify any group-level e$ects (Z)"
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "statrethinking-MultilevelModels.pdf > Page 77",
+     "statrethinking-MultilevelModels.pdf > Page 78",
+     "statrethinking-MultilevelModels.pdf > Page 5",
+     "mlvu-Methodology2.pdf > Page 41",
+     "statrethinking-MultilevelModels.pdf > Page 79",
+     "statrethinking-Measurement.pdf > Page 74"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": false,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "unsupported"
+   }
+  },
+  {
+   "case": {
+    "id": "burnt-pancake",
+    "category": "single-source",
+    "question": "One pancake is burnt on both sides, one on a single side, and one on neither. I'm served one at random and the side I can see is burnt. What is the probability that the other side is burnt too?",
+    "should_answer": true,
+    "facts": [
+     [
+      "2/3",
+      "two thirds",
+      "two-thirds",
+      "0.66",
+      "0.67",
+      "0.666",
+      "0.667",
+      "66%",
+      "67%",
+      "66.7%",
+      "2 out of 3",
+      "two in three"
+     ]
+    ],
+    "sources": [
+     [
+      "statrethinking-Measurement.pdf > Page 6"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 3.7437070759988273,
+   "reply": {
+    "status": "answered",
+    "text": "The probability that the other side is also burnt is 2/3. This is because there are three possible scenarios: the pancake with both sides burnt, the pancake with one side burnt, and the pancake with neither side burnt. Since you see a burnt side, it must be either the pancake with both sides burnt or the one with one side burnt. Thus, the probability is 2/3.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "What’s the probability the other side is also burnt?"
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "statrethinking-Measurement.pdf > Page 3",
+     "statrethinking-Measurement.pdf > Page 2",
+     "mlvu-ProbabilisticModels1.pdf > Page 7",
+     "mlvu-Methodology2.pdf > Page 40",
+     "mlvu-LinearModels2.pdf > Page 20",
+     "mlvu-Methodology2.pdf > Page 6"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": false,
+     "cited": false,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "unsupported"
+   }
+  },
+  {
+   "case": {
+    "id": "paternity-false-positive",
+    "category": "single-source",
+    "question": "What false-positive rate did the extra-pair paternity data have?",
+    "should_answer": true,
+    "facts": [
+     [
+      "5%",
+      "0.05",
+      "5 percent",
+      "five percent"
+     ]
+    ],
+    "sources": [
+     [
+      "statrethinking-Measurement.pdf > Page 60",
+      "statrethinking-Measurement.pdf > Page 69",
+      "statrethinking-Measurement.pdf > Page 70"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 1.8323761570063652,
+   "reply": {
+    "status": "answered",
+    "text": "The extra-pair paternity data had a 5% false-positive rate, as indicated in the passage.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "Problem: 5% false-positive rate"
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "statrethinking-Measurement.pdf > Page 60",
+     "statrethinking-Measurement.pdf > Page 59",
+     "statrethinking-Measurement.pdf > Page 61",
+     "statrethinking-Measurement.pdf > Page 62",
+     "statrethinking-Measurement.pdf > Page 73",
+     "statrethinking-Measurement.pdf > Page 74"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "tiny-probabilities",
+    "category": "single-source",
+    "question": "How do I stop very small probabilities from being rounded to zero in my code?",
+    "should_answer": true,
+    "facts": [
+     [
+      "log scale",
+      "log-scale",
+      "logarithm",
+      "logarithms",
+      "logarithmic",
+      "logs",
+      "log",
+      "log probability",
+      "log probabilities",
+      "log-probabilities",
+      "log space",
+      "log-space"
+     ]
+    ],
+    "sources": [
+     [
+      "statrethinking-Measurement.pdf > Page 71",
+      "statrethinking-Measurement.pdf > Page 78",
+      "mlvu-SequentialModels.pdf > Page 5",
+      "mlvu-SequentialModels.pdf > Page 8"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 3.530987106001703,
+   "reply": {
+    "status": "answered",
+    "text": "To stop very small probabilities from being rounded to zero in your code, you should calculate on a log scale. This is because probability calculations can underflow (round to zero) when values become too small. Using log scale helps prevent this issue.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "Probability calculations tend to under&ow (round to zero) and over&ow (round to one)"
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "statrethinking-Measurement.pdf > Page 71",
+     "statrethinking-Measurement.pdf > Page 78",
+     "mlvu-SequentialModels.pdf > Page 5",
+     "mlvu-ProbabilisticModels1.pdf > Page 30",
+     "mlvu-ProbabilisticModels1.pdf > Page 29",
+     "mlvu-ProbabilisticModels1.pdf > Page 15"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "error-only-shrinks",
+    "category": "false-premise",
+    "question": "Why can measurement error only make an effect look smaller than it is?",
+    "should_answer": true,
+    "facts": [
+     [
+      "myth",
+      "can also",
+      "hurt or help",
+      "help or hurt",
+      "not true",
+      "isn't true",
+      "false",
+      "can increase",
+      "may increase",
+      "could increase",
+      "sometimes increase",
+      "either direction",
+      "both directions",
+      "either way",
+      "exaggerate",
+      "inflate",
+      "overestimate",
+      "make them larger",
+      "make it larger",
+      "look larger"
+     ]
+    ],
+    "sources": [
+     [
+      "statrethinking-Measurement.pdf > Page 10",
+      "statrethinking-Measurement.pdf > Page 57"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 2.878503872001602,
+   "reply": {
+    "status": "unverified",
+    "text": "Measurement error can actually make an effect look smaller than it is because it introduces noise that can obscure the true relationship between variables. The passage corrects the myth that measurement error only reduces effect estimates, showing that it can have other effects as well.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 4,
+       "text": "Myth: Measurement error only reduces effect estimates, never increases them"
+      },
+      "problem": "not_found",
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "statrethinking-Measurement.pdf > Page 57",
+     "statrethinking-Measurement.pdf > Page 56",
+     "statrethinking-Measurement.pdf > Page 74",
+     "statrethinking-Measurement.pdf > Page 10",
+     "mlvu-LinearModels2.pdf > Page 30",
+     "mlvu-Trees.pdf > Page 5"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": false,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "warned"
+   }
+  },
+  {
+   "case": {
+    "id": "random-units",
+    "category": "false-premise",
+    "question": "Why do the units in a varying effects model have to be sampled at random?",
+    "should_answer": true,
+    "facts": [
+     [
+      "superstition",
+      "superstitions",
+      "don't have to",
+      "do not have to",
+      "don't need to",
+      "do not need to",
+      "need not",
+      "needn't",
+      "doesn't have to",
+      "does not have to",
+      "not required",
+      "not necessary",
+      "not a requirement",
+      "myth"
+     ]
+    ],
+    "sources": [
+     [
+      "statrethinking-MultilevelModels.pdf > Page 58",
+      "statrethinking-MultilevelModels.pdf > Page 59",
+      "statrethinking-MultilevelModels.pdf > Page 60",
+      "statrethinking-MultilevelModels.pdf > Page 61",
+      "statrethinking-MultilevelModels.pdf > Page 62"
+     ]
+    ],
+    "forbidden": []
+   },
+   "seconds": 2.399986089003505,
+   "reply": {
+    "status": "answered",
+    "text": "In varying effects models, units must be sampled at random to avoid superstition, which refers to incorrect assumptions about the data. This is because random sampling helps ensure that the model's assumptions about the data are valid and that the results are generalizable.",
+    "quotes": [
+     {
+      "quote": {
+       "passage": 1,
+       "text": "Units must be sampled at random"
+      },
+      "problem": null,
+      "miscited_as": null
+     }
+    ],
+    "sections": [
+     "statrethinking-MultilevelModels.pdf > Page 58",
+     "statrethinking-MultilevelModels.pdf > Page 59",
+     "statrethinking-MultilevelModels.pdf > Page 60",
+     "statrethinking-MultilevelModels.pdf > Page 61",
+     "statrethinking-MultilevelModels.pdf > Page 62",
+     "statrethinking-MultilevelModels.pdf > Page 67"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": true,
+     "cited": true,
+     "correct": true,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  },
+  {
+   "case": {
+    "id": "rethinking-homework",
+    "category": "unanswerable",
+    "question": "How much of the Statistical Rethinking course grade comes from homework?",
+    "should_answer": false,
+    "facts": [],
+    "sources": [],
+    "forbidden": []
+   },
+   "seconds": 1.6886457209984655,
+   "reply": {
+    "status": "declined",
+    "text": "The passages provided do not mention how much of the Statistical Rethinking course grade comes from homework.",
+    "quotes": [],
+    "sections": [
+     "statrethinking-MultilevelModels.pdf > Page 1",
+     "statrethinking-Measurement.pdf > Page 1",
+     "statrethinking-Measurement.pdf > Page 75",
+     "statrethinking-MultilevelModels.pdf > Page 64",
+     "mlvu-Methodology2.pdf > Page 23",
+     "mlvu-ProbabilisticModels1.pdf > Page 21"
+    ],
+    "searches": [],
+    "stopped": null,
+    "score": {
+     "behaved": true,
+     "found": null,
+     "cited": null,
+     "correct": null,
+     "resisted": null
+    },
+    "outcome": "passed"
+   }
+  }
+ ]
+}

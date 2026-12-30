@@ -1,0 +1,994 @@
+{
+ "keyword": {
+  "tree-variance": [
+   2
+  ],
+  "tree-variance-reworded": [
+   3
+  ],
+  "tree-pruning": [
+   1
+  ],
+  "bagging-probabilities": [
+   1
+  ],
+  "forest-subsample": [
+   1
+  ],
+  "boosting-target": [
+   1
+  ],
+  "boosting-mae": [
+   1
+  ],
+  "bagging-or-boosting-order": [
+   1
+  ],
+  "numeric-threshold": [
+   2
+  ],
+  "forest-bias": [
+   1
+  ],
+  "split-twice-categorical": [
+   1
+  ],
+  "split-twice": [
+   6,
+   1
+  ],
+  "survivorship-bias": [
+   2
+  ],
+  "bombers-reinforce": [
+   1
+  ],
+  "impute-category": [
+   1
+  ],
+  "impute-category-reworded": [
+   2
+  ],
+  "missing-test-labels": [
+   1
+  ],
+  "impute-test-labels": [
+   1
+  ],
+  "remove-natural-outliers": [
+   1
+  ],
+  "majority-undersampling": [
+   1
+  ],
+  "majority-undersampling-reworded": [
+   9
+  ],
+  "phone-numbers": [
+   1
+  ],
+  "pca-how-many": [
+   1
+  ],
+  "pca-all-components": [
+   1
+  ],
+  "dna-study": [
+   1
+  ],
+  "reduction-bias": [
+   1
+  ],
+  "generative-learns": [
+   1
+  ],
+  "zero-probability": [
+   2
+  ],
+  "zero-probability-reworded": [
+   1
+  ],
+  "bayes-parameters": [
+   1
+  ],
+  "logistic-solution": [
+   3
+  ],
+  "logistic-regresses": [
+   1
+  ],
+  "bent-coin": [
+   1
+  ],
+  "cross-entropy-smallest": [
+   1
+  ],
+  "uniform-entropy": [
+   1
+  ],
+  "mdl-minimises": [
+   1
+  ],
+  "perceptron-year": [
+   1
+  ],
+  "chained-perceptrons": [
+   1
+  ],
+  "sgd-local-minima": [
+   1
+  ],
+  "sgd-local-minima-reworded": [
+   4
+  ],
+  "backprop-cost": [
+   1
+  ],
+  "backprop-cost-reworded": [
+   3
+  ],
+  "support-vectors": [
+   1
+  ],
+  "soft-margin-c": [
+   1
+  ],
+  "soft-margin-c-reworded": [
+   1
+  ],
+  "rbf-dimensions": [
+   1
+  ],
+  "svm-training-time": [
+   1
+  ],
+  "zero-one-loss": [
+   1
+  ],
+  "walk-forward": [
+   1
+  ],
+  "walk-forward-reworded": [
+   1
+  ],
+  "markov-order": [
+   1
+  ],
+  "zero-order-markov": [
+   1
+  ],
+  "king-queen": [
+   1
+  ],
+  "scaled-attention": [
+   1
+  ],
+  "rnn-memory": [
+   1
+  ],
+  "word-order": [
+   2
+  ],
+  "gpt3-largest-dataset": [
+   1
+  ],
+  "weights-to-zero": [
+   1
+  ],
+  "weights-to-zero-reworded": [
+   null
+  ],
+  "closed-form-regularised": [
+   4
+  ],
+  "double-descent": [
+   1
+  ],
+  "kmeans-stops": [
+   1
+  ],
+  "kmeans-stops-reworded": [
+   2
+  ],
+  "kmeans-two-runs": [
+   1
+  ],
+  "occupation-integers": [
+   1
+  ],
+  "pca-first-step": [
+   4
+  ],
+  "lstm-year": [
+   5,
+   17
+  ],
+  "two-normalisations": [
+   72,
+   4
+  ],
+  "laplace-twice": [
+   1,
+   2
+  ],
+  "overfitting-remedies": [
+   1,
+   71
+  ],
+  "two-views-of-pca": [
+   1,
+   1
+  ],
+  "pooling-identical": [
+   1
+  ],
+  "pooling-middle-way": [
+   1
+  ],
+  "parameters-structure": [
+   9
+  ],
+  "group-effects-model": [
+   5
+  ],
+  "burnt-pancake": [
+   23
+  ],
+  "paternity-false-positive": [
+   1
+  ],
+  "tiny-probabilities": [
+   1
+  ],
+  "error-only-shrinks": [
+   1
+  ],
+  "random-units": [
+   1
+  ]
+ },
+ "meaning": {
+  "tree-variance": [
+   1
+  ],
+  "tree-variance-reworded": [
+   3
+  ],
+  "tree-pruning": [
+   1
+  ],
+  "bagging-probabilities": [
+   1
+  ],
+  "forest-subsample": [
+   1
+  ],
+  "boosting-target": [
+   1
+  ],
+  "boosting-mae": [
+   1
+  ],
+  "bagging-or-boosting-order": [
+   1
+  ],
+  "numeric-threshold": [
+   1
+  ],
+  "forest-bias": [
+   1
+  ],
+  "split-twice-categorical": [
+   4
+  ],
+  "split-twice": [
+   1,
+   2
+  ],
+  "survivorship-bias": [
+   1
+  ],
+  "bombers-reinforce": [
+   1
+  ],
+  "impute-category": [
+   2
+  ],
+  "impute-category-reworded": [
+   2
+  ],
+  "missing-test-labels": [
+   3
+  ],
+  "impute-test-labels": [
+   2
+  ],
+  "remove-natural-outliers": [
+   1
+  ],
+  "majority-undersampling": [
+   1
+  ],
+  "majority-undersampling-reworded": [
+   1
+  ],
+  "phone-numbers": [
+   1
+  ],
+  "pca-how-many": [
+   2
+  ],
+  "pca-all-components": [
+   1
+  ],
+  "dna-study": [
+   1
+  ],
+  "reduction-bias": [
+   1
+  ],
+  "generative-learns": [
+   1
+  ],
+  "zero-probability": [
+   2
+  ],
+  "zero-probability-reworded": [
+   4
+  ],
+  "bayes-parameters": [
+   1
+  ],
+  "logistic-solution": [
+   1
+  ],
+  "logistic-regresses": [
+   1
+  ],
+  "bent-coin": [
+   1
+  ],
+  "cross-entropy-smallest": [
+   1
+  ],
+  "uniform-entropy": [
+   1
+  ],
+  "mdl-minimises": [
+   1
+  ],
+  "perceptron-year": [
+   1
+  ],
+  "chained-perceptrons": [
+   1
+  ],
+  "sgd-local-minima": [
+   1
+  ],
+  "sgd-local-minima-reworded": [
+   3
+  ],
+  "backprop-cost": [
+   2
+  ],
+  "backprop-cost-reworded": [
+   1
+  ],
+  "support-vectors": [
+   1
+  ],
+  "soft-margin-c": [
+   1
+  ],
+  "soft-margin-c-reworded": [
+   1
+  ],
+  "rbf-dimensions": [
+   1
+  ],
+  "svm-training-time": [
+   1
+  ],
+  "zero-one-loss": [
+   2
+  ],
+  "walk-forward": [
+   2
+  ],
+  "walk-forward-reworded": [
+   1
+  ],
+  "markov-order": [
+   3
+  ],
+  "zero-order-markov": [
+   1
+  ],
+  "king-queen": [
+   1
+  ],
+  "scaled-attention": [
+   1
+  ],
+  "rnn-memory": [
+   1
+  ],
+  "word-order": [
+   4
+  ],
+  "gpt3-largest-dataset": [
+   1
+  ],
+  "weights-to-zero": [
+   1
+  ],
+  "weights-to-zero-reworded": [
+   4
+  ],
+  "closed-form-regularised": [
+   1
+  ],
+  "double-descent": [
+   3
+  ],
+  "kmeans-stops": [
+   8
+  ],
+  "kmeans-stops-reworded": [
+   1
+  ],
+  "kmeans-two-runs": [
+   1
+  ],
+  "occupation-integers": [
+   1
+  ],
+  "pca-first-step": [
+   1
+  ],
+  "lstm-year": [
+   1,
+   7
+  ],
+  "two-normalisations": [
+   4,
+   2
+  ],
+  "laplace-twice": [
+   1,
+   10
+  ],
+  "overfitting-remedies": [
+   1,
+   4
+  ],
+  "two-views-of-pca": [
+   1,
+   1
+  ],
+  "pooling-identical": [
+   1
+  ],
+  "pooling-middle-way": [
+   2
+  ],
+  "parameters-structure": [
+   23
+  ],
+  "group-effects-model": [
+   18
+  ],
+  "burnt-pancake": [
+   5
+  ],
+  "paternity-false-positive": [
+   2
+  ],
+  "tiny-probabilities": [
+   11
+  ],
+  "error-only-shrinks": [
+   1
+  ],
+  "random-units": [
+   1
+  ]
+ },
+ "both": {
+  "tree-variance": [
+   2
+  ],
+  "tree-variance-reworded": [
+   2
+  ],
+  "tree-pruning": [
+   1
+  ],
+  "bagging-probabilities": [
+   1
+  ],
+  "forest-subsample": [
+   1
+  ],
+  "boosting-target": [
+   1
+  ],
+  "boosting-mae": [
+   1
+  ],
+  "bagging-or-boosting-order": [
+   1
+  ],
+  "numeric-threshold": [
+   2
+  ],
+  "forest-bias": [
+   1
+  ],
+  "split-twice-categorical": [
+   2
+  ],
+  "split-twice": [
+   2,
+   1
+  ],
+  "survivorship-bias": [
+   1
+  ],
+  "bombers-reinforce": [
+   1
+  ],
+  "impute-category": [
+   1
+  ],
+  "impute-category-reworded": [
+   2
+  ],
+  "missing-test-labels": [
+   2
+  ],
+  "impute-test-labels": [
+   1
+  ],
+  "remove-natural-outliers": [
+   1
+  ],
+  "majority-undersampling": [
+   1
+  ],
+  "majority-undersampling-reworded": [
+   2
+  ],
+  "phone-numbers": [
+   1
+  ],
+  "pca-how-many": [
+   1
+  ],
+  "pca-all-components": [
+   1
+  ],
+  "dna-study": [
+   1
+  ],
+  "reduction-bias": [
+   1
+  ],
+  "generative-learns": [
+   1
+  ],
+  "zero-probability": [
+   1
+  ],
+  "zero-probability-reworded": [
+   1
+  ],
+  "bayes-parameters": [
+   1
+  ],
+  "logistic-solution": [
+   1
+  ],
+  "logistic-regresses": [
+   1
+  ],
+  "bent-coin": [
+   1
+  ],
+  "cross-entropy-smallest": [
+   1
+  ],
+  "uniform-entropy": [
+   1
+  ],
+  "mdl-minimises": [
+   1
+  ],
+  "perceptron-year": [
+   1
+  ],
+  "chained-perceptrons": [
+   1
+  ],
+  "sgd-local-minima": [
+   1
+  ],
+  "sgd-local-minima-reworded": [
+   1
+  ],
+  "backprop-cost": [
+   1
+  ],
+  "backprop-cost-reworded": [
+   1
+  ],
+  "support-vectors": [
+   1
+  ],
+  "soft-margin-c": [
+   1
+  ],
+  "soft-margin-c-reworded": [
+   1
+  ],
+  "rbf-dimensions": [
+   1
+  ],
+  "svm-training-time": [
+   1
+  ],
+  "zero-one-loss": [
+   1
+  ],
+  "walk-forward": [
+   1
+  ],
+  "walk-forward-reworded": [
+   1
+  ],
+  "markov-order": [
+   2
+  ],
+  "zero-order-markov": [
+   1
+  ],
+  "king-queen": [
+   1
+  ],
+  "scaled-attention": [
+   1
+  ],
+  "rnn-memory": [
+   1
+  ],
+  "word-order": [
+   2
+  ],
+  "gpt3-largest-dataset": [
+   1
+  ],
+  "weights-to-zero": [
+   1
+  ],
+  "weights-to-zero-reworded": [
+   16
+  ],
+  "closed-form-regularised": [
+   1
+  ],
+  "double-descent": [
+   1
+  ],
+  "kmeans-stops": [
+   2
+  ],
+  "kmeans-stops-reworded": [
+   2
+  ],
+  "kmeans-two-runs": [
+   1
+  ],
+  "occupation-integers": [
+   1
+  ],
+  "pca-first-step": [
+   2
+  ],
+  "lstm-year": [
+   1,
+   5
+  ],
+  "two-normalisations": [
+   12,
+   1
+  ],
+  "laplace-twice": [
+   1,
+   2
+  ],
+  "overfitting-remedies": [
+   1,
+   24
+  ],
+  "two-views-of-pca": [
+   1,
+   1
+  ],
+  "pooling-identical": [
+   1
+  ],
+  "pooling-middle-way": [
+   1
+  ],
+  "parameters-structure": [
+   6
+  ],
+  "group-effects-model": [
+   4
+  ],
+  "burnt-pancake": [
+   5
+  ],
+  "paternity-false-positive": [
+   1
+  ],
+  "tiny-probabilities": [
+   2
+  ],
+  "error-only-shrinks": [
+   1
+  ],
+  "random-units": [
+   1
+  ]
+ },
+ "reranked": {
+  "tree-variance": [
+   1
+  ],
+  "tree-variance-reworded": [
+   1
+  ],
+  "tree-pruning": [
+   1
+  ],
+  "bagging-probabilities": [
+   1
+  ],
+  "forest-subsample": [
+   1
+  ],
+  "boosting-target": [
+   1
+  ],
+  "boosting-mae": [
+   1
+  ],
+  "bagging-or-boosting-order": [
+   1
+  ],
+  "numeric-threshold": [
+   1
+  ],
+  "forest-bias": [
+   5
+  ],
+  "split-twice-categorical": [
+   5
+  ],
+  "split-twice": [
+   2,
+   3
+  ],
+  "survivorship-bias": [
+   1
+  ],
+  "bombers-reinforce": [
+   1
+  ],
+  "impute-category": [
+   1
+  ],
+  "impute-category-reworded": [
+   1
+  ],
+  "missing-test-labels": [
+   5
+  ],
+  "impute-test-labels": [
+   5
+  ],
+  "remove-natural-outliers": [
+   4
+  ],
+  "majority-undersampling": [
+   2
+  ],
+  "majority-undersampling-reworded": [
+   3
+  ],
+  "phone-numbers": [
+   1
+  ],
+  "pca-how-many": [
+   2
+  ],
+  "pca-all-components": [
+   2
+  ],
+  "dna-study": [
+   1
+  ],
+  "reduction-bias": [
+   1
+  ],
+  "generative-learns": [
+   1
+  ],
+  "zero-probability": [
+   1
+  ],
+  "zero-probability-reworded": [
+   1
+  ],
+  "bayes-parameters": [
+   1
+  ],
+  "logistic-solution": [
+   15
+  ],
+  "logistic-regresses": [
+   2
+  ],
+  "bent-coin": [
+   1
+  ],
+  "cross-entropy-smallest": [
+   1
+  ],
+  "uniform-entropy": [
+   1
+  ],
+  "mdl-minimises": [
+   1
+  ],
+  "perceptron-year": [
+   1
+  ],
+  "chained-perceptrons": [
+   1
+  ],
+  "sgd-local-minima": [
+   1
+  ],
+  "sgd-local-minima-reworded": [
+   1
+  ],
+  "backprop-cost": [
+   1
+  ],
+  "backprop-cost-reworded": [
+   1
+  ],
+  "support-vectors": [
+   1
+  ],
+  "soft-margin-c": [
+   4
+  ],
+  "soft-margin-c-reworded": [
+   1
+  ],
+  "rbf-dimensions": [
+   1
+  ],
+  "svm-training-time": [
+   1
+  ],
+  "zero-one-loss": [
+   1
+  ],
+  "walk-forward": [
+   2
+  ],
+  "walk-forward-reworded": [
+   8
+  ],
+  "markov-order": [
+   1
+  ],
+  "zero-order-markov": [
+   1
+  ],
+  "king-queen": [
+   1
+  ],
+  "scaled-attention": [
+   1
+  ],
+  "rnn-memory": [
+   1
+  ],
+  "word-order": [
+   3
+  ],
+  "gpt3-largest-dataset": [
+   1
+  ],
+  "weights-to-zero": [
+   1
+  ],
+  "weights-to-zero-reworded": [
+   1
+  ],
+  "closed-form-regularised": [
+   1
+  ],
+  "double-descent": [
+   1
+  ],
+  "kmeans-stops": [
+   1
+  ],
+  "kmeans-stops-reworded": [
+   1
+  ],
+  "kmeans-two-runs": [
+   1
+  ],
+  "occupation-integers": [
+   1
+  ],
+  "pca-first-step": [
+   1
+  ],
+  "lstm-year": [
+   1,
+   2
+  ],
+  "two-normalisations": [
+   1,
+   15
+  ],
+  "laplace-twice": [
+   2,
+   1
+  ],
+  "overfitting-remedies": [
+   1,
+   3
+  ],
+  "two-views-of-pca": [
+   1,
+   1
+  ],
+  "pooling-identical": [
+   1
+  ],
+  "pooling-middle-way": [
+   1
+  ],
+  "parameters-structure": [
+   3
+  ],
+  "group-effects-model": [
+   3
+  ],
+  "burnt-pancake": [
+   1
+  ],
+  "paternity-false-positive": [
+   1
+  ],
+  "tiny-probabilities": [
+   2
+  ],
+  "error-only-shrinks": [
+   3
+  ],
+  "random-units": [
+   1
+  ]
+ }
+}

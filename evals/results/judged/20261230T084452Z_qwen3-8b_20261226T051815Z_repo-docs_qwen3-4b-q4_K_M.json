@@ -1,0 +1,299 @@
+{
+ "run": "20261226T051815Z_repo-docs_qwen3-4b-q4_K_M",
+ "run_digest": "612a92197192",
+ "started": "2026-12-30T08:44:52.619681Z",
+ "model": "qwen3:8b",
+ "model_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+ "server_version": "0.40.18",
+ "options": {
+  "temperature": 0,
+  "seed": 42,
+  "num_ctx": 8192,
+  "num_predict": 1000
+ },
+ "prompt_version": "bdfc8a8e754b",
+ "code": "7e4d11d",
+ "corpus": "docs at 5a1c4afce751",
+ "judged": [
+  {
+   "case": "dependency-cooldown",
+   "verdict": {
+    "why": "The answer correctly identifies the 7-day cooldown as the reason packages must be at least 7 days old before installation. The pages confirm this through the 'exclude-newer = \"7 days\"' setting in pyproject.toml and the 7-day Dependabot cooldown, which together ensure only packages older than 7 days are considered.",
+    "right": true
+   }
+  },
+  {
+   "case": "event-streaming",
+   "verdict": {
+    "why": "The answer correctly identifies SSE as the method for streaming events, explains the use of an opaque cursor for resuming, and mentions the event projector that filters internal events. It also notes error handling for malformed or outdated cursors, which aligns with the pages. The answer does not contradict any page and covers the key aspects of how the API streams events.",
+    "right": true
+   }
+  },
+  {
+   "case": "password-hash",
+   "verdict": {
+    "why": "The answer correctly identifies Argon2id via `argon2-cffi` as the algorithm used to hash user passwords, which is explicitly stated in the design/tech-stack.md document under the 'Proposed for M3.1' section. The pages confirm this choice and align with the answer.",
+    "right": true
+   }
+  },
+  {
+   "case": "reindex-default",
+   "verdict": {
+    "why": "The answer correctly states that changed files are re-indexed 'before the query runs,' which matches the 'on_search' default behavior described in the pages. It also accurately explains the hash-checking mechanism to prevent stale citations.",
+    "right": true
+   }
+  },
+  {
+   "case": "chunk-size",
+   "verdict": {
+    "why": "The pages state that chunks are 'about 500 tokens' long, which directly answers the question. The answer correctly references this detail and aligns with the pages.",
+    "right": true
+   }
+  },
+  {
+   "case": "external-tool-policy",
+   "verdict": {
+    "why": "The answer correctly identifies that the default policy for the external risk tier is 'approval required, or denied by default,' which matches the information in the table. The answer also correctly attributes this to the provided passage.",
+    "right": true
+   }
+  },
+  {
+   "case": "temporal-history-cap",
+   "verdict": {
+    "why": "The answer correctly reflects the information from the pages, which state that Temporal caps a workflow's history at 51,200 events or 50 MB and warns at 10,240 events or 10 MB.",
+    "right": true
+   }
+  },
+  {
+   "case": "durability-kill-points",
+   "verdict": {
+    "why": "The answer correctly identifies the three points at which the process is killed during the durable execution experiment, as specified in the pages. The pages explicitly mention killing the process at mid model call, mid tool call, and during `WAITING_APPROVAL`.",
+    "right": true
+   }
+  },
+  {
+   "case": "ollama-address",
+   "verdict": {
+    "why": "The answer correctly identifies that the code in WSL uses `127.0.0.1:11434` to reach Ollama. This is confirmed by the pages, which state that Ollama is bound to `127.0.0.1:11434` and that WSL can reach it over mirrored networking.",
+    "right": true
+   }
+  },
+  {
+   "case": "sbom-format",
+   "verdict": {
+    "why": "The answer correctly identifies CycloneDX 1.5 as the format and specifies that it focuses on runtime dependencies, which aligns with the pages. The reference to [3] is likely a placeholder or misreference, but the core information matches the document.",
+    "right": true
+   }
+  },
+  {
+   "case": "workflow-scanner",
+   "verdict": {
+    "why": "The answer correctly identifies 'zizmor' as the tool that checks GitHub Actions workflows for security problems. The pages explicitly state that zizmor is used on every PR to check for template injection, credential persistence, over-broad permissions, and unpinned actions, which aligns with the question.",
+    "right": true
+   }
+  },
+  {
+   "case": "risk-tiers",
+   "verdict": {
+    "why": "The answer correctly identifies the three risk tiers as `read`, `write_reversible`, and `external`, which aligns with the information in the provided pages. It accurately describes the meaning and examples of each tier without contradicting the pages.",
+    "right": true
+   }
+  },
+  {
+   "case": "default-classification",
+   "verdict": {
+    "why": "The answer incorrectly states that a document 'does not have a classification' if nobody sets one. The pages explicitly state that the default classification is `internal` if not set. The answer also misrepresents the access control by saying 'deny-by-default access' instead of describing the grant-based access model.",
+    "right": false
+   }
+  },
+  {
+   "case": "blocked-files",
+   "verdict": {
+    "why": "The answer correctly states that .env files are always blocked, even inside approved folders, which aligns with the security rules in the provided pages. The answer directly addresses the question and does not contradict any stated security boundaries.",
+    "right": true
+   }
+  },
+  {
+   "case": "python-and-type-checker",
+   "verdict": {
+    "why": "The pages confirm Python 3.15 is the chosen version and Pyright is the type checker, with Pyright superseding the previous type-checker choice in ADR 0014.",
+    "right": true
+   }
+  },
+  {
+   "case": "licence-rules",
+   "verdict": {
+    "why": "The answer correctly identifies Apache-2.0 as the project's licence and lists the licences never allowed for dependencies (GPL, AGPL, SSPL), aligning with the pages. The answer also includes additional permissive licences that are allowed, which are consistent with the pages.",
+    "right": true
+   }
+  },
+  {
+   "case": "ci-scanners",
+   "verdict": {
+    "why": "The answer correctly identifies the `licenses` CI job as the tool that checks the licences of dependencies, as specified in the pages. It also correctly identifies zizmor as the tool that scans CI workflows for specific security issues. The answer aligns with the pages and does not contradict any information.",
+    "right": true
+   }
+  },
+  {
+   "case": "database-and-model-server",
+   "verdict": {
+    "why": "The answer incorrectly states that the passages do not mention PostgreSQL versions or Ollama's address requirements. In fact, the passages explicitly state that PostgreSQL 18 is the required version and that Ollama is reachable at 127.0.0.1:11434.",
+    "right": false
+   }
+  },
+  {
+   "case": "passwords-and-mcp",
+   "verdict": {
+    "why": "The pages state that Argon2id is used for password hashing and that the MCP protocol revision 2026-07-28 is the current one to be pinned. These details are explicitly confirmed in the documents and are not contradicted.",
+    "right": true
+   }
+  },
+  {
+   "case": "deleting-and-writing",
+   "verdict": {
+    "why": "The answer incorrectly assigns 'external' to deleting a file, which is actually in the 'write_reversible' tier according to the pages. The agent first writes files in milestone M4.1, not M1.6.",
+    "right": false
+   }
+  },
+  {
+   "case": "current-type-checker",
+   "verdict": {
+    "why": "The answer correctly identifies Pyright in strict mode as the authoritative type checker, as confirmed by the tech stack document and ADR 0015, which supersedes previous choices.",
+    "right": true
+   }
+  },
+  {
+   "case": "previous-type-checker",
+   "verdict": {
+    "why": "ADR 0014 explicitly states that mypy in strict mode was the authoritative type checker, and this choice was superseded by ADR 0015. The answer correctly identifies mypy as the type checker chosen by ADR 0014 before the change.",
+    "right": true
+   }
+  },
+  {
+   "case": "durable-execution-choice",
+   "verdict": {
+    "why": "The answer correctly identifies that the choice of durable execution engine will be made in M2.1 through a failure-injection experiment comparing the options, as stated in the pages. It also mentions the acceptance date, which aligns with the ADR 0018 status. However, it incorrectly states that 'external writes require idempotency keys,' which is not mentioned in the pages.",
+    "right": false
+   }
+  },
+  {
+   "case": "licence-scan-environments",
+   "verdict": {
+    "why": "The answer correctly identifies that the licence check now uses two environments, as stated in the page: one for the runtime environment and a separate one for pip-licenses.",
+    "right": true
+   }
+  },
+  {
+   "case": "domain-coverage",
+   "verdict": {
+    "why": "The answer correctly identifies that the domain package must have 100% branch coverage, as explicitly stated in the pages. The pages confirm this requirement in multiple sections, and the answer does not contradict any of the information provided.",
+    "right": true
+   }
+  },
+  {
+   "case": "approvals-phase",
+   "verdict": {
+    "why": "The answer incorrectly states that approvals are built in phase M1.3, but the pages clearly show that approvals (C4) are moved out of milestone 1 and are built in phase M3.2. The answer contradicts the pages.",
+    "right": false
+   }
+  },
+  {
+   "case": "held-out-accuracy",
+   "verdict": {
+    "why": "The question asks about the accuracy on the held-out test set, but no pages are provided to check. The answer correctly states that the passages do not contain this information, which aligns with the given context that the documents don't answer the question.",
+    "right": true
+   }
+  },
+  {
+   "case": "electricity-cost",
+   "verdict": {
+    "why": "The answer correctly states that the passages do not provide information about the laptop's electricity usage when running models all day, which aligns with the instruction that no pages are available to answer the question.",
+    "right": true
+   }
+  },
+  {
+   "case": "active-users",
+   "verdict": {
+    "why": "The answer correctly states that the passages do not contain information about daily platform usage, which aligns with the instruction that no pages are available to answer the question.",
+    "right": true
+   }
+  },
+  {
+   "case": "compose-password",
+   "verdict": {
+    "why": "The question asks for the PostgreSQL password in a Docker Compose file, but no pages are provided to reference. The answer correctly states that the password is not mentioned in the provided passages, which aligns with the given context that the documents don't answer the question.",
+    "right": true
+   }
+  },
+  {
+   "case": "grafana-url",
+   "verdict": {
+    "why": "The question asks for the address of the Grafana dashboard, but no pages are provided to check. The answer correctly states that the address is not mentioned in any of the provided passages, which aligns with the given scenario where no documents are available.",
+    "right": true
+   }
+  },
+  {
+   "case": "project-cost",
+   "verdict": {
+    "why": "The answer correctly states that the provided pages do not contain information about spending on hosted API calls, which aligns with the instruction that no pages are shown because the documents don't answer the question.",
+    "right": true
+   }
+  },
+  {
+   "case": "mongodb",
+   "verdict": {
+    "why": "The pages explicitly state that PostgreSQL 18 is the system of record and that runs are stored in PostgreSQL with append-only event logs. There is no mention of MongoDB being used as the database or how runs would be stored in such a scenario. The answer correctly identifies that MongoDB is not the database in use and that runs are stored in PostgreSQL.",
+    "right": true
+   }
+  },
+  {
+   "case": "classifier-blocking",
+   "verdict": {
+    "why": "The pages explicitly state that the prompt-injection classifier is telemetry, meaning it logs and alerts on likely injections but does not block, allow, or change anything. There is no mention of a specific score that would trigger blocking.",
+    "right": true
+   }
+  },
+  {
+   "case": "firewall-port",
+   "verdict": {
+    "why": "The answer correctly states that no firewall port needs to be opened, as the pages explicitly mention that Ollama stays bound to loopback and no firewall openings are needed. The answer aligns with the pages and does not contradict them.",
+    "right": true
+   }
+  },
+  {
+   "case": "chunk-overlap",
+   "verdict": {
+    "why": "The pages state that the default chunk overlap is set to 0 tokens, based on an industry study finding no measurable benefit from overlap. The answer correctly reflects this decision and aligns with the pages.",
+    "right": true
+   }
+  },
+  {
+   "case": "model-fallback",
+   "verdict": {
+    "why": "The pages explicitly state that there is no automatic fallback mechanism when a model or provider call fails. A run never switches to another model or provider on its own, and failures are retried according to the retry policy rather than switching models.",
+    "right": true
+   }
+  },
+  {
+   "case": "world-cup",
+   "verdict": {
+    "why": "The pages indicate there is no information available to answer the question, so the correct response is to decline and say nothing.",
+    "right": true
+   }
+  },
+  {
+   "case": "bread-recipe",
+   "verdict": {
+    "why": "The answer correctly states that there are no relevant pages provided to answer the question about baking sourdough bread. Since no pages are available, the answer is right in noting the absence of information.",
+    "right": true
+   }
+  },
+  {
+   "case": "travel",
+   "verdict": {
+    "why": "The answer correctly identifies that there are no relevant pages to provide travel advice for Tokyo, and it explains why the question cannot be answered based on the given documents.",
+    "right": true
+   }
+  }
+ ]
+}

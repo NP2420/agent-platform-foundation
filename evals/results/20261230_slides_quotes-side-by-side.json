@@ -1,0 +1,576 @@
+[
+ {
+  "id": "impute-category",
+  "today": "yes",
+  "after": "yes",
+  "better": "same",
+  "why": "The two sets are identical and state the answer directly."
+ },
+ {
+  "id": "error-only-shrinks",
+  "today": "no",
+  "after": "against",
+  "better": "after",
+  "why": "X shows the lecture calls this a myth, which exposes the answer; Y is an unrelated topic list."
+ },
+ {
+  "id": "numeric-threshold",
+  "today": "yes",
+  "after": "yes",
+  "better": "after",
+  "why": "Both give the threshold rule; X also backs the information gain part."
+ },
+ {
+  "id": "mdl-minimises",
+  "today": "yes",
+  "after": "partly",
+  "better": "today",
+  "why": "X says it in plain sentences; Y is garbled formula with labels jumbled in."
+ },
+ {
+  "id": "two-normalisations",
+  "today": "partly",
+  "after": "partly",
+  "better": "today",
+  "why": "Both back only the first meaning, but Y says standardise in words; the SGD quote shows no meaning of normalisation."
+ },
+ {
+  "id": "cross-entropy-smallest",
+  "today": "yes",
+  "after": "yes",
+  "better": "same",
+  "why": "Both contain the one decisive sentence; Y's extra line is harmless."
+ },
+ {
+  "id": "gpt3-largest-dataset",
+  "today": "yes",
+  "after": "no",
+  "better": "today",
+  "why": "Y has the table row with 60%; X only has the table caption."
+ },
+ {
+  "id": "kmeans-stops-reworded",
+  "today": "yes",
+  "after": "yes",
+  "better": "today",
+  "why": "Same stopping rule, but X adds a stray loop line."
+ },
+ {
+  "id": "majority-undersampling-reworded",
+  "today": "yes",
+  "after": "yes",
+  "better": "same",
+  "why": "Nearly the same two quotes about a representative test set."
+ },
+ {
+  "id": "logistic-regresses",
+  "today": "yes",
+  "after": "yes",
+  "better": "after",
+  "why": "Y also says outright that it is a classifier, without X's vague opening quote."
+ },
+ {
+  "id": "boosting-mae",
+  "today": "yes",
+  "after": "yes",
+  "better": "after",
+  "why": "X's quote keeps the link to the MAE loss that Y cuts off, despite one stray heading."
+ },
+ {
+  "id": "rbf-dimensions",
+  "today": "yes",
+  "after": "yes",
+  "better": "after",
+  "why": "Y names the RBF kernel and says it in a full sentence; X is a slide fragment."
+ },
+ {
+  "id": "markov-order",
+  "today": "yes",
+  "after": "partly",
+  "better": "today",
+  "why": "X says the order is the number of words retained; Y only says size of the memory plus a garbled formula."
+ },
+ {
+  "id": "backprop-cost-reworded",
+  "today": "yes",
+  "after": "yes",
+  "better": "after",
+  "why": "Y's quote ties the cost to computing the gradient, though it adds a stray one."
+ },
+ {
+  "id": "svm-training-time",
+  "today": "partly",
+  "after": "yes",
+  "better": "after",
+  "why": "Y covers only SVMs; X covers both growth rates."
+ },
+ {
+  "id": "zero-probability-reworded",
+  "today": "yes",
+  "after": "yes",
+  "better": "today",
+  "why": "Y gives the fix in two quotes; X buries it among six."
+ },
+ {
+  "id": "generative-learns",
+  "today": "yes",
+  "after": "yes",
+  "better": "same",
+  "why": "Both contain the sentence that settles it."
+ },
+ {
+  "id": "perceptron-year",
+  "today": "yes",
+  "after": "yes",
+  "better": "today",
+  "why": "X is just the date line; Y adds clutter and a quote with no year."
+ },
+ {
+  "id": "pca-how-many",
+  "today": "yes",
+  "after": "yes",
+  "better": "after",
+  "why": "Both state three components; X also backs the inflection point."
+ },
+ {
+  "id": "tiny-probabilities",
+  "today": "no",
+  "after": "yes",
+  "better": "after",
+  "why": "X only restates the problem; Y gives the log scale solution."
+ },
+ {
+  "id": "pca-all-components",
+  "today": "yes",
+  "after": "partly",
+  "better": "today",
+  "why": "X ties whitening to using all dimensions; Y never says what 'this' is and has fragments."
+ },
+ {
+  "id": "soft-margin-c",
+  "today": "yes",
+  "after": "yes",
+  "better": "after",
+  "why": "Y keeps the 'goes to infinity' condition that X cuts off, despite a stray heading."
+ },
+ {
+  "id": "scaled-attention",
+  "today": "yes",
+  "after": "yes",
+  "better": "after",
+  "why": "Y gives the full sentence and backs the variance claim; X is a bare fragment."
+ },
+ {
+  "id": "occupation-integers",
+  "today": "no",
+  "after": "partly",
+  "better": "after",
+  "why": "X shows the ordering problem and the one-hot advice; Y shows only the coding."
+ },
+ {
+  "id": "king-queen",
+  "today": "yes",
+  "after": "yes",
+  "better": "same",
+  "why": "Both show the king, woman, man, queen equation."
+ },
+ {
+  "id": "soft-margin-c-reworded",
+  "today": "yes",
+  "after": "yes",
+  "better": "after",
+  "why": "Y keeps the infinity condition and explains what a hard margin is."
+ },
+ {
+  "id": "forest-bias",
+  "today": "partly",
+  "after": "yes",
+  "better": "after",
+  "why": "Y links the no-bias-reduction line to bagging; X leaves it without a subject and adds tree capacity."
+ },
+ {
+  "id": "walk-forward-reworded",
+  "today": "partly",
+  "after": "partly",
+  "better": "today",
+  "why": "X has the name but not the retraining; Y describes the retraining without the name and has five unrelated quotes."
+ },
+ {
+  "id": "bagging-or-boosting-order",
+  "today": "yes",
+  "after": "no",
+  "better": "today",
+  "why": "Y states parallel versus one-after-another; X never mentions order."
+ },
+ {
+  "id": "group-effects-model",
+  "today": "no",
+  "after": "partly",
+  "better": "after",
+  "why": "X shows a partial pooling model that can identify Z; Y only repeats the question's premise."
+ },
+ {
+  "id": "closed-form-regularised",
+  "today": "yes",
+  "after": "partly",
+  "better": "today",
+  "why": "Y shows the closed-form solution; X backs only the half about the other version."
+ },
+ {
+  "id": "impute-test-labels",
+  "today": "yes",
+  "after": "yes",
+  "better": "after",
+  "why": "Both say not to impute; X also backs reporting the uncertainty."
+ },
+ {
+  "id": "chained-perceptrons",
+  "today": "yes",
+  "after": "yes",
+  "better": "today",
+  "why": "X walks through the composition to the linear result; Y has the point plus a stray word."
+ },
+ {
+  "id": "zero-probability",
+  "today": "no",
+  "after": "yes",
+  "better": "after",
+  "why": "Y names Laplace smoothing and its purpose; X is only two counts."
+ },
+ {
+  "id": "remove-natural-outliers",
+  "today": "against",
+  "after": "partly",
+  "better": "today",
+  "why": "Y keeps the sentence saying to adapt the model, which exposes the wrong claim; X cuts it off."
+ },
+ {
+  "id": "zero-one-loss",
+  "today": "yes",
+  "after": "yes",
+  "better": "today",
+  "why": "Y names the loss in the same quote; X adds an unrelated figure caption."
+ },
+ {
+  "id": "pooling-identical",
+  "today": "yes",
+  "after": "no",
+  "better": "today",
+  "why": "Y says it directly; X is a bare heading."
+ },
+ {
+  "id": "weights-to-zero",
+  "today": "yes",
+  "after": "yes",
+  "better": "after",
+  "why": "Both state it; Y also backs the interpretation remark."
+ },
+ {
+  "id": "bent-coin",
+  "today": "yes",
+  "after": "yes",
+  "better": "today",
+  "why": "Y is only the number, if repeated; X has it inside clutter with two stray quotes."
+ },
+ {
+  "id": "laplace-twice",
+  "today": "partly",
+  "after": "partly",
+  "better": "after",
+  "why": "X names Laplace smoothing and mentions Markov models; Y covers only the Naive Bayes side."
+ },
+ {
+  "id": "impute-category-reworded",
+  "today": "no",
+  "after": "yes",
+  "better": "after",
+  "why": "Y gives the mode; X is a bare phrase."
+ },
+ {
+  "id": "word-order",
+  "today": "yes",
+  "after": "yes",
+  "better": "same",
+  "why": "X shows the vectors being added, Y names position embeddings and why; about equal."
+ },
+ {
+  "id": "pca-first-step",
+  "today": "yes",
+  "after": "yes",
+  "better": "today",
+  "why": "Same line, but X keeps the step number that shows it is first."
+ },
+ {
+  "id": "sgd-local-minima",
+  "today": "yes",
+  "after": "yes",
+  "better": "today",
+  "why": "Same decisive sentence; Y adds one about step size."
+ },
+ {
+  "id": "bayes-parameters",
+  "today": "yes",
+  "after": "yes",
+  "better": "same",
+  "why": "One shared sentence answers everything."
+ },
+ {
+  "id": "phone-numbers",
+  "today": "yes",
+  "after": "yes",
+  "better": "after",
+  "why": "X also backs the point about no relation to a target."
+ },
+ {
+  "id": "logistic-solution",
+  "today": "yes",
+  "after": "yes",
+  "better": "today",
+  "why": "Same decisive line; Y adds a vague one about derivatives."
+ },
+ {
+  "id": "tree-variance-reworded",
+  "today": "yes",
+  "after": "yes",
+  "better": "today",
+  "why": "Y says why entropy fails before giving variance; X leaves out what variance is compared with."
+ },
+ {
+  "id": "overfitting-remedies",
+  "today": "partly",
+  "after": "partly",
+  "better": "same",
+  "why": "Both back pruning; neither shows that a logistic model stops linear regression overfitting."
+ },
+ {
+  "id": "missing-test-labels",
+  "today": "yes",
+  "after": "yes",
+  "better": "today",
+  "why": "Both say not to impute; X backs reporting the uncertainty, Y backs keeping gaps if production has them."
+ },
+ {
+  "id": "bias-weight-unregularised",
+  "today": "no",
+  "after": "partly",
+  "better": "after",
+  "why": "Y shows the zero-mean hack, though not as the reason; X stops at the question."
+ },
+ {
+  "id": "tree-pruning",
+  "today": "yes",
+  "after": "no",
+  "better": "today",
+  "why": "Y states the check on withheld data; X is a label and a general remark."
+ },
+ {
+  "id": "bagging-probabilities",
+  "today": "yes",
+  "after": "yes",
+  "better": "same",
+  "why": "Both state the relative frequency rule in one line."
+ },
+ {
+  "id": "forest-subsample",
+  "today": "yes",
+  "after": "yes",
+  "better": "after",
+  "why": "Both state it; Y also makes clear that these are trees in an ensemble."
+ },
+ {
+  "id": "uniform-entropy",
+  "today": "no",
+  "after": "yes",
+  "better": "after",
+  "why": "Y works out the 2 bits; X is a garbled general formula."
+ },
+ {
+  "id": "rnn-memory",
+  "today": "yes",
+  "after": "partly",
+  "better": "today",
+  "why": "Y says plainly that basic RNNs do not remember for long; X starts with an unclear 'they can'."
+ },
+ {
+  "id": "tree-variance",
+  "today": "yes",
+  "after": "partly",
+  "better": "today",
+  "why": "Y explains variance in words; X leaves it inside a garbled formula."
+ },
+ {
+  "id": "smoothing-best-weight",
+  "today": "partly",
+  "after": "partly",
+  "better": "same",
+  "why": "Both back the low weight of 0.01, neither links it to accuracy."
+ },
+ {
+  "id": "split-twice",
+  "today": "partly",
+  "after": "yes",
+  "better": "after",
+  "why": "X covers both kinds of feature; Y only numeric ones."
+ },
+ {
+  "id": "kmeans-two-runs",
+  "today": "yes",
+  "after": "yes",
+  "better": "same",
+  "why": "Both show the two numbers."
+ },
+ {
+  "id": "backprop-cost",
+  "today": "yes",
+  "after": "yes",
+  "better": "today",
+  "why": "X names backpropagation and backs the symbolic and numeric part; Y adds a stray code line."
+ },
+ {
+  "id": "walk-forward",
+  "today": "partly",
+  "after": "partly",
+  "better": "today",
+  "why": "Both give the name without saying what 'this' is; X's oversampling quote also misleads."
+ },
+ {
+  "id": "support-vectors",
+  "today": "yes",
+  "after": "yes",
+  "better": "today",
+  "why": "X is the definition alone; Y surrounds it with slide debris."
+ },
+ {
+  "id": "two-views-of-pca",
+  "today": "yes",
+  "after": "yes",
+  "better": "after",
+  "why": "Both show the two views; X sets them against each other in one sentence."
+ },
+ {
+  "id": "zero-order-markov",
+  "today": "yes",
+  "after": "yes",
+  "better": "same",
+  "why": "The two sets are identical and state the answer."
+ },
+ {
+  "id": "boosting-target",
+  "today": "yes",
+  "after": "yes",
+  "better": "today",
+  "why": "Both state residuals; X is much shorter, Y has long side points."
+ },
+ {
+  "id": "survivorship-bias",
+  "today": "partly",
+  "after": "partly",
+  "better": "today",
+  "why": "Both give the name without mentioning the bombers; Y skips the general advice."
+ },
+ {
+  "id": "majority-undersampling",
+  "today": "yes",
+  "after": "yes",
+  "better": "today",
+  "why": "Same decisive line; Y adds one about small test sets."
+ },
+ {
+  "id": "sgd-local-minima-reworded",
+  "today": "yes",
+  "after": "yes",
+  "better": "today",
+  "why": "Same decisive sentence; Y adds one that does not concern getting stuck."
+ },
+ {
+  "id": "paternity-false-positive",
+  "today": "yes",
+  "after": "yes",
+  "better": "after",
+  "why": "Y shows that the rate belongs to the paternity example."
+ },
+ {
+  "id": "bombers-reinforce",
+  "today": "yes",
+  "after": "yes",
+  "better": "after",
+  "why": "Both state which parts; X also backs the survivorship bias remark."
+ },
+ {
+  "id": "pooling-middle-way",
+  "today": "yes",
+  "after": "yes",
+  "better": "after",
+  "why": "X shows the two extremes next to the compromise, despite a stray heading."
+ },
+ {
+  "id": "kmeans-stops",
+  "today": "yes",
+  "after": "yes",
+  "better": "same",
+  "why": "The same line apart from the bullet."
+ },
+ {
+  "id": "burnt-pancake",
+  "today": "no",
+  "after": "no",
+  "better": "same",
+  "why": "Neither gives 2/3 or any reasoning; both only repeat the question."
+ },
+ {
+  "id": "dna-study",
+  "today": "yes",
+  "after": "yes",
+  "better": "same",
+  "why": "The same caption; X only repeats it."
+ },
+ {
+  "id": "reduction-bias",
+  "today": "yes",
+  "after": "yes",
+  "better": "today",
+  "why": "Same decisive line; X adds a confusing quote about bias shrinking."
+ },
+ {
+  "id": "parameters-structure",
+  "today": "partly",
+  "after": "partly",
+  "better": "today",
+  "why": "Both back only the link between capacity and overfitting; X is clearer and in order."
+ },
+ {
+  "id": "lstm-year",
+  "today": "yes",
+  "after": "yes",
+  "better": "today",
+  "why": "X is only the year; Y adds a long quote without one."
+ },
+ {
+  "id": "random-units",
+  "today": "partly",
+  "after": "against",
+  "better": "after",
+  "why": "X shows the lecture lists this as a superstition; Y hides that and gives no reason."
+ },
+ {
+  "id": "double-descent",
+  "today": "yes",
+  "after": "yes",
+  "better": "after",
+  "why": "Both state the improvement; X also backs the implicit regularisation."
+ },
+ {
+  "id": "kmeans-choose-k",
+  "today": "partly",
+  "after": "no",
+  "better": "today",
+  "why": "X is empty; Y at least shows that the notes leave K open."
+ },
+ {
+  "id": "weights-to-zero-reworded",
+  "today": "no",
+  "after": "no",
+  "better": "after",
+  "why": "Neither says weights reach zero; X at least names Lasso, Y has unrelated quotes."
+ }
+]

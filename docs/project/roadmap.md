@@ -13,7 +13,7 @@ This table is the single place that tracks project status.
 | Phase 0: local model screening | Done for now | T1–T4 pass for both 4B models. To 32K context, Nemotron stays fully on GPU; Qwen3 4B only to 8K. See [benchmarks](../research/2026-11-25-ollama-model-benchmarks.md). Quality comparison continues in the milestone 1 eval set. |
 | Phase 0: goal and scope | Done | Agreed 2026-11-26: [charter](charter.md), ADRs [0011](../adr/0011-file-agent-reference-use-case.md)–[0013](../adr/0013-pull-request-workflow.md) |
 | Repository setup | Done | Public on GitHub, Apache-2.0, noreply authorship, `master` protected by a ruleset, secret scanning with push protection. Supply chain and releases ([ADR 0021](../adr/0021-supply-chain-and-releases.md)), licence and code scanning ([ADR 0022](../adr/0022-licences-code-scanning-coverage.md)), and link checks ([ADR 0023](../adr/0023-docs-layout-and-link-checks.md)) are live. |
-| **Milestone 1** | In progress | M1.1 done. Agreed decisions recorded (2026-11-27), as amended by the [decision audit](../research/2026-11-27-decision-audit.md). M1.2 design agreed 2026-11-28 and recorded in docs PRs D1 to D4. C1 and C2 done. Reordered 2026-12-21 around a working answer first ([build order](#build-order)). Steps 1 to 4 done; the owner checked the first 40 cases on 2026-12-26. Steps 5 and 6 planned again on 2026-12-29 ([ADR 0025](../adr/0025-lecture-slides-and-search-without-a-database.md)). Step 5: parts 1 to 3 of [8](#m16-corpus-extraction-and-search) done, and part 4 in progress. |
+| **Milestone 1** | In progress | M1.1 done. Agreed decisions recorded (2026-11-27), as amended by the [decision audit](../research/2026-11-27-decision-audit.md). M1.2 design agreed 2026-11-28 and recorded in docs PRs D1 to D4. C1 and C2 done. Reordered 2026-12-21 around a working answer first ([build order](#build-order)). Steps 1 to 4 done; the owner checked the first 40 cases on 2026-12-26. Steps 5 and 6 planned again on 2026-12-29 ([ADR 0025](../adr/0025-lecture-slides-and-search-without-a-database.md)). Step 5 measured ([results](../research/research-log.md#2026-12-30-step-5s-measurements-on-lecture-slides)): all [8 parts](#m16-corpus-extraction-and-search) have run. Step 6 started with reading the failures. |
 
 **Next steps**
 
@@ -26,9 +26,9 @@ This table is the single place that tracks project status.
 
 Before step 5: the answer form and the quote check. [Better search alone would hardly help](../research/research-log.md#2026-12-28-how-much-could-better-search-help) on today's questions, because half of what still fails is a right answer marked as something else. Quoting a table's header with one of its rows is accepted now. A third choice on the form, for a question that assumes something wrong, [made things worse](../research/research-log.md#2026-12-28-a-third-choice-on-the-answer-form), so the form stays. A newer model of the same size [didn't win](../research/research-log.md#2026-12-28-is-a-newer-model-of-the-same-size-better), so Qwen3 4B stays too. Whether a bigger model does better is still to be tested.
 
-Steps 5 and 6 were planned again on 2026-12-29 around lecture slides ([ADR 0025](../adr/0025-lecture-slides-and-search-without-a-database.md), [why](../research/research-log.md#2026-12-29-are-steps-5-and-6-the-right-plan)). `agent ask` reads PDF and PowerPoint since 0.3.0, and names the page or slide. The [90 questions on slides](../../evals/README.md#public-slides) are drafted and checked. Next is a judge that reads the answers (part 5). The bigger models run whenever Purdue's service is back, and don't hold it up.
+Steps 5 and 6 were planned again on 2026-12-29 around lecture slides ([ADR 0025](../adr/0025-lecture-slides-and-search-without-a-database.md), [why](../research/research-log.md#2026-12-29-are-steps-5-and-6-the-right-plan)). `agent ask` reads PDF and PowerPoint since 0.3.0, and names the page or slide. Step 5 is measured: keyword search stays, and the two biggest problems are going along with a false question and quotes. Next, in step 6, are fixes for those, each against a rule written first, and the bigger models at Purdue.
 
-The [learning note for steps 1 to 3](../learning/steps-1-to-3-cited-answers.md) replaces separate notes for M1.1, M1.3, and M1.7. The [note for step 4](../learning/step-4-the-agent-loop.md) covers M1.5 and M1.8.
+The [learning note for steps 1 to 3](../learning/steps-1-to-3-cited-answers.md) replaces separate notes for M1.1, M1.3, and M1.7. The [note for step 4](../learning/step-4-the-agent-loop.md) covers M1.5 and M1.8, and the [note for step 5](../learning/step-5-lecture-slides.md) covers M1.6.
 
 Carried over from model screening, for M1.3 and M1.4: rerun the thinking-on context test with `--num-predict 512`; record Ollama's flash-attention and KV-cache settings; rerun the one stalled Nemotron row.
 
@@ -59,7 +59,7 @@ Changed 2026-12-21, after the [first end-to-end run](../research/2026-12-21-firs
 | 3 | The state machine (C2b, C2c) and the event log (C3), with the domain types they need (C6) | Every answer leaves a saved run history that can be replayed | State machine and transitions | M1.2 |
 | 4 | The agent loop, budgets, cancellation, and the threat model with the path allowlist | The agent decides what to search, compared with step 1 on the same cases | The loop | M1.5, M1.8 |
 | 5 | PDF and PowerPoint reading, a question set on slides, fairer grading, and a comparison of three kinds of search | `agent ask` answers from lecture slides and names the slide; a one-page search report | The symbol fix, running each comparison | M1.6 |
-| 6 | Fixes for what fails most, a bigger free model, a local web page, the held-out exam | The milestone 1 report, a demo, and a release | Reading the failures, checking and running the held-out cases | M1.4, M1.9 |
+| 6 | Fixes for what fails most, a bigger free model, a local web page, the held-out exam | The milestone 1 report, a demo, and a release | Choosing the fixes, running the held-out exam, looking at a sample of it | M1.4, M1.9 |
 
 The assistant writes the code, and the owner does the parts in the fourth column, reviews everything, and runs the tests that decide something ([ADR 0013](../adr/0013-pull-request-workflow.md)).
 
@@ -130,7 +130,7 @@ First the threat model (the OWASP Top 10 for LLM Applications 2026, the Top 10 f
 
 ### M1.6: Corpus, extraction, and search
 
-**First, the ceiling.** Before building embeddings or a reranker, give the model the correct passages directly and score the answers. That estimates the most that better search could gain with this model and prompt. If the gain is small, fewer search arms are built. Measured once on the 40 repo questions: [no gain](../research/research-log.md#2026-12-28-how-much-could-better-search-help). It is repeated on lecture slides before any other search is built.
+**First, the ceiling.** Before building embeddings or a reranker, give the model the correct passages directly and score the answers. That estimates the most that better search could gain with this model and prompt. If the gain is small, fewer search arms are built. Measured once on the 40 repo questions: [no gain](../research/research-log.md#2026-12-28-how-much-could-better-search-help). Repeated on lecture slides on 2026-12-30: [a gain of 6 of 80](../research/research-log.md#2026-12-30-step-5s-measurements-on-lecture-slides).
 
 In this order. Each part is its own small design and PRs:
 
