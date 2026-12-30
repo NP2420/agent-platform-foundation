@@ -75,7 +75,9 @@ jobs:
       # Known vulnerabilities in every locked dependency (OSV). uv audit is a
       # preview feature; the pinned uv version keeps its interface stable.
       - name: Audit dependencies
-        run: uv audit --locked --preview-features audit
+        # Pillow's ImageMath can crash on a crafted image. python-pptx brings in Pillow, and nothing
+        # here calls ImageMath. This fails again as soon as there is a fixed version to install.
+        run: uv audit --locked --preview-features audit --ignore-until-fixed GHSA-rr9w-vmjp-9cg9
 
   licenses:
     name: licenses
