@@ -47,8 +47,18 @@ def answer(
         ("The limit is 350\n  bar.", "350 bar"),
         ("Use C++ here", "C++"),
         ("It costs $5 (about 4 EUR)", "$5"),
+        ("It doesn\u2019t help.", "doesn't help"),
+        ("It doesn't help.", "doesn\u2019t help"),
     ],
-    ids=["exact", "case", "spacing", "symbols", "starts-with-symbol"],
+    ids=[
+        "exact",
+        "case",
+        "spacing",
+        "symbols",
+        "starts-with-symbol",
+        "curly-apostrophe",
+        "curly-apostrophe-expected",
+    ],
 )
 def test_a_phrase_is_found(text: str, phrase: str) -> None:
     assert mentions(text, phrase)
