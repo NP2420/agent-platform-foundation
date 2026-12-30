@@ -41,7 +41,7 @@ It lists what was fixed, what broke, and what failed in a different way. It refu
 
 ## Public slides
 
-`corpus/manifest.toml` lists openly licensed lecture slides and notes: where each comes from, its licence, and its SHA-256. The files aren't in Git. This downloads them to `corpus/files/` (about 45 MB) and refuses any that don't match:
+`corpus/manifest.toml` lists openly licensed lecture slides and notes: where each comes from, its licence, and its SHA-256. The files aren't in Git. This downloads them to `corpus/files/` (about 60 MB) and refuses any that don't match:
 
 ```bash
 uv run python -m agent_platform.evals.fetch
