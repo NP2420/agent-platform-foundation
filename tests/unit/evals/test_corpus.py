@@ -1,10 +1,18 @@
+import hashlib
 import subprocess
 from pathlib import Path
 
 import pytest
+from pdfs import make_pdf
 
-from agent_platform.evals.cases import Case, Category
-from agent_platform.evals.corpus import Corpus, load_corpus, unknown_sources
+from agent_platform.evals.cases import Case, Category, section_name
+from agent_platform.evals.corpus import (
+    Corpus,
+    PublicCorpus,
+    load_corpus,
+    load_public,
+    unknown_sources,
+)
 
 
 def git(repo: Path, *arguments: str) -> str:
@@ -66,3 +74,41 @@ def test_a_mistyped_section_is_reported(tmp_path: Path, corpus: Corpus) -> None:
     )
 
     assert unknown_sources([case], load_corpus(corpus, tmp_path)) == ["limit: pump.md > Limit"]
+
+
+@pytest.fixture
+def public(tmp_path: Path) -> PublicCorpus:
+    files = tmp_path / "files"
+    files.mkdir()
+    slides = make_pdf(["Momentum"])
+    (files / "week3.pdf").write_bytes(slides)
+    (files / "mine.md").write_text("# Mine\nNot in the manifest.\n")
+    (files / "broken.pdf").write_bytes(b"not in it either")
+    (tmp_path / "manifest.toml").write_text(
+        '[[documents]]\nfile = "week3.pdf"\ntitle = "Week 3"\nauthor = "A. Lecturer"\n'
+        'licence = "CC-BY-4.0"\nlicence_seen_at = "https://example.org"\nretrieved = 2026-12-29\n'
+        f'url = "https://example.org/week3.pdf"\nsha256 = "{hashlib.sha256(slides).hexdigest()}"\n'
+    )
+    return PublicCorpus(manifest="manifest.toml", files="files")
+
+
+def test_only_the_files_in_the_manifest_are_read(tmp_path: Path, public: PublicCorpus) -> None:
+    assert [section_name(p) for p in load_public(public, tmp_path)] == ["week3.pdf > Page 1"]
+
+
+@pytest.mark.parametrize("content", [None, b"edited"], ids=["missing", "changed"])
+def test_a_missing_or_changed_file_says_how_to_get_it(
+    tmp_path: Path, public: PublicCorpus, content: bytes | None
+) -> None:
+    file = tmp_path / "files" / "week3.pdf"
+    file.unlink()
+    if content is not None:
+        file.write_bytes(content)
+
+    with pytest.raises(ValueError, match=r"missing or changed: week3\.pdf\. Run: uv run .*fetch"):
+        load_public(public, tmp_path)
+
+
+def test_a_mistyped_manifest_is_named(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match=r"there is no manifest at corpus/manifst\.toml"):
+        load_public(PublicCorpus(manifest="corpus/manifst.toml", files="files"), tmp_path)

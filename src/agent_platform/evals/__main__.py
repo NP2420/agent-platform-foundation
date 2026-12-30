@@ -9,13 +9,21 @@ from pathlib import Path
 from typing import Annotated
 
 import typer
+from pydantic import TypeAdapter
 
 import agent_platform
 from agent_platform.application.answering import MAX_PASSAGES
 from agent_platform.application.ports import ModelError
 from agent_platform.domain.passages import Passage
 from agent_platform.evals.cases import load_cases
-from agent_platform.evals.corpus import Corpus, load_corpus, read_all, unknown_sources
+from agent_platform.evals.corpus import (
+    Corpus,
+    PublicCorpus,
+    load_corpus,
+    load_public,
+    read_all,
+    unknown_sources,
+)
 from agent_platform.evals.report import Run, passed, rate, report
 from agent_platform.evals.runner import Result, Settings, run_case
 from agent_platform.models.ollama import (
@@ -41,17 +49,26 @@ def code_version(folder: Path) -> str:
     return f"{commit}-dirty" if new_files and not commit.endswith("-dirty") else commit
 
 
+def _digest(passages: list[Passage]) -> str:
+    # Only what a model is shown, so the same documents keep the label they had in older runs.
+    content = "".join(p.model_dump_json(exclude={"page", "content_hash"}) for p in passages)
+    return hashlib.sha256(content.encode()).hexdigest()[:12]
+
+
 def _documents(dataset: Path) -> tuple[list[Passage], str]:
     """The documents a case set is asked about, and which version they are."""
     docs = dataset / "docs"
     if docs.is_dir():
         passages = read_all(docs)
-        # Only what a model is shown, so the same documents keep the label they had in older runs.
-        content = "".join(p.model_dump_json(exclude={"page", "content_hash"}) for p in passages)
-        return passages, f"docs {hashlib.sha256(content.encode()).hexdigest()[:12]}"
+        return passages, f"docs {_digest(passages)}"
 
-    corpus = Corpus.model_validate_json((dataset / "corpus.json").read_bytes())
+    either = TypeAdapter[Corpus | PublicCorpus](Corpus | PublicCorpus)
+    corpus = either.validate_json((dataset / "corpus.json").read_bytes())
     repo = Path(_git(dataset, "rev-parse", "--show-toplevel"))
+    if isinstance(corpus, PublicCorpus):
+        passages = load_public(corpus, repo)
+        # Of the text, not the files: the program that reads them changes too.
+        return passages, f"{corpus.manifest} {_digest(passages)}"
     return load_corpus(corpus, repo), f"{corpus.folder} at {corpus.commit[:12]}"
 
 

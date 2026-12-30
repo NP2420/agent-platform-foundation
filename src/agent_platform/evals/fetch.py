@@ -50,7 +50,8 @@ def load_manifest(path: Path) -> Manifest:
     return Manifest.model_validate(tomllib.loads(path.read_text(encoding="utf-8")), strict=False)
 
 
-def _is_whole(path: Path, document: Document) -> bool:
+def is_whole(path: Path, document: Document) -> bool:
+    """Whether the file is there, and is exactly the one the manifest describes."""
     return path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() == document.sha256
 
 
@@ -84,7 +85,7 @@ def fetch(manifest: Manifest, folder: Path, client: httpx.Client) -> Fetched:
     problems: list[str] = []
     for document in manifest.documents:
         path = folder / document.file
-        if _is_whole(path, document):
+        if is_whole(path, document):
             continue
         try:
             content = _download(client, document)

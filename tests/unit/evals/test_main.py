@@ -12,7 +12,7 @@ from agent_platform.domain.events import ModelDetails, Setting
 from agent_platform.domain.evidence import Quote
 from agent_platform.domain.passages import Passage
 from agent_platform.evals import __main__ as command
-from agent_platform.evals.corpus import Corpus
+from agent_platform.evals.corpus import Corpus, PublicCorpus
 from agent_platform.evals.report import Run
 from agent_platform.evals.runner import Reply, Settings
 from agent_platform.models.ollama import OllamaModel
@@ -183,3 +183,24 @@ def test_a_saved_run_says_how_it_searched(
     assert (result.settings, result.search_version) == (settings, version)
     assert isinstance(result.results[0].reply, Reply)
     assert bool(result.results[0].reply.searches) is (settings.searches > 1)
+
+
+def test_downloaded_documents_are_labelled_by_their_manifest_and_their_text(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    corpus = '{"manifest": "corpus/manifest.toml", "files": "corpus/files"}'
+    (tmp_path / "corpus.json").write_text(corpus)
+    labels: list[str] = []
+    for text in ("The limit is 350 bar.", "The limit is 360 bar."):
+        page = Passage(file="week3.pdf", heading="Page 1", status=None, text=text)
+
+        def load(corpus: PublicCorpus, repo: Path, page: Passage = page) -> list[Passage]:
+            return [page]
+
+        monkeypatch.setattr(command, "load_public", load)
+        found, label = command._documents(tmp_path)  # pyright: ignore[reportPrivateUsage]
+        assert found == [page]
+        labels.append(label)
+
+    assert all(label.startswith("corpus/manifest.toml ") for label in labels)
+    assert labels[0] != labels[1]
