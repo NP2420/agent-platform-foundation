@@ -7,7 +7,8 @@ import pypdfium2.raw as pdfium  # pyright: ignore[reportMissingTypeStubs]
 
 from agent_platform.adapters.worker import LockedError, serve
 
-# Keynote hides the source of each formula in the page, as thousands of characters of code.
+# LaTeXiT, a Mac equation editor, hides the source of each formula in the page, as thousands of
+# characters of code.
 _HIDDEN = re.compile(r"<latexit[^>]*>[^<]*</latexit>")
 
 
