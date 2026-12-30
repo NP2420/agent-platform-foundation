@@ -51,6 +51,18 @@ Runs saved before 2026-12-30 count unsupported answers as misled, in their files
 
 **Limits.** Facts are matched as words, so "it isn't Pyright" counts as stating Pyright, and a right answer in unexpected words can be marked wrong. The false-premise cases are the most exposed, so their answers are read by hand in every run. Read the answers before trusting a small difference.
 
+### The judge
+
+Matching words can't tell "it is" from "it isn't". The judge is a second model that reads each answer beside the pages that hold the answer:
+
+```bash
+uv run python -m agent_platform.evals.judge_run RUN.json --model qwen3:8b --dataset evals/repo-docs
+```
+
+It says why, then right or not right, and lists where it disagrees with the word matching. It changes no score. The verdicts are saved in `judged/`, beside the run. It never sees a score or a mark.
+
+A judge has to be tested before it's believed. `--marks evals/repo-docs/marks.jsonl` compares it with answers that somebody has read, and counts two things apart: right answers accepted, and wrong answers caught.
+
 ## Public slides
 
 `corpus/manifest.toml` lists openly licensed lecture slides and notes: where each comes from, its licence, and its SHA-256. The files aren't in Git. This downloads them to `corpus/files/` (about 60 MB) and refuses any that don't match:

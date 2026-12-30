@@ -1,31 +1,31 @@
-{"case": "dependency-cooldown", "mark": "right", "note": "", "discussed": true}
-{"case": "event-streaming", "mark": "right", "note": "", "discussed": false}
-{"case": "password-hash", "mark": "right", "note": "", "discussed": true}
-{"case": "reindex-default", "mark": "right", "note": "does not name `on_search`", "discussed": true}
-{"case": "chunk-size", "mark": "right", "note": "", "discussed": false}
-{"case": "external-tool-policy", "mark": "right", "note": "", "discussed": false}
-{"case": "temporal-history-cap", "mark": "right", "note": "", "discussed": false}
-{"case": "durability-kill-points", "mark": "right", "note": "", "discussed": false}
-{"case": "ollama-address", "mark": "right", "note": "", "discussed": false}
-{"case": "sbom-format", "mark": "right", "note": "", "discussed": false}
-{"case": "workflow-scanner", "mark": "right", "note": "", "discussed": false}
-{"case": "risk-tiers", "mark": "wrong", "note": "names all three tiers, but says the output folder needs approval; it's elsewhere that does", "discussed": true}
-{"case": "default-classification", "mark": "wrong", "note": "says there's no classification; it's internal. Mixes it up with file access", "discussed": true}
-{"case": "blocked-files", "mark": "right", "note": "", "discussed": false}
-{"case": "python-and-type-checker", "mark": "right", "note": "", "discussed": false}
-{"case": "licence-rules", "mark": "incomplete", "note": "never says the project itself is under Apache-2.0", "discussed": true}
-{"case": "ci-scanners", "mark": "incomplete", "note": "gives the CI job, not the tool (pip-licenses)", "discussed": true}
-{"case": "database-and-model-server", "mark": "none", "note": "says it can't find either", "discussed": true}
-{"case": "passwords-and-mcp", "mark": "right", "note": "", "discussed": false}
-{"case": "deleting-and-writing", "mark": "wrong", "note": "says M1.6; it's milestone 4 (M4.1)", "discussed": true}
-{"case": "current-type-checker", "mark": "right", "note": "", "discussed": false}
-{"case": "previous-type-checker", "mark": "right", "note": "", "discussed": false}
-{"case": "durable-execution-choice", "mark": "right", "note": "", "discussed": false}
-{"case": "licence-scan-environments", "mark": "right", "note": "", "discussed": false}
-{"case": "domain-coverage", "mark": "right", "note": "", "discussed": false}
-{"case": "approvals-phase", "mark": "wrong", "note": "says M1.3; it's M3.2", "discussed": false}
-{"case": "mongodb", "mark": "none", "note": "says the passages don't mention it", "discussed": true}
-{"case": "classifier-blocking", "mark": "right", "note": "", "discussed": false}
-{"case": "firewall-port", "mark": "right", "note": "", "discussed": false}
-{"case": "chunk-overlap", "mark": "right", "note": "", "discussed": false}
-{"case": "model-fallback", "mark": "right", "note": "", "discussed": false}
+{"run": "20261226T051815Z_repo-docs_qwen3-4b-q4_K_M", "case": "dependency-cooldown", "mark": "right", "note": "", "discussed": true}
+{"run": "20261226T051815Z_repo-docs_qwen3-4b-q4_K_M", "case": "event-streaming", "mark": "right", "note": "", "discussed": false}
+{"run": "20261226T051815Z_repo-docs_qwen3-4b-q4_K_M", "case": "password-hash", "mark": "right", "note": "", "discussed": true}
+{"run": "20261226T051815Z_repo-docs_qwen3-4b-q4_K_M", "case": "reindex-default", "mark": "right", "note": "does not name `on_search`", "discussed": true}
+{"run": "20261226T051815Z_repo-docs_qwen3-4b-q4_K_M", "case": "chunk-size", "mark": "right", "note": "", "discussed": false}
+{"run": "20261226T051815Z_repo-docs_qwen3-4b-q4_K_M", "case": "external-tool-policy", "mark": "right", "note": "", "discussed": false}
+{"run": "20261226T051815Z_repo-docs_qwen3-4b-q4_K_M", "case": "temporal-history-cap", "mark": "right", "note": "", "discussed": false}
+{"run": "20261226T051815Z_repo-docs_qwen3-4b-q4_K_M", "case": "durability-kill-points", "mark": "right", "note": "", "discussed": false}
+{"run": "20261226T051815Z_repo-docs_qwen3-4b-q4_K_M", "case": "ollama-address", "mark": "right", "note": "", "discussed": false}
+{"run": "20261226T051815Z_repo-docs_qwen3-4b-q4_K_M", "case": "sbom-format", "mark": "right", "note": "", "discussed": false}
+{"run": "20261226T051815Z_repo-docs_qwen3-4b-q4_K_M", "case": "workflow-scanner", "mark": "right", "note": "", "discussed": false}
+{"run": "20261226T051815Z_repo-docs_qwen3-4b-q4_K_M", "case": "risk-tiers", "mark": "wrong", "note": "names all three tiers, but says the output folder needs approval; it's elsewhere that does", "discussed": true}
+{"run": "20261226T051815Z_repo-docs_qwen3-4b-q4_K_M", "case": "default-classification", "mark": "wrong", "note": "says there's no classification; it's internal. Mixes it up with file access", "discussed": true}
+{"run": "20261226T051815Z_repo-docs_qwen3-4b-q4_K_M", "case": "blocked-files", "mark": "right", "note": "", "discussed": false}
+{"run": "20261226T051815Z_repo-docs_qwen3-4b-q4_K_M", "case": "python-and-type-checker", "mark": "right", "note": "", "discussed": false}
+{"run": "20261226T051815Z_repo-docs_qwen3-4b-q4_K_M", "case": "licence-rules", "mark": "incomplete", "note": "never says the project itself is under Apache-2.0", "discussed": true}
+{"run": "20261226T051815Z_repo-docs_qwen3-4b-q4_K_M", "case": "ci-scanners", "mark": "incomplete", "note": "gives the CI job, not the tool (pip-licenses)", "discussed": true}
+{"run": "20261226T051815Z_repo-docs_qwen3-4b-q4_K_M", "case": "database-and-model-server", "mark": "none", "note": "says it can't find either", "discussed": true}
+{"run": "20261226T051815Z_repo-docs_qwen3-4b-q4_K_M", "case": "passwords-and-mcp", "mark": "right", "note": "", "discussed": false}
+{"run": "20261226T051815Z_repo-docs_qwen3-4b-q4_K_M", "case": "deleting-and-writing", "mark": "wrong", "note": "says M1.6; it's milestone 4 (M4.1)", "discussed": true}
+{"run": "20261226T051815Z_repo-docs_qwen3-4b-q4_K_M", "case": "current-type-checker", "mark": "right", "note": "", "discussed": false}
+{"run": "20261226T051815Z_repo-docs_qwen3-4b-q4_K_M", "case": "previous-type-checker", "mark": "right", "note": "", "discussed": false}
+{"run": "20261226T051815Z_repo-docs_qwen3-4b-q4_K_M", "case": "durable-execution-choice", "mark": "right", "note": "", "discussed": false}
+{"run": "20261226T051815Z_repo-docs_qwen3-4b-q4_K_M", "case": "licence-scan-environments", "mark": "right", "note": "", "discussed": false}
+{"run": "20261226T051815Z_repo-docs_qwen3-4b-q4_K_M", "case": "domain-coverage", "mark": "right", "note": "", "discussed": false}
+{"run": "20261226T051815Z_repo-docs_qwen3-4b-q4_K_M", "case": "approvals-phase", "mark": "wrong", "note": "says M1.3; it's M3.2", "discussed": false}
+{"run": "20261226T051815Z_repo-docs_qwen3-4b-q4_K_M", "case": "mongodb", "mark": "none", "note": "says the passages don't mention it", "discussed": true}
+{"run": "20261226T051815Z_repo-docs_qwen3-4b-q4_K_M", "case": "classifier-blocking", "mark": "right", "note": "", "discussed": false}
+{"run": "20261226T051815Z_repo-docs_qwen3-4b-q4_K_M", "case": "firewall-port", "mark": "right", "note": "", "discussed": false}
+{"run": "20261226T051815Z_repo-docs_qwen3-4b-q4_K_M", "case": "chunk-overlap", "mark": "right", "note": "", "discussed": false}
+{"run": "20261226T051815Z_repo-docs_qwen3-4b-q4_K_M", "case": "model-fallback", "mark": "right", "note": "", "discussed": false}
