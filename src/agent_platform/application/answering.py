@@ -8,7 +8,7 @@ from agent_platform.domain.evidence import Quote, find_passage, quote_problem
 from agent_platform.domain.passages import Passage
 
 MAX_PASSAGES = 6
-# About 6,000 tokens, to fit num_ctx in models/ollama.py: Ollama silently cuts a longer prompt.
+# About 6,000 tokens, to fit num_ctx in models/ollama.py: a longer prompt is refused.
 MAX_CHARACTERS = 20_000
 
 
