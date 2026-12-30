@@ -39,6 +39,14 @@ It lists what was fixed, what broke, and what failed in a different way. It refu
 
 **Limits.** Facts are matched as words, so "it isn't Pyright" counts as stating Pyright, and a right answer in unexpected words can be marked wrong. The false-premise cases are the most exposed, so their answers are read by hand in every run. Read the answers before trusting a small difference.
 
+## Public slides
+
+`corpus/manifest.toml` lists openly licensed lecture slides and notes: where each comes from, its licence, and its SHA-256. The files aren't in Git. This downloads them to `corpus/files/` (about 45 MB) and refuses any that don't match:
+
+```bash
+uv run python -m agent_platform.evals.fetch
+```
+
 ## context_scaling.py
 
 Measures how each model behaves as `num_ctx` grows: Ollama's reported allocation, the GPU/CPU split, `nvidia-smi` memory, prompt and generation speed, and whether a code word placed at the start of a long prompt is still recalled at the end.

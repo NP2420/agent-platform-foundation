@@ -272,3 +272,15 @@ The method is, the documents weren't. The owner mainly wants to ask about class 
 - **Questions written by a model** ranked search settings as human questions did, but not answering models ([2508.11758](https://arxiv.org/abs/2508.11758), a workshop paper). So the owner checks every one.
 - **Reading real failures comes before building checks** ([Hamel Husain](https://hamel.dev/blog/posts/evals-faq/), [Anthropic](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)). This is practice, not experiment.
 - **Free services, read on 2026-12-29:** Groq allows [100 requests a day](https://console.groq.com/docs/rate-limits) on its bigger models and [doesn't keep inputs by default](https://console.groq.com/docs/your-data). Google's free tier [may use what is sent](https://ai.google.dev/gemini-api/terms), so it isn't used.
+
+### 2026-12-29: Reading real slides
+
+Measured with the new PDF and PowerPoint readers, on public files only.
+
+- **python-pptx leaves out every text box that holds an equation.** PowerPoint stores such a box twice, and the library skips both. It also leaves out the words in SmartArt. Our reader walks the slide's XML instead, and keeps an equation's structure, so a half reads as 1/2 and not 12. On four real decks it found everything the library did. None of the four holds an equation or SmartArt, so those have only been tested on files we made.
+- **Some PDFs hide pages of code.** Slides exported from Keynote keep the source of each formula in the page, as `<latexit>` blocks. They were 41% of the characters in one lecture. The reader removes them.
+- **A PDF can hold wrong letters.** In one lecture "fi" comes out as "E", so "first" reads "Eirst". pypdf reads the same, so the file itself is wrong. It isn't corrected, and a search for "first" misses those pages.
+- **A hyphen at the end of a line can't be read safely.** pypdfium2 marks it. Of 46 words split that way in the ten files, 14 are one word ("equiva-lent") and at least 19 keep their hyphen ("self-attention"). The reader keeps the hyphen, so a few split words can't be found.
+- **"Has a PDF" doesn't mean "has text".** All five Data414 slide decks we tried are pictures: neither pypdfium2 nor pypdf finds a word in them. The same course's notes do have text, so the corpus uses those. The picture decks are kept in mind for the picture test.
+- **Reading is fast enough for now.** Ten files, 245 pages and 44 MB, take about 2 s, one process each. That is paid on every question, so a folder of a hundred decks would need saved text.
+- **Open PowerPoint decks in English are hard to find.** OpenStax's are [marked as locked](https://openstax.org/details/books/introduction-computer-science) for checked instructors, and the book is CC BY-NC-SA, so they aren't used. The four decks above are [in Spanish](https://github.com/jorge-xifra/Cursos) (CC BY-SA 4.0), and aren't in the corpus.

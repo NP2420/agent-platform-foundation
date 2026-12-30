@@ -9,7 +9,7 @@ import typer
 from pydantic import ValidationError
 
 from agent_platform.evals import fetch as fetching
-from agent_platform.evals.fetch import Document, Fetched, Manifest, fetch
+from agent_platform.evals.fetch import Document, Fetched, Manifest, fetch, load_manifest
 
 SLIDES = b"%PDF slides"
 
@@ -169,3 +169,10 @@ def test_a_careless_entry_is_refused(changes: dict[str, str]) -> None:
 def test_two_files_cannot_share_a_name() -> None:
     with pytest.raises(ValidationError, match="same file name"):
         Manifest(documents=(document(), document()))
+
+
+def test_the_real_manifest_is_valid_and_links_to_fixed_commits() -> None:
+    manifest = load_manifest(Path(__file__).parents[3] / "corpus" / "manifest.toml")
+
+    for entry in manifest.documents:
+        assert any(len(part) == 40 for part in entry.url.split("/")), entry.file
