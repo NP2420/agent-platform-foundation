@@ -5,6 +5,7 @@ from typing import Any
 
 import httpx
 import pytest
+from pydantic import BaseModel
 
 from agent_platform.application.ports import (
     AnswerModel,
@@ -351,3 +352,43 @@ def test_the_search_request_shows_the_question_the_searches_and_the_passages() -
         "Passages:\n\nnew.md > Limits\nThe limit is 350 bar.\n\nold.md > Limits\nIt is 300.\n\n"
         "Searches so far:\n- limit\n- bar\n\nQuestion: What is the limit?"
     )
+
+
+class Form(BaseModel):
+    right: bool
+
+
+def fill_in(handler: Handler) -> Form:
+    async def run() -> Form:
+        transport = httpx.MockTransport(handler)
+        async with httpx.AsyncClient(base_url="http://ollama", transport=transport) as client:
+            return await OllamaModel(client, "m").fill_in("S", "U", {"type": "object"}, Form)
+
+    return asyncio.run(run())
+
+
+def test_another_form_can_be_filled_in() -> None:
+    sent: list[Any] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        sent.append(json.loads(request.content))
+        return httpx.Response(200, json={"message": {"content": '{"right": true}'}})
+
+    assert fill_in(handler) == Form(right=True)
+    assert sent[0]["format"] == {"type": "object"}
+    assert [each["content"] for each in sent[0]["messages"]] == ["S", "U"]
+
+
+@pytest.mark.parametrize(
+    ("handler", "code"),
+    [
+        (replying({"right": True}, done_reason="length"), "answer_cut_off"),
+        (replying({"left": True}), "bad_reply"),
+    ],
+    ids=["cut-off", "wrong-form"],
+)
+def test_a_form_that_cannot_be_used_is_an_error(handler: Handler, code: str) -> None:
+    with pytest.raises(ModelError) as caught:
+        fill_in(handler)
+
+    assert caught.value.code == code
