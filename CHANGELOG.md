@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.3.0](https://github.com/NP2420/agent-platform-foundation/compare/v0.2.0...v0.3.0) (2026-12-30)
+
+
+### Features
+
+* answer from PDF files and name the page ([#113](https://github.com/NP2420/agent-platform-foundation/issues/113)) ([f301571](https://github.com/NP2420/agent-platform-foundation/commit/f3015711aa18d2432aba674ac7198cf7ad88fe27))
+* answer from PowerPoint files and name the slide ([#117](https://github.com/NP2420/agent-platform-foundation/issues/117)) ([b3b7b64](https://github.com/NP2420/agent-platform-foundation/commit/b3b7b648c138400888d912f555531fe174adee6d))
+* ask the evals about downloaded documents ([#118](https://github.com/NP2420/agent-platform-foundation/issues/118)) ([1476e88](https://github.com/NP2420/agent-platform-foundation/commit/1476e88f6bc5b892208de07d56e7957546d88650))
+* download public documents for the evals and check them ([#112](https://github.com/NP2420/agent-platform-foundation/issues/112)) ([ccaaa0b](https://github.com/NP2420/agent-platform-foundation/commit/ccaaa0beee959ed6470be6a45d0a167f1c6719ef))
+* keep accents, Greek letters, and names like C++ in search ([#104](https://github.com/NP2420/agent-platform-foundation/issues/104)) ([32f2464](https://github.com/NP2420/agent-platform-foundation/commit/32f2464e4f713d631cd1d7eff4255be4b93db6c9))
+* list the public lectures the evals ask about ([#115](https://github.com/NP2420/agent-platform-foundation/issues/115)) ([8e679c4](https://github.com/NP2420/agent-platform-foundation/commit/8e679c40aaf2d4d9e7b3416c91f84da5c324ad4c))
+* never read files whose names suggest passwords or keys ([#108](https://github.com/NP2420/agent-platform-foundation/issues/108)) ([f10f84b](https://github.com/NP2420/agent-platform-foundation/commit/f10f84b439be40c20d78386f36071c305c6f19fd))
+* read the text of a PDF in a separate process ([#110](https://github.com/NP2420/agent-platform-foundation/issues/110)) ([cd6ff10](https://github.com/NP2420/agent-platform-foundation/commit/cd6ff106cb58302cbbe013b53ffa5012c74aee0f))
+* read the text of a PowerPoint file ([#114](https://github.com/NP2420/agent-platform-foundation/issues/114)) ([d41a388](https://github.com/NP2420/agent-platform-foundation/commit/d41a388e7f5e27de37f5ddb4fc6eb46302b4ac22))
+* record the page and content hash of each passage ([#107](https://github.com/NP2420/agent-platform-foundation/issues/107)) ([5de43ee](https://github.com/NP2420/agent-platform-foundation/commit/5de43ee476c2a37481eeac3deb6ab173245437ec))
+* write PowerPoint equations as one line of text ([#111](https://github.com/NP2420/agent-platform-foundation/issues/111)) ([2436f7b](https://github.com/NP2420/agent-platform-foundation/commit/2436f7b7598cc947930e410ef0efc97a746c4242))
+
 ## [0.2.0](https://github.com/NP2420/agent-platform-foundation/compare/v0.1.5...v0.2.0) (2026-12-29)
 
 
