@@ -58,6 +58,12 @@ jobs:
       - name: Coverage of the domain package must be 100%
         run: uv run coverage report --include="src/agent_platform/domain/*" --fail-under=100
 
+      # No model needed. The questions are about the docs at one commit, which this checkout lacks.
+      - name: Search still finds the pages each question needs
+        run: |
+          git fetch --quiet --depth 1 origin "$(jq -r .commit evals/repo-docs/corpus.json)"
+          uv run python -m agent_platform.evals.search --known-misses evals/repo-docs/search-misses.txt
+
   audit:
     name: audit
     runs-on: ubuntu-latest

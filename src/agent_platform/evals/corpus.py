@@ -52,11 +52,18 @@ def read_all(folder: Path, listed: Container[str] | None = None) -> list[Passage
 def load_corpus(corpus: Corpus, repo: Path) -> list[Passage]:
     """Reads the files as they were at the commit, whatever the working copy says now.
 
-    Raises ValueError if a document can't be used, or if an excluded file isn't there: a typo would
-    let the answers back in.
+    Raises ValueError if the commit isn't here, if a document can't be used, or if an excluded file
+    isn't there: a typo would let the answers back in.
     """
     command = ["git", "-C", str(repo), "archive", corpus.commit, "--", corpus.folder]
-    archive = subprocess.run(command, check=True, capture_output=True).stdout  # noqa: S603
+    try:
+        archive = subprocess.run(command, check=True, capture_output=True).stdout  # noqa: S603
+    except subprocess.CalledProcessError as exc:
+        # A shallow clone holds only the newest commit.
+        raise ValueError(
+            f"can't read {corpus.folder} at {corpus.commit}. "
+            f"If the commit is missing, run: git fetch --depth 1 origin {corpus.commit}"
+        ) from exc
     with TemporaryDirectory() as folder, tarfile.open(fileobj=io.BytesIO(archive)) as tar:
         tar.extractall(folder, filter="data")
         passages = read_all(Path(folder, corpus.folder))
