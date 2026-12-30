@@ -104,3 +104,23 @@ licence_seen_at = "https://www.kamperh.com/data414/"
 retrieved = 2026-12-29
 url = "https://raw.githubusercontent.com/kamperh/data414/60bb5cf854f21d490820d9c566465bee117982ae/notes/20_pca_notes.pdf"
 sha256 = "82afa822d81a84c883267d22b6354c0f9636d7db92cb5a286845a72c8f5d5efd"
+
+[[documents]]
+file = "statrethinking-MultilevelModels.pdf"
+title = "Statistical Rethinking: Multilevel models"
+author = "Richard McElreath"
+licence = "CC0-1.0"
+licence_seen_at = "https://github.com/rmcelreath/stat_rethinking_2025/blob/62aff712ca09f9ed109811d2f5cef979856e8e86/LICENSE"
+retrieved = 2026-12-30
+url = "https://raw.githubusercontent.com/rmcelreath/stat_rethinking_2025/62aff712ca09f9ed109811d2f5cef979856e8e86/slides/Lecture_12-GLMM1.pdf"
+sha256 = "f7af794e49616192f4dfdd068ccaa8c14a9c517e9c8dcc8163f01006b5100502"
+
+[[documents]]
+file = "statrethinking-Measurement.pdf"
+title = "Statistical Rethinking: Measurement and misclassification"
+author = "Richard McElreath"
+licence = "CC0-1.0"
+licence_seen_at = "https://github.com/rmcelreath/stat_rethinking_2025/blob/62aff712ca09f9ed109811d2f5cef979856e8e86/LICENSE"
+retrieved = 2026-12-30
+url = "https://raw.githubusercontent.com/rmcelreath/stat_rethinking_2025/62aff712ca09f9ed109811d2f5cef979856e8e86/slides/Lecture_17-measurement.pdf"
+sha256 = "2a36dae7ca814ccd72d92d24a791a901f1adf047c70c01386b7864714cacbc91"
