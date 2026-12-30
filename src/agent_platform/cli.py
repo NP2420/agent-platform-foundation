@@ -42,6 +42,12 @@ def main() -> None:
     """Answers questions about your documents, with quotes you can check."""
 
 
+def _pages(numbers: tuple[int, ...]) -> str:
+    shown = ", ".join(map(str, numbers[:10]))
+    more = f" and {len(numbers) - 10} more" if len(numbers) > 10 else ""
+    return f"page{'s' if len(numbers) > 1 else ''} {shown}{more}"
+
+
 def _load(folder: Path) -> KeywordSearch:
     """Search over every document in the folder. A file that can't be used is named on stderr.
 
@@ -50,6 +56,8 @@ def _load(folder: Path) -> KeywordSearch:
     documents = read_documents(folder)
     for skipped in documents.skipped:
         warn(f"Skipped {one_line(skipped.file)}: {skipped.why}.")
+    for blank in documents.blank:
+        warn(f"No text on {_pages(blank.pages)} of {one_line(blank.file)}: pictures, or damaged.")
     if not documents.passages:
         raise NothingToSearchError
     return KeywordSearch(documents.passages)
@@ -66,7 +74,7 @@ def _delete_old_content(clock: SystemClock) -> None:
 def ask(
     question: str,
     docs: Annotated[
-        Path, typer.Option(exists=True, file_okay=False, help="Folder of Markdown files.")
+        Path, typer.Option(exists=True, file_okay=False, help="Folder of Markdown and PDF files.")
     ] = Path("docs"),
     model: Annotated[str, typer.Option(envvar="AGENT_MODEL")] = "qwen3:4b-q4_K_M",
     ollama_url: Annotated[str, typer.Option(envvar="OLLAMA_BASE_URL")] = DEFAULT_ADDRESS,
