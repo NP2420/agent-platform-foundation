@@ -4,10 +4,9 @@ import re
 from pathlib import Path
 
 from agent_platform.domain.passages import Passage
-from agent_platform.retrieval.splitting import split_lines
+from agent_platform.retrieval.splitting import MAX_HEADING, split_lines
 
-# The limits on Passage. A longer heading or status is cut, not refused.
-_MAX_HEADING = 512
+# The limit on Passage. A longer status is cut, not refused.
 _MAX_STATUS = 1_024
 # Three or more backticks or tildes. Backticks later in the line make it inline code instead.
 _FENCE = re.compile(r"\s*(`{3,}(?=[^`]*$)|~{3,})(.*)")
@@ -44,7 +43,7 @@ def split_markdown(file: str, source: str, content_hash: str | None = None) -> l
     return [
         Passage(
             file=file,
-            heading=heading[:_MAX_HEADING],
+            heading=heading[:MAX_HEADING],
             status=status.group(1).rstrip()[:_MAX_STATUS] if status else None,
             text=text,
             content_hash=content_hash,

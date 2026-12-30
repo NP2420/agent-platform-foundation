@@ -4,16 +4,23 @@ import hashlib
 import os
 import re
 import stat
+from collections.abc import Iterator
 from pathlib import Path
 
 from pydantic import ValidationError
 
+from agent_platform.adapters.page_reader import UnreadablePagesError, read_pages
 from agent_platform.domain.base import DomainModel
 from agent_platform.domain.passages import Passage
 from agent_platform.retrieval.markdown import split_markdown
+from agent_platform.retrieval.pages import split_pages
 
 # Far more than any document needs, and little enough to hold in memory.
 MAX_BYTES = 10_000_000
+# Slides are mostly pictures.
+MAX_PAGED_BYTES = 100_000_000
+# The files that have pages, and the program that reads each kind.
+_PAGED = {".pdf": "agent_platform.adapters.pdf"}
 # Names that end in words for passwords or keys. Hidden files and other file types are never read at
 # all, which already covers .env, SSH keys, and exported password files. Only the end of a name
 # counts, so notes on "Passwords and authentication" are still read.
@@ -25,7 +32,6 @@ _SECRET = re.compile(
     # 1Password puts an account code after these words.
     r"|\bemergency kit\b"
 )
-
 NAME_SUGGESTS_SECRETS = "its name suggests passwords or keys; rename it if it's safe to read"
 
 
@@ -34,9 +40,17 @@ class Skipped(DomainModel):
     why: str
 
 
+class Blank(DomainModel):
+    """The pages of a file that gave no text: usually pictures, sometimes damaged."""
+
+    file: str
+    pages: tuple[int, ...]
+
+
 class Documents(DomainModel):
     passages: tuple[Passage, ...]
     skipped: tuple[Skipped, ...]
+    blank: tuple[Blank, ...] = ()
 
 
 def _suggests_secrets(path: Path) -> bool:
@@ -49,6 +63,30 @@ def _suggests_secrets(path: Path) -> bool:
 
 class _NotAllowedError(Exception):
     """The message says why, in words a person can be shown."""
+
+
+def _split(file: str, content: bytes) -> tuple[list[Passage], tuple[int, ...]]:
+    """The passages in a file, and the numbers of its pages that have no text."""
+    content_hash = hashlib.sha256(content).hexdigest()
+    if reader := _PAGED.get(Path(file).suffix.lower()):
+        pages = read_pages(content, reader)
+        if not pages:
+            raise _NotAllowedError("it has no pages")
+        blank = tuple(number for number, (_, text) in enumerate(pages, start=1) if not text.strip())
+        if len(blank) == len(pages):
+            raise _NotAllowedError("it has no text, so its pages are probably pictures")
+        return split_pages(file, pages, content_hash), blank
+    # Every kind of line break, the way opening it as text would.
+    text = content.decode("utf-8-sig").replace("\r\n", "\n").replace("\r", "\n")
+    return split_markdown(file, text, content_hash), ()
+
+
+def _files(folder: Path) -> Iterator[Path]:
+    for path in sorted(folder.rglob("*")):
+        # Hidden folders such as .venv and .git hold other people's documents.
+        hidden = any(part.startswith(".") for part in path.relative_to(folder).parts)
+        if path.suffix.lower() in {".md", *_PAGED} and not hidden and path.is_file():
+            yield path
 
 
 def read_documents(folder: Path) -> Documents:
@@ -65,19 +103,12 @@ def read_documents(folder: Path) -> Documents:
         os.close(opened)
     passages: list[Passage] = []
     skipped: list[Skipped] = []
-    for path in sorted(folder.rglob("*.md")):
+    without_text: list[Blank] = []
+    for path in _files(folder):
         name = path.relative_to(folder)
-        # Hidden folders such as .venv and .git hold other people's documents.
-        if not path.is_file() or any(part.startswith(".") for part in name.parts):
-            continue
         try:
-            content = _read(path, inside)
-            content_hash = hashlib.sha256(content).hexdigest()
-            text = content.decode("utf-8-sig")
-            # Every kind of line break, the way opening it as text would.
-            text = text.replace("\r\n", "\n").replace("\r", "\n")
-            passages += split_markdown(name.as_posix(), text, content_hash)
-        except _NotAllowedError as exc:
+            found, blank = _split(name.as_posix(), _read(path, inside))
+        except (_NotAllowedError, UnreadablePagesError) as exc:
             why = str(exc)
         except UnicodeDecodeError:
             why = "it isn't UTF-8 text"
@@ -86,9 +117,12 @@ def read_documents(folder: Path) -> Documents:
         except ValidationError:
             why = "its name can't be used"
         else:
+            passages += found
+            if blank:
+                without_text.append(Blank(file=name.as_posix(), pages=blank))
             continue
         skipped.append(Skipped(file=name.as_posix(), why=why))
-    return Documents(passages=tuple(passages), skipped=tuple(skipped))
+    return Documents(passages=tuple(passages), skipped=tuple(skipped), blank=tuple(without_text))
 
 
 def _location(opened: int) -> Path:
@@ -114,7 +148,8 @@ def _read(path: Path, inside: Path) -> bytes:
             raise _NotAllowedError(NAME_SUGGESTS_SECRETS)
         if real.suffix.lower() != path.suffix.lower():
             raise _NotAllowedError("it links to a file of another type")
-        content = file.read(MAX_BYTES + 1)
-    if len(content) > MAX_BYTES:
-        raise _NotAllowedError(f"it's larger than {MAX_BYTES // 1_000_000} MB")
+        limit = MAX_PAGED_BYTES if path.suffix.lower() in _PAGED else MAX_BYTES
+        content = file.read(limit + 1)
+    if len(content) > limit:
+        raise _NotAllowedError(f"it's larger than {limit // 1_000_000} MB")
     return content

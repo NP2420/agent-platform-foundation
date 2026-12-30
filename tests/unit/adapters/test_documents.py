@@ -3,13 +3,16 @@ import os
 from pathlib import Path
 
 import pytest
+from pdfs import make_pdf
 
 from agent_platform.adapters import documents
 from agent_platform.adapters.documents import (
     NAME_SUGGESTS_SECRETS,
+    Blank,
     Skipped,
     read_documents,
 )
+from agent_platform.adapters.page_reader import UNUSABLE
 
 LINKS_OUT = "it links to a file outside the folder"
 
@@ -248,3 +251,45 @@ def test_things_that_are_not_documents_are_passed_over(folder: Path) -> None:
 
     assert read_documents(folder).skipped == ()
     assert texts(folder) == ["The limit is 350 bar."]
+
+
+def test_a_pdf_is_read_page_by_page(folder: Path) -> None:
+    content = make_pdf(["Gradient descent", "", "Momentum"])
+    (folder / "Week 3.PDF").write_bytes(content)
+    found = read_documents(folder)
+    slides = [passage for passage in found.passages if passage.page]
+
+    assert [(p.file, p.heading, p.page, p.text) for p in slides] == [
+        ("Week 3.PDF", "Page 1", 1, "Gradient descent"),
+        ("Week 3.PDF", "Page 3", 3, "Momentum"),
+    ]
+    assert {p.content_hash for p in slides} == {hashlib.sha256(content).hexdigest()}
+    assert found.blank == (Blank(file="Week 3.PDF", pages=(2,)),)
+
+
+def test_a_pdf_that_cannot_be_read_does_not_stop_the_others(folder: Path) -> None:
+    (folder / "a.pdf").write_bytes(b"junk")
+    (folder / "b.pdf").write_bytes(make_pdf(["Marks"], locked=True))
+    (folder / "c.pdf").write_bytes(make_pdf(["", ""]))
+    found = read_documents(folder)
+
+    assert [p.file for p in found.passages] == ["pump.md"]
+    assert found.skipped == (
+        Skipped(file="a.pdf", why=UNUSABLE),
+        Skipped(file="b.pdf", why="it's locked with a password"),
+        Skipped(file="c.pdf", why="it has no text, so its pages are probably pictures"),
+    )
+    assert found.blank == ()
+
+
+def test_a_pdf_may_be_larger_than_a_markdown_file(
+    folder: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(documents, "MAX_BYTES", 100)
+    monkeypatch.setattr(documents, "MAX_PAGED_BYTES", 1_000_000)
+    (folder / "fits.pdf").write_bytes(make_pdf(["Momentum"]))
+    (folder / "huge.pdf").write_bytes(b"x" * 1_000_001)
+    found = read_documents(folder)
+
+    assert "Momentum" in [passage.text for passage in found.passages]
+    assert found.skipped == (Skipped(file="huge.pdf", why="it's larger than 1 MB"),)
