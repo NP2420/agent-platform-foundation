@@ -9,6 +9,9 @@ from agent_platform.domain.base import DomainModel
 from agent_platform.domain.evidence import DASHES, WORD
 from agent_platform.evals.cases import Case, section_name
 
+# Dashes, and a curly apostrophe for a straight one.
+_ALIKE = DASHES | str.maketrans("\u2019", "'")
+
 
 class Score(DomainModel):
     """One check per thing that can go wrong. None means the check doesn't apply."""
@@ -43,7 +46,7 @@ def mentions(text: str, phrase: str) -> bool:
     if not phrase.strip():
         return False
 
-    text, phrase = (each.lower().translate(DASHES) for each in (text, phrase))
+    text, phrase = (each.lower().translate(_ALIKE) for each in (text, phrase))
     pattern = r"\s+".join(map(re.escape, phrase.split()))
     words = list(WORD.finditer(text))
 
