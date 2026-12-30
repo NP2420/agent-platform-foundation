@@ -158,6 +158,8 @@ class OllamaModel:
             "model": self._model,
             "stream": False,
             "think": False,
+            # Without this, Ollama cuts half of a prompt that doesn't fit, and answers anyway.
+            "shift": False,
             "format": schema,
             "options": options,
             "messages": [
@@ -218,6 +220,12 @@ class OllamaModel:
         except httpx.HTTPStatusError as exc:
             if exc.response.status_code == 404:
                 raise self._not_found(exc.response) from exc
+            if "longer than the context length" in exc.response.text:
+                raise ModelError(
+                    f"too much text for {self._model} to read at once",
+                    "prompt_too_long",
+                    ErrorClass.INVALID,
+                ) from exc
             raise ModelError(
                 f"The server at {self._host()} returned HTTP {exc.response.status_code}",
                 "server_error",

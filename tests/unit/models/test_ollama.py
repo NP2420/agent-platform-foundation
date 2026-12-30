@@ -182,6 +182,21 @@ def test_each_failure_has_a_code_to_save(
     assert (caught.value.code, caught.value.error_class) == (code, error_class)
 
 
+def test_a_prompt_that_does_not_fit_is_refused_instead_of_cut() -> None:
+    sent: list[Any] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        sent.append(json.loads(request.content))
+        why = "the prompt is longer than the context length currently available to the model"
+        return httpx.Response(400, json={"error": why})
+
+    with pytest.raises(ModelError, match="too much text for small-model") as caught:
+        draft(handler)
+
+    assert sent[0]["shift"] is False
+    assert (caught.value.code, caught.value.error_class) == ("prompt_too_long", ErrorClass.INVALID)
+
+
 def test_a_password_in_the_address_is_never_shown() -> None:
     handler = failing(httpx.ConnectError("refused"))
 

@@ -133,6 +133,7 @@ def test_ask_goes_from_a_folder_straight_to_the_model_and_back(
         "model": "small:4b",
         "stream": False,
         "think": False,
+        "shift": False,
         "format": REPLY_SCHEMA,
         "options": {"temperature": 0, "seed": 42, "num_ctx": 8192, "num_predict": 1000},
     }
