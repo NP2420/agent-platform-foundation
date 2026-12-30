@@ -198,7 +198,7 @@ def test_downloaded_documents_are_labelled_by_their_manifest_and_their_text(
             return [page]
 
         monkeypatch.setattr(command, "load_public", load)
-        found, label = command._documents(tmp_path)  # pyright: ignore[reportPrivateUsage]
+        found, label = command.documents(tmp_path)
         assert found == [page]
         labels.append(label)
 

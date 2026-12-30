@@ -59,7 +59,7 @@ def compare(before: Run, after: Run) -> str:
     return "\n".join(lines)
 
 
-def _load(path: Path) -> Run:
+def load_run(path: Path) -> Run:
     try:
         return Run.model_validate_json(path.read_bytes())
     except ValidationError as exc:
@@ -72,7 +72,7 @@ def main(
 ) -> None:
     """Compare two saved runs, case by case."""
     try:
-        typer.echo(compare(_load(before), _load(after)))
+        typer.echo(compare(load_run(before), load_run(after)))
     except ValueError as exc:
         typer.secho(f"Error: {exc}", fg="red", err=True)
         raise typer.Exit(1) from exc
