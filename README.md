@@ -21,7 +21,7 @@ QUOTES
 ```mermaid
 flowchart LR
     Q[Question] --> S[Keyword search]
-    D[(Markdown and PDF files)] --> S
+    D[(Markdown, PDF, and<br/>PowerPoint files)] --> S
     S -->|best 6 passages| M[Local model]
     M -->|answer and quotes| C{Is every quote in<br/>the passage it cites?}
     M -->|not in the passages| N[Declines]
@@ -65,7 +65,7 @@ ollama pull qwen3:4b-q4_K_M
 uv run agent ask "Which type checker is authoritative?"
 ```
 
-That asks about this repository's `docs/`. Add `--docs FOLDER` for your own Markdown and PDF files. Text is read from PDFs, but not pictures, or notes typed on top of a page. To see the newest run again, with its passages and timings:
+That asks about this repository's `docs/`. Add `--docs FOLDER` for your own Markdown, PDF, and PowerPoint files. Pictures and charts aren't read, nor are notes typed on top of a PDF page. To see the newest run again, with its passages and timings:
 
 ```bash
 uv run agent show

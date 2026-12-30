@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 from pdfs import make_pdf
+from slides import add_slide, deck_bytes, new_deck
 
 from agent_platform.adapters import documents
 from agent_platform.adapters.documents import (
@@ -293,3 +294,21 @@ def test_a_pdf_may_be_larger_than_a_markdown_file(
 
     assert "Momentum" in [passage.text for passage in found.passages]
     assert found.skipped == (Skipped(file="huge.pdf", why="it's larger than 1 MB"),)
+
+
+def test_a_powerpoint_file_is_read_slide_by_slide(folder: Path) -> None:
+    deck = new_deck()
+    add_slide(deck, "Momentum", "Keep some of the last step.")
+    (folder / "week3.pptx").write_bytes(deck_bytes(deck))
+    # PowerPoint keeps this beside a file that is open.
+    (folder / "~$week3.pptx").write_bytes(b"owner")
+    found = read_documents(folder)
+
+    assert found.skipped == ()
+    assert [(p.heading, p.page) for p in found.passages if p.page] == [("Slide 1: Momentum", 1)]
+
+
+def test_a_deck_without_slides_says_so(folder: Path) -> None:
+    (folder / "empty.pptx").write_bytes(deck_bytes(new_deck()))
+
+    assert read_documents(folder).skipped == (Skipped(file="empty.pptx", why="it has no pages"),)

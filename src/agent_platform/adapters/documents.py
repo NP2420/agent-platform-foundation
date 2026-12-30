@@ -20,7 +20,10 @@ MAX_BYTES = 10_000_000
 # Slides are mostly pictures.
 MAX_PAGED_BYTES = 100_000_000
 # The files that have pages, and the program that reads each kind.
-_PAGED = {".pdf": "agent_platform.adapters.pdf"}
+_PAGED = {
+    ".pdf": "agent_platform.adapters.pdf",
+    ".pptx": "agent_platform.adapters.powerpoint",
+}
 # Names that end in words for passwords or keys. Hidden files and other file types are never read at
 # all, which already covers .env, SSH keys, and exported password files. Only the end of a name
 # counts, so notes on "Passwords and authentication" are still read.
@@ -83,8 +86,9 @@ def _split(file: str, content: bytes) -> tuple[list[Passage], tuple[int, ...]]:
 
 def _files(folder: Path) -> Iterator[Path]:
     for path in sorted(folder.rglob("*")):
-        # Hidden folders such as .venv and .git hold other people's documents.
-        hidden = any(part.startswith(".") for part in path.relative_to(folder).parts)
+        # Hidden folders such as .venv and .git hold other people's documents. PowerPoint keeps a
+        # "~$" file beside each one that is open.
+        hidden = any(part.startswith((".", "~$")) for part in path.relative_to(folder).parts)
         if path.suffix.lower() in {".md", *_PAGED} and not hidden and path.is_file():
             yield path
 

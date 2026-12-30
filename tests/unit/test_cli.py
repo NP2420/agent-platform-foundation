@@ -9,6 +9,7 @@ from pathlib import Path
 
 import pytest
 from pdfs import make_pdf
+from slides import add_slide, deck_bytes, new_deck
 from typer.testing import CliRunner, Result
 
 from agent_platform import cli
@@ -111,7 +112,7 @@ def test_declining_is_a_normal_result(
 
 
 NOTHING = (
-    "Error: nothing to search: found no text in .md or .pdf files in the --docs folder "
+    "Error: nothing to search: found no text in .md, .pdf, or .pptx files in the --docs folder "
     "(hidden files and linked folders are skipped)\n"
 )
 
@@ -181,6 +182,16 @@ def test_a_file_that_cannot_be_used_is_skipped_and_named(
     )
 
 
+def test_slides_without_text_are_called_slides(monkeypatch: pytest.MonkeyPatch, docs: Path) -> None:
+    deck = new_deck()
+    add_slide(deck, "Momentum")
+    add_slide(deck, "")
+    (docs / "week3.pptx").write_bytes(deck_bytes(deck))
+    result = ask(monkeypatch, docs, Draft(answered=True, text="350 bar.", quotes=(REAL,)))
+
+    assert result.stderr == "No text on slide 2 of week3.pptx: pictures, charts, or damaged.\n"
+
+
 @pytest.mark.parametrize(
     ("blank", "said"),
     [(1, "page 2"), (3, "pages 2, 3, 4"), (12, "pages 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 and 2 more")],
@@ -191,7 +202,7 @@ def test_pages_without_text_are_named(
     (docs / "week3.pdf").write_bytes(make_pdf(["Momentum", *[""] * blank]))
     result = ask(monkeypatch, docs, Draft(answered=True, text="350 bar.", quotes=(REAL,)))
 
-    assert result.stderr == f"No text on {said} of week3.pdf: pictures, or damaged.\n"
+    assert result.stderr == f"No text on {said} of week3.pdf: pictures, charts, or damaged.\n"
 
 
 def test_a_file_that_cannot_be_opened_says_why(monkeypatch: pytest.MonkeyPatch, docs: Path) -> None:
