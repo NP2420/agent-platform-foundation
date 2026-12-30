@@ -55,7 +55,7 @@ def _digest(passages: list[Passage]) -> str:
     return hashlib.sha256(content.encode()).hexdigest()[:12]
 
 
-def _documents(dataset: Path) -> tuple[list[Passage], str]:
+def documents(dataset: Path) -> tuple[list[Passage], str]:
     """The documents a case set is asked about, and which version they are."""
     docs = dataset / "docs"
     if docs.is_dir():
@@ -96,7 +96,7 @@ def main(
     cases_file = dataset / "cases.jsonl"
     cases = load_cases(cases_file)
     try:
-        passages, version = _documents(dataset)
+        passages, version = documents(dataset)
     except ValueError as exc:
         raise _fail(str(exc)) from exc
     if unknown := unknown_sources(cases, passages):
