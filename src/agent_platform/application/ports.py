@@ -54,7 +54,7 @@ class NothingToSearchError(RunError):
 
     def __init__(self) -> None:
         super().__init__(
-            "nothing to search: found no text in .md or .pdf files in the --docs folder "
+            "nothing to search: found no text in .md, .pdf, or .pptx files in the --docs folder "
             "(hidden files and linked folders are skipped)",
             "nothing_to_search",
             ErrorClass.INVALID,
