@@ -120,6 +120,43 @@ def test_a_changed_quote_is_not_found(text: str) -> None:
     assert check(text) is QuoteProblem.NOT_FOUND
 
 
+# Slanted alpha, m, a, and b, a bold 2 and N, a double-struck N, and one of the two epsilons.
+MATHS = (
+    "Set \U0001d6fc=1/2 and \U0001d45a=(\U0001d44e+\U0001d44f)/\U0001d7d0, with \U0001d40d in "
+    "\u2115. Use 10² samples, ½ of them for x₁, until \U0001d716=0."
+)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Set \u03b1=1/2",
+        "m=(a+b)/2",
+        "with N in N",
+        "\U0001d6c2=\U0001d7cf/2",
+        "10² samples",
+        "\u03f5=0",
+    ],
+    ids=[
+        *("greek", "latin-and-a-digit", "bold-and-double", "bold-in-the-quote", "unchanged"),
+        "same-epsilon",
+    ],
+)
+def test_maths_letters_match_plain_ones(text: str) -> None:
+    assert quote_problem(Quote(passage=1, text=text), [passage(MATHS)]) is None
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["102 samples", "1/2 of them", "12 of them", "for x1", "Set β=1/2", "\u03b5=0"],
+    ids=["power", "fraction", "fraction-as-digits", "subscript", "letter", "other-epsilon"],
+)
+def test_characters_that_mean_something_else_stay_different(text: str) -> None:
+    problem = quote_problem(Quote(passage=1, text=text), [passage(MATHS)])
+
+    assert problem is QuoteProblem.NOT_FOUND
+
+
 @pytest.mark.parametrize("dots", ["...", "…", " ... ", "[...]"])
 def test_a_shortened_quote_needs_every_part(dots: str) -> None:
     assert check(f"Type checking{dots}authoritative checker") is None
