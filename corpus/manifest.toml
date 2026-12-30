@@ -1,0 +1,106 @@
+# Lecture slides and notes that the evals ask about. The files themselves aren't in Git: fetch them
+# with `uv run python -m agent_platform.evals.fetch`.
+#
+# Before adding a file, read its licence at the source, and check that the slides may be reused.
+# Link to a fixed commit, so the file can't change. A deck can hold other people's pictures under
+# other terms, so nothing taken from these files is committed except short quotes in the cases.
+
+[[documents]]
+file = "mlvu-Methodology2.pdf"
+title = "Machine Learning at VU Amsterdam: Methodology 2"
+author = "Peter Bloem"
+licence = "CC-BY-4.0"
+licence_seen_at = "https://mlvu.github.io/#keynote-files-and-re-use-license"
+retrieved = 2026-12-29
+url = "https://raw.githubusercontent.com/mlvu/mlvu.github.io/b9810d16c4a2184f0d835d26f46f7547941d6573/lectures/22.Methodology2.annotated.pdf"
+sha256 = "c095b78dcdb5d006112f0e16ee22a89883a0df92dbc09e018c015164b2d82c58"
+
+[[documents]]
+file = "mlvu-ProbabilisticModels1.pdf"
+title = "Machine Learning at VU Amsterdam: Probabilistic models 1"
+author = "Peter Bloem"
+licence = "CC-BY-4.0"
+licence_seen_at = "https://mlvu.github.io/#keynote-files-and-re-use-license"
+retrieved = 2026-12-29
+url = "https://raw.githubusercontent.com/mlvu/mlvu.github.io/b9810d16c4a2184f0d835d26f46f7547941d6573/lectures/31.ProbabilisticModels1.annotated.pdf"
+sha256 = "c16a8f5aa92db5af2d82d44f90cb14fcc1c5a46d1deb5575d6472b7c6e2c6da0"
+
+[[documents]]
+file = "mlvu-LinearModels2.pdf"
+title = "Machine Learning at VU Amsterdam: Linear models 2"
+author = "Peter Bloem"
+licence = "CC-BY-4.0"
+licence_seen_at = "https://mlvu.github.io/#keynote-files-and-re-use-license"
+retrieved = 2026-12-29
+url = "https://raw.githubusercontent.com/mlvu/mlvu.github.io/b9810d16c4a2184f0d835d26f46f7547941d6573/lectures/32.LinearModels2.annotated.pdf"
+sha256 = "9b4bb8efa6f1adfc27f1cacbfc7b77e1c4335d1629962235f64121ad2768f3e9"
+
+[[documents]]
+file = "mlvu-Trees.pdf"
+title = "Machine Learning at VU Amsterdam: Trees"
+author = "Peter Bloem"
+licence = "CC-BY-4.0"
+licence_seen_at = "https://mlvu.github.io/#keynote-files-and-re-use-license"
+retrieved = 2026-12-29
+url = "https://raw.githubusercontent.com/mlvu/mlvu.github.io/b9810d16c4a2184f0d835d26f46f7547941d6573/lectures/52.Trees.annotated.pdf"
+sha256 = "6a489b8bb451183fa9f204718d02495fc63d6d1edcf3767df93fc4f01ce50ad1"
+
+[[documents]]
+file = "mlvu-SequentialModels.pdf"
+title = "Machine Learning at VU Amsterdam: Sequential models"
+author = "Peter Bloem"
+licence = "CC-BY-4.0"
+licence_seen_at = "https://mlvu.github.io/#keynote-files-and-re-use-license"
+retrieved = 2026-12-29
+url = "https://raw.githubusercontent.com/mlvu/mlvu.github.io/b9810d16c4a2184f0d835d26f46f7547941d6573/lectures/61.SequentialModels.annotated.pdf"
+sha256 = "e5223a47a8c043a30822fbee8d27659d3f3035387fab3f5b31bfb05bc23b002a"
+
+[[documents]]
+file = "data414-overfitting_regularisation.pdf"
+title = "Data414 at Stellenbosch University: Overfitting and regularisation"
+author = "Herman Kamper"
+licence = "CC-BY-SA-4.0"
+licence_seen_at = "https://www.kamperh.com/data414/"
+retrieved = 2026-12-29
+url = "https://raw.githubusercontent.com/kamperh/data414/60bb5cf854f21d490820d9c566465bee117982ae/notes/05_overfitting_regularisation_notes.pdf"
+sha256 = "a0fe53c85fa563413209f500cea50ecbdd34b8ae6affc74271fdf87e2784086d"
+
+[[documents]]
+file = "data414-gradient_descent.pdf"
+title = "Data414 at Stellenbosch University: Gradient descent"
+author = "Herman Kamper"
+licence = "CC-BY-SA-4.0"
+licence_seen_at = "https://www.kamperh.com/data414/"
+retrieved = 2026-12-29
+url = "https://raw.githubusercontent.com/kamperh/data414/60bb5cf854f21d490820d9c566465bee117982ae/notes/09_gradient_descent_notes.pdf"
+sha256 = "c16c90af142b64f31b439b4506cec87d62a99527d5687c35165c4c279a393b5b"
+
+[[documents]]
+file = "data414-preprocessing.pdf"
+title = "Data414 at Stellenbosch University: Preprocessing"
+author = "Herman Kamper"
+licence = "CC-BY-SA-4.0"
+licence_seen_at = "https://www.kamperh.com/data414/"
+retrieved = 2026-12-29
+url = "https://raw.githubusercontent.com/kamperh/data414/60bb5cf854f21d490820d9c566465bee117982ae/notes/12_preprocessing_notes.pdf"
+sha256 = "8fdd8db593848813aa2e1dba5cd26396b2a52eb001cd6ca2b7693d767606f816"
+
+[[documents]]
+file = "data414-kmeans.pdf"
+title = "Data414 at Stellenbosch University: K-means"
+author = "Herman Kamper"
+licence = "CC-BY-SA-4.0"
+licence_seen_at = "https://www.kamperh.com/data414/"
+retrieved = 2026-12-29
+url = "https://raw.githubusercontent.com/kamperh/data414/60bb5cf854f21d490820d9c566465bee117982ae/notes/19_kmeans_notes.pdf"
+sha256 = "e2a983ec8c5f677a6c539976f767202d05021fa589edbb90e7069cb335b594cf"
+
+[[documents]]
+file = "data414-pca.pdf"
+title = "Data414 at Stellenbosch University: Principal components analysis"
+author = "Herman Kamper"
+licence = "CC-BY-SA-4.0"
+licence_seen_at = "https://www.kamperh.com/data414/"
+retrieved = 2026-12-29
+url = "https://raw.githubusercontent.com/kamperh/data414/60bb5cf854f21d490820d9c566465bee117982ae/notes/20_pca_notes.pdf"
+sha256 = "82afa822d81a84c883267d22b6354c0f9636d7db92cb5a286845a72c8f5d5efd"
