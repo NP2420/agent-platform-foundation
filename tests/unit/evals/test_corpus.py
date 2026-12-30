@@ -35,6 +35,13 @@ def corpus(tmp_path: Path) -> Corpus:
     )
 
 
+def test_a_commit_that_is_not_here_says_how_to_get_it(tmp_path: Path, corpus: Corpus) -> None:
+    missing = corpus.model_copy(update={"commit": "0" * 40})
+
+    with pytest.raises(ValueError, match=r"git fetch --depth 1 origin 0{40}"):
+        load_corpus(missing, tmp_path)
+
+
 def test_documents_are_read_as_they_were_at_the_commit(tmp_path: Path, corpus: Corpus) -> None:
     (tmp_path / "docs" / "pump.md").write_text("# Limits\nChanged.\n", encoding="utf-8")
     (tmp_path / "docs" / "new.md").write_text("# New\nAdded later.\n", encoding="utf-8")

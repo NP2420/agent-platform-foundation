@@ -37,6 +37,14 @@ uv run python -m agent_platform.evals.compare evals/results/OLD.json evals/resul
 
 It lists what was fixed, what broke, and what failed in a different way. It refuses runs that used different cases.
 
+To see how many questions get every page they need, without a model:
+
+```bash
+uv run python -m agent_platform.evals.search --dataset evals/slides
+```
+
+MRR, the mean reciprocal rank, is 1 when a needed page always comes first and 0.5 when it always comes second. Every pull request runs this on `repo-docs`, and fails if the questions that miss a page aren't exactly the ones in `search-misses.txt`. Change that list only on purpose.
+
 Every answer ends in one group:
 
 | Group | Means |

@@ -98,7 +98,7 @@ Across types, some cases hinge on exact identifiers (control numbers, setting na
 
 ## Metrics
 
-Report per category, with intervals, and for the whole set. Per-category numbers are directional; only whole-set paired comparisons gate anything.
+Report per category, with intervals, and for the whole set. Per-category numbers are directional; only whole-set paired comparisons gate anything that needs a model. Search needs none and always gives the same result, so every PR checks it question by question ([how](../../evals/README.md#answer-quality)).
 
 - task success;
 - answer accuracy against the expected facts;
