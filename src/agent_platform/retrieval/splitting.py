@@ -2,6 +2,8 @@
 
 from collections.abc import Iterable, Iterator
 
+# The limit on Passage. A longer heading is cut, not refused.
+MAX_HEADING = 512
 MAX_WORDS = 350
 # Ordinary sections stay well under this. It stops pasted data from filling the whole prompt.
 MAX_CHARACTERS = 6_000
