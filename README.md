@@ -54,7 +54,7 @@ Each change is judged by a rule written before the run, usually an exact McNemar
 
 ## What's next
 
-Answering from lecture slides, PDF and PowerPoint, and naming the slide ([why](docs/adr/0025-lecture-slides-and-search-without-a-database.md)). The [roadmap](docs/project/roadmap.md#status) has the order and the current status.
+Measuring how well it answers from lecture slides, then comparing three kinds of search on them ([why](docs/adr/0025-lecture-slides-and-search-without-a-database.md)). The [roadmap](docs/project/roadmap.md#status) has the order and the current status.
 
 ## Try it
 
