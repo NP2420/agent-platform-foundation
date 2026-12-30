@@ -4,6 +4,7 @@ import re
 from collections.abc import Sequence
 from enum import StrEnum
 from typing import Annotated
+from unicodedata import decomposition
 
 from pydantic import Field
 
@@ -31,8 +32,22 @@ class QuoteProblem(StrEnum):
     NOT_FOUND = "not_found"
 
 
+def _plain_letters(text: str) -> str:
+    """Undoes the slanted, bold, and double-struck letters and digits that slides use in maths.
+
+    Nothing else is changed: normalising the text would also turn "10²" into "102".
+    """
+    if text.isascii():
+        return text
+    plain: list[str] = []
+    for char in text:
+        kind, _, code = decomposition(char).partition(" ")
+        plain.append(chr(int(code, 16)) if kind == "<font>" else char)
+    return "".join(plain)
+
+
 def _words(text: str) -> list[str]:
-    return WORD.findall(text.lower().translate(DASHES))
+    return WORD.findall(_plain_letters(text).lower().translate(DASHES))
 
 
 def _in_order(parts: Sequence[list[str]], source: list[str]) -> bool:
@@ -72,9 +87,9 @@ def _is_from_a_table(quote: str, source: str) -> bool:
 def quote_problem(quote: Quote, passages: Sequence[Passage]) -> QuoteProblem | None:
     """What is wrong with the quote, or None if its words are in the passage it cites.
 
-    Capitals, punctuation, and spacing may differ; words and numbers may not. Parts joined by
-    "..." or "…" must all appear, in order. Rows of a table must be whole, and in order. This shows
-    that a quote exists, not that it supports the answer.
+    Capitals, punctuation, spacing, and the style of maths letters may differ; words and numbers may
+    not. Parts joined by "..." or "…" must all appear, in order. Rows of a table must be whole, and
+    in order. This shows that a quote exists, not that it supports the answer.
     """
     if quote.passage < 1 or quote.passage > len(passages):
         return QuoteProblem.UNKNOWN_PASSAGE

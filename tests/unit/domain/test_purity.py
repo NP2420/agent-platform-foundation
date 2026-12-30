@@ -11,7 +11,7 @@ SRC_DIR = DOMAIN_DIR.parent.parent
 
 # Imports are allowed only from the domain or approved top-level modules.
 ALLOWED_TOP_LEVEL = frozenset(
-    {"collections", "datetime", "enum", "math", "re", "typing", "uuid", "pydantic"}
+    {"collections", "datetime", "enum", "math", "re", "typing", "unicodedata", "uuid", "pydantic"}
 )
 
 # Check banned names wherever they appear, regardless of aliases or access path.
