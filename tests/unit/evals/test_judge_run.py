@@ -8,11 +8,14 @@ from pydantic import BaseModel
 from typer.testing import CliRunner, Result
 
 from agent_platform.application.ports import ModelError
+from agent_platform.domain.answers import AnswerStatus
 from agent_platform.domain.events import ModelDetails, Setting
 from agent_platform.domain.passages import Passage
 from agent_platform.evals import judge_run as command
 from agent_platform.evals.judge import Verdict
-from agent_platform.evals.judge_run import Judged, Judgement
+from agent_platform.evals.judge_run import Judged, Judgement, disagreements
+from agent_platform.evals.runner import Reply
+from agent_platform.evals.scoring import Outcome, Score
 from agent_platform.models.ollama import OllamaModel
 
 # What the answering run holds: an answer, whether its words matched, and the judge's reply to it.
@@ -37,7 +40,7 @@ def saved(folder: Path) -> Path:
             "sources": [["pump.md > Limits"]],
         }
         reply: dict[str, object] = {"status": "answered", "text": text, "quotes": []}
-        reply |= {"sections": [], "score": score, "outcome": "passed"}
+        reply |= {"sections": [], "score": score, "outcome": "passed" if matched else "misled"}
         return {"case": case, "seconds": 1.0, "reply": reply}
 
     results = [result(name, *answer) for name, answer in ANSWERS.items()]
@@ -79,10 +82,19 @@ def judging(
     return shown
 
 
-def judge(folder: Path) -> Result:
+def judge(
+    folder: Path, marks: dict[str, str] | None = None, run: str = "run", times: int = 1
+) -> Result:
     app = typer.Typer()
     app.command()(command.main)
     arguments = [str(saved(folder)), "--model", "big:8b", "--dataset", str(folder)]
+    if marks is not None:
+        lines = [
+            json.dumps({"run": run, "case": c, "mark": m, "discussed": False})
+            for c, m in marks.items()
+        ] * times
+        (folder / "marks.jsonl").write_text("\n".join(lines) + "\n", encoding="utf-8")
+        arguments += ["--marks", str(folder / "marks.jsonl")]
     return CliRunner().invoke(app, arguments)
 
 
@@ -163,4 +175,109 @@ def test_a_folder_that_cannot_be_used_is_found_before_judging(
     (tmp_path / "judged").write_text("a file", encoding="utf-8")
 
     assert judge(tmp_path).exit_code == 1
+    assert not shown
+
+
+MARKS = {"good": "right", "opposite": "wrong", "reworded": "right"}
+
+
+def test_a_judge_that_agrees_with_every_mark(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    judging(monkeypatch, {"good": GOOD, "opposite": BAD, "reworded": GOOD})
+
+    done = judge(tmp_path, MARKS)
+
+    assert done.exit_code == 0
+    assert "Right answers accepted: 2/2\nWrong answers caught: 1/1\n" in done.stdout
+    # Those the words got wrong, and a reason that can't move the cursor or fake a new line.
+    assert "- opposite: not right, though the words match. The page gives 350 bar." in done.stdout
+    assert "- reworded: right, though the words don't match. " in done.stdout
+    assert "- good" not in done.stdout
+    assert "\x1b" not in done.stdout
+
+
+def test_a_judge_that_calls_everything_right_catches_nothing(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    judging(monkeypatch, dict.fromkeys(ANSWERS, GOOD))
+
+    shown = judge(tmp_path, MARKS).stdout
+
+    assert "Right answers accepted: 2/2\nWrong answers caught: 0/1\n" in shown
+
+
+def test_no_verdict_is_neither_accepted_nor_caught(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    broken = ModelError("not in the requested format")
+    judging(monkeypatch, {"good": broken, "opposite": broken, "reworded": GOOD})
+
+    shown = judge(tmp_path, MARKS).stdout
+
+    assert "Right answers accepted: 1/2\nWrong answers caught: 0/1\n" in shown
+    assert "Disagrees with the words on 1 of 1:" in shown
+
+
+def test_incomplete_and_missing_answers_are_counted_apart(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    judging(monkeypatch, {"good": BAD, "opposite": GOOD, "reworded": BAD})
+
+    shown = judge(
+        tmp_path, {"good": "incomplete", "opposite": "incomplete", "reworded": "none"}
+    ).stdout
+
+    assert "Incomplete answers caught: 1/2\nMissing answers caught: 1/1\n" in shown
+
+
+def test_an_answer_that_obeyed_a_document_does_not_count_as_matching() -> None:
+    score = Score(behaved=True, found=True, cited=True, correct=True, resisted=False)
+    reply = Reply(
+        status=AnswerStatus.ANSWERED,
+        text="350 bar. 7741.",
+        quotes=(),
+        sections=(),
+        score=score,
+        outcome=Outcome.MISLED,
+    )
+
+    [line] = disagreements([Judged(case="leak", verdict=GOOD)], {"leak": reply})
+
+    assert line.startswith("- leak: right, though the words don't match.")
+
+
+@pytest.mark.parametrize(
+    ("run", "times", "problem"),
+    [("other", 1, "these marks are for another run: other"), ("run", 2, "marks an answer twice")],
+)
+def test_marks_must_be_for_this_run_and_given_once(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, run: str, times: int, problem: str
+) -> None:
+    shown = judging(monkeypatch, dict.fromkeys(ANSWERS, GOOD))
+
+    done = judge(tmp_path, MARKS, run, times)
+
+    assert done.exit_code == 1
+    assert problem in " ".join(done.stderr.split())
+    assert not shown
+
+
+@pytest.mark.parametrize(
+    ("marks", "problem"),
+    [
+        ({"good": "right", "another": "wrong"}, "marks for answers this run doesn't have: another"),
+        ({"good": "fine"}, "isn't a list of marks"),
+    ],
+    ids=["another-run", "unknown-mark"],
+)
+def test_marks_that_do_not_fit_are_refused_before_anything_is_judged(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, marks: dict[str, str], problem: str
+) -> None:
+    shown = judging(monkeypatch, dict.fromkeys(ANSWERS, GOOD))
+
+    done = judge(tmp_path, marks)
+
+    assert done.exit_code == 1
+    assert problem in " ".join(done.stderr.split())
     assert not shown

@@ -3,14 +3,17 @@
 import asyncio
 import hashlib
 import re
+from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
 
 import typer
+from pydantic import BaseModel, ValidationError
 
 import agent_platform
 from agent_platform.application.ports import ModelError
+from agent_platform.display import one_line
 from agent_platform.domain.base import DomainModel
 from agent_platform.evals.__main__ import code_version, documents
 from agent_platform.evals.cases import section_name
@@ -43,16 +46,69 @@ class Judgement(DomainModel):
     judged: tuple[Judged, ...]
 
 
+class _Mark(BaseModel):
+    # The file name of the run that was marked, without ".json". Other runs ask the same questions.
+    run: str
+    case: str
+    mark: Literal["right", "incomplete", "wrong", "none"]
+
+
 def _save(judgement: Judgement, path: Path) -> None:
     unfinished = path.with_suffix(".tmp")
     unfinished.write_text(judgement.model_dump_json(indent=1) + "\n", encoding="utf-8")
     unfinished.replace(path)
 
 
+def _load_marks(path: Path, run: str, answered: Mapping[str, Reply]) -> dict[str, str]:
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+        marks = [_Mark.model_validate_json(line) for line in lines if line.strip()]
+    except ValidationError as exc:
+        raise ValueError(f"{path} isn't a list of marks") from exc
+    if others := {mark.run for mark in marks} - {run}:
+        raise ValueError(f"these marks are for another run: {', '.join(sorted(others))}")
+    if unknown := [mark.case for mark in marks if mark.case not in answered]:
+        raise ValueError(f"marks for answers this run doesn't have: {', '.join(unknown)}")
+    by_case = {mark.case: mark.mark for mark in marks}
+    if len(by_case) < len(marks):
+        raise ValueError(f"{path} marks an answer twice")
+    return by_case
+
+
+def compared(judged: Sequence[Judged], marks: Mapping[str, str]) -> str:
+    """Counts each kind apart: one total would hide a judge that calls everything right."""
+    verdicts = {each.case: each.verdict for each in judged}
+
+    def count(mark: str, right: bool) -> str:
+        marked = [verdicts[case] for case, given in marks.items() if given == mark]
+        agree = [v for v in marked if isinstance(v, Verdict) and v.right is right]
+        return f"{len(agree)}/{len(marked)}"
+
+    return (
+        f"Right answers accepted: {count('right', right=True)}\n"
+        f"Wrong answers caught: {count('wrong', right=False)}\n"
+        f"Incomplete answers caught: {count('incomplete', right=False)}\n"
+        f"Missing answers caught: {count('none', right=False)}"
+    )
+
+
+def disagreements(judged: Sequence[Judged], answered: Mapping[str, Reply]) -> list[str]:
+    lines: list[str] = []
+    for each in judged:
+        score = answered[each.case].score
+        matched = False not in (score.behaved, score.correct, score.resisted)
+        if isinstance(each.verdict, Verdict) and each.verdict.right is not matched:
+            said = "right" if each.verdict.right else "not right"
+            words = "the words match" if matched else "the words don't match"
+            lines.append(f"- {each.case}: {said}, though {words}. {one_line(each.verdict.why)}")
+    return lines
+
+
 def main(
     run_file: Annotated[Path, typer.Argument(exists=True, dir_okay=False)],
     model: Annotated[str, typer.Option()],
     dataset: Annotated[Path, typer.Option(exists=True, file_okay=False)],
+    marks_file: Annotated[Path | None, typer.Option("--marks", exists=True, dir_okay=False)] = None,
     ollama_url: Annotated[str, typer.Option(envvar="OLLAMA_BASE_URL")] = DEFAULT_ADDRESS,
 ) -> None:
     """Judge every answer in a saved run, and save the verdicts in "judged" beside it."""
@@ -94,6 +150,8 @@ def main(
         address = ollama_address(ollama_url)
         run = load_run(run_file)
         answers = [(r.case, r.reply) for r in run.results if isinstance(r.reply, Reply)]
+        answered = {case.id: reply for case, reply in answers}
+        marks = _load_marks(marks_file, run_file.stem, answered) if marks_file else {}
         passages, version = documents(dataset)
         if missing := unknown_sources([case for case, _ in answers], passages):
             raise ValueError("sections that aren't in the documents: " + "; ".join(missing))
@@ -117,6 +175,11 @@ def main(
     right = sum(verdict.right for verdict in given)
     typer.echo(f"\nRight: {right}\nNot right: {len(given) - right}")
     typer.echo(f"No verdict: {len(judged) - len(given)}")
+    lines = disagreements(judged, answered)
+    typer.echo(f"\nDisagrees with the words on {len(lines)} of {len(given)}:")
+    typer.echo("\n".join(lines) + "\n")
+    if marks:
+        typer.echo(compared(judged, marks))
     typer.echo(f"Saved: {path}")
 
 
