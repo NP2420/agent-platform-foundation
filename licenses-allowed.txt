@@ -40,3 +40,5 @@ GNU Lesser General Public License v3 or later (LGPLv3+)
 Apache-2.0 OR BSD-2-Clause
 # pypdfium2, and the PDF library inside it. Its bundled licences were read on 2026-12-29.
 BSD-3-Clause, Apache-2.0, dependency licenses
+# Pillow, which python-pptx needs.
+MIT-CMU
