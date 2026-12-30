@@ -12,6 +12,8 @@ What the default way of answering must never fall below, measured on the 40 dev 
 | Median time | At most 10 s | 4.3 s |
 | Longest time | At most 60 s | 24.8 s, which includes loading the model |
 
+"Wrong with no warning" counts two groups of the eval report together, misled and unsupported. Unsupported answers are [usually right, but not always](../research/research-log.md#2026-12-30-answers-with-a-weak-quote), and only reading them can tell.
+
 People lose focus after [about 10 seconds](https://www.nngroup.com/articles/response-times-3-important-limits/). The longest time follows the rule for [budgets](runtime.md#budgets), about twice what is measured now, with room for one more question to the model.
 
 These are floors, not proof of an improvement. A new default also has to win a paired comparison ([ADR 0017](../adr/0017-eval-first.md)).

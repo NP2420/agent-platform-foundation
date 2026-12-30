@@ -72,6 +72,6 @@ async def run_case(case: Case, search: PassageSearch, model: Model, settings: Se
         searches=gathered.searches if gathered else (),
         stopped=gathered.stopped if gathered else None,
         score=checks,
-        outcome=outcome(checks, answer),
+        outcome=outcome(checks, answer.status),
     )
     return Result(case=case, seconds=seconds, reply=reply)

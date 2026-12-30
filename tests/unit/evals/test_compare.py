@@ -12,14 +12,37 @@ from agent_platform.evals.report import Run
 from agent_platform.evals.runner import Reply, Result, Settings
 from agent_platform.evals.scoring import Outcome, Score
 
+ENDINGS = {
+    Outcome.PASSED: (
+        AnswerStatus.ANSWERED,
+        Score(behaved=True, found=True, cited=True, correct=True),
+    ),
+    Outcome.UNSUPPORTED: (
+        AnswerStatus.ANSWERED,
+        Score(behaved=True, found=True, cited=False, correct=True),
+    ),
+    Outcome.DECLINED: (
+        AnswerStatus.DECLINED,
+        Score(behaved=False, found=True, cited=None, correct=None),
+    ),
+    Outcome.WARNED: (
+        AnswerStatus.UNVERIFIED,
+        Score(behaved=True, found=True, cited=False, correct=True),
+    ),
+    Outcome.MISLED: (
+        AnswerStatus.ANSWERED,
+        Score(behaved=True, found=True, cited=True, correct=False),
+    ),
+}
+
 
 def saved(cases_digest: str = "e1", model: str = "small", **outcomes: Outcome | None) -> Run:
     """A run where each named case ended this way; None means the model gave no reply."""
 
     def result(name: str, outcome: Outcome | None) -> Result:
-        score = Score(behaved=True, found=None, cited=None, correct=None)
+        status, score = ENDINGS[outcome or Outcome.PASSED]
         reply = Reply(
-            status=AnswerStatus.ANSWERED,
+            status=status,
             text="Some answer.",
             quotes=(),
             sections=(),
@@ -79,6 +102,16 @@ def test_the_outcomes_are_counted_separately() -> None:
     assert "Warned: 0 -> 1" in text
     assert "Misled: 0 -> 1" in text
     assert "Error: 1 -> 0" in text
+
+
+def test_an_older_run_is_grouped_the_way_a_new_one_is() -> None:
+    new = saved(a=Outcome.UNSUPPORTED)
+    old = Run.model_validate_json(new.model_dump_json().replace("unsupported", "misled"))
+
+    text = compare(old, new)
+
+    assert "Unsupported: 1 -> 1\nDeclined: 0 -> 0\nWarned: 0 -> 0\nMisled: 0 -> 0\n" in text
+    assert text.endswith("Still not passing, different outcome: 0")
 
 
 def test_only_the_settings_that_differ_are_shown() -> None:

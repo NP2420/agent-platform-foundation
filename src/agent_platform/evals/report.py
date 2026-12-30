@@ -80,7 +80,8 @@ def report(run: Run) -> str:
         f"# {run.model}",
         "",
         f"**Passed {rate(sum(map(passed, results)), len(results))}.** "
-        f"Wrong with no warning: {outcomes.count(Outcome.MISLED)}. "
+        f"Wrong with no warning: {outcomes.count(Outcome.MISLED)}, "
+        f"and up to {outcomes.count(Outcome.UNSUPPORTED)} more that are unsupported. "
         f"Median time {median(result.seconds for result in results):.1f} s, "
         f"longest {max(result.seconds for result in results):.1f} s.",
         "",
