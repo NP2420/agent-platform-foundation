@@ -16,6 +16,16 @@ A Python modular monolith with explicit adapter boundaries. The boxes below are 
 8. Every external side effect has defined retry and idempotency behaviour.
 9. New services and infrastructure need evidence, not anticipation.
 
+## Milestone 1 is smaller
+
+Most of the components below come later. In milestone 1, `agent ask` runs one fixed pipeline: read the folder, search it, ask the model once, and check every quote. The model answers from what search found, and never chooses a step. This is a [C4 container diagram](https://c4model.com/diagrams/container): a container is anything that runs or stores data.
+
+![What runs when you ask a question: the agent command reads your documents, uses a separate process for PDF and PowerPoint, asks Ollama for a draft answer, checks its quotes, and saves the run. Everything is on your laptop.](images/milestone-1.svg)
+
+- **No separate run manager or runtime yet.** `application/` does both jobs: `recording.py` starts, limits, and records the run, and `answering.py` holds the steps.
+- **The agent loop is an option in the evals only.** It can search again, in `loop.py`. It becomes the default if it meets its [rule](service-objectives.md#when-the-agent-loop-becomes-the-default).
+- **No dispatcher or policy engine.** Search is the only tool, and it can only read. The first tool that writes needs both ([M4.1](../project/roadmap.md#m41-output-writing)).
+
 ## Components
 
 **CLI.** The first client. In milestone 1 it calls the runtime directly; from milestone 2 it is an API client like any other.
@@ -25,6 +35,12 @@ A Python modular monolith with explicit adapter boundaries. The boxes below are 
 **Run manager.** Creates runs, binds each to an agent configuration version, enforces lifecycle transitions, and coordinates persistence. A thread (conversation) can contain many runs.
 
 **Agent runtime.** The bounded model ↔ tool loop: the model proposes each next step and the runtime carries it out. See [runtime.md](runtime.md).
+
+**Document reading.** Turns the files in a chosen folder into passages that keep their file and their heading, page, or slide. PDF and PowerPoint files are read in a separate process, so a damaged one can't take the program down; that is not a sandbox. What can't be read is reported, never skipped silently.
+
+**Search.** Finds the passages for a question, behind a port, so the way it ranks them can change without touching its callers ([ADR 0025](../adr/0025-lecture-slides-and-search-without-a-database.md)). Later it is also a native tool, `search_files` ([tools.md](tools.md#tool-kinds)).
+
+**Evidence check.** Deterministic code compares each quote with the passage it cites. An answer whose quotes don't hold up is marked unverified, whatever the model says.
 
 **Context manager.** Builds each model request from stored history under a token budget: selects, summarises, retrieves, or drops messages. It is not the store of record. Compaction keeps provenance and never silently drops hard constraints.
 
@@ -56,9 +72,13 @@ flowchart TB
     Router --> Ollama[Ollama]
     Router --> Providers[Optional remote providers]
     Runtime --> Policy[Policy engine]
-    Runtime --> Orchestrator[Orchestrator]
-    Orchestrator --> Dispatcher[Tool dispatcher]
+    Runtime --> Evidence[Evidence check]
+    Runtime --> Dispatcher[Tool dispatcher]
+    Runtime -->|multi-step plans only| Orchestrator[Orchestrator]
+    Orchestrator --> Dispatcher
     Dispatcher --> Native[Native tools]
+    Native --> Search[Search]
+    Reading[Document reading] --> Search
     Dispatcher --> MCP[MCP client adapter]
     Dispatcher --> Broker[Execution broker]
     MCP --> MCPServers[External MCP servers]
@@ -210,4 +230,4 @@ Four separate records: the run event log (the truth about runs; step records are
 | Sandbox backend | M5.1 ([sandbox options](../research/local-sandbox-options.md)) |
 | Artifact storage beyond local disk | When artifacts outgrow local disk ([data model](data-model.md#artifacts)) |
 
-Already decided: Python 3.15 ([ADR 0014](../adr/0014-python-toolchain.md)); PostgreSQL 18 ([ADR 0019](../adr/0019-search-architecture.md)). The driver is psycopg 3 until the M2.1 workload benchmark, which may replace it with asyncpg for async access (the row above).
+Already decided: Python 3.15 ([ADR 0014](../adr/0014-python-toolchain.md)); PostgreSQL 18, from M2.1 ([ADR 0025](../adr/0025-lecture-slides-and-search-without-a-database.md)). The driver is psycopg 3 until the M2.1 workload benchmark, which may replace it with asyncpg for async access (the row above).
