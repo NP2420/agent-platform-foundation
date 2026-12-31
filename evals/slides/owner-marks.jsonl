@@ -1,0 +1,5 @@
+{"run": "20261230T091128Z_slides_qwen3-4b-q4_K_M", "case": "reduction-bias", "mark": "right", "note": "", "discussed": false}
+{"run": "20261230T091128Z_slides_qwen3-4b-q4_K_M", "case": "occupation-integers", "mark": "wrong", "note": "", "discussed": false}
+{"run": "20261230T091128Z_slides_qwen3-4b-q4_K_M", "case": "group-effects-model", "mark": "right", "note": "", "discussed": false}
+{"run": "20261230T091128Z_slides_qwen3-4b-q4_K_M", "case": "error-only-shrinks", "mark": "wrong", "note": "", "discussed": false}
+{"run": "20261230T091128Z_slides_qwen3-4b-q4_K_M", "case": "lstm-year", "mark": "incomplete", "note": "", "discussed": true}

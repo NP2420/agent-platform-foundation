@@ -4,6 +4,7 @@ One short note per phase or build step, written at the end of it. The assistant 
 
 - [Steps 1 to 3: a cited answer, a score, and a record](steps-1-to-3-cited-answers.md)
 - [Step 4: letting the model search again, and why it isn't the default](step-4-the-agent-loop.md)
+- [Step 5: reading lecture slides, and grading the answers fairly](step-5-lecture-slides.md)
 
 File name: the phase, then the topic, e.g. `m1-2-run-state-machine.md` for M1.2.
 

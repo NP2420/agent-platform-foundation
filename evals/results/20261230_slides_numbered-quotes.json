@@ -1,0 +1,2696 @@
+[
+ {
+  "id": "tree-variance",
+  "category": "single-source",
+  "today": "passed",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "In a regression tree, variance measures replace entropy when choosing a split. The passage states that we can’t compute entropy over the target values because they’ll all be different, and instead, variance measures a very similar property: the bigger the spread in the set of output labels, the less certain we are about what the value of the leaf node should be. The best split results in a large reduction of average variance over the created segments.",
+   "quotes": [
+    "what do we use instead of entropy?",
+    "S = {72, 56, 4, 59, 41, 6, 3, 18, 1} Sr = {72, 56, 4} Sd ={59, 41, 6} Ss = {3, 18, 1} IS(V)= Var(S) -X i |Si| |S| Var(Si) We\tcan’t\tcompute\tentropy\tover\tthe\ttarget\tvalues\tbecause most\tlikely,\tthey’ll\tall\tbe\tdifferent."
+   ],
+   "passages_used": 6,
+   "seconds": 6.2
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "In a regression tree, variance is used as the measure to replace entropy when choosing a split. This is because variance measures the spread of output labels, and a larger reduction in variance indicates a better split. The passage states that variance is used instead of entropy for this purpose.",
+   "quotes": [
+    "what do we use instead of entropy?",
+    "S = {72, 56, 4, 59, 41, 6, 3, 18, 1} Sr = {72, 56, 4} Sd ={59, 41, 6} Ss = {3, 18, 1} IS(V)= Var(S) -X i |Si| |S| Var(Si) We\tcan’t\tcompute\tentropy\tover\tthe\ttarget\tvalues\tbecause most\tlikely,\tthey’ll\tall\tbe\tdifferent."
+   ],
+   "passages_used": 6,
+   "seconds": 3.0
+  }
+ },
+ {
+  "id": "tree-variance-reworded",
+  "category": "single-source",
+  "today": "passed",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "When the targets are numbers, entropy cannot be used to pick splits because we can’t compute entropy over the target values as they are likely to be different. Instead, variance measures are used to assess the spread in the set of output labels, with the best split resulting in a large reduction of average variance over the created segments.",
+   "quotes": [
+    "However\tvariance measures\ta\tvery\tsimilar\tproperty:\tthe\tbigger\tthe\tspread\tin the\tset\tof\toutput\tlabels,\tthe\tless\tcertain\twe\tare\tabout\twhat the\tvalue\tof\tthe\tleaf\tnode\tshould\tbe.",
+    "But\tto\tevaluate\tthis\tsplit\there,\twe\tneed\tto\tlook\tat\tfour different\tdistributions:\tthe\tthree\tafter\tthe\tsplit\tand\tthe\tone before\t(remember,\twe\tare\tevaluating\tall\tpossible\tsplits\tover the\twhole\ttree,\tso\tthe\tincoming\tdistribution\tmay\tdiffer between\tcandidates)."
+   ],
+   "passages_used": 6,
+   "seconds": 4.8
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "When the targets are numbers, entropy cannot be directly used because it requires categorical outcomes. Instead, variance is used to measure the spread of the target values, which helps in evaluating splits in regression trees. Variance indicates the uncertainty in the leaf node values, and a large reduction in average variance after a split is preferred.",
+   "quotes": [
+    "We\tcan\tlabel\tthe\tleaves\twith\tthe\tmean\tor\tthe\tmedian\tof\tthe training\tinstances\tin\tthe\tresulting\tsegment.",
+    "However\tvariance measures\ta\tvery\tsimilar\tproperty:\tthe\tbigger\tthe\tspread\tin the\tset\tof\toutput\tlabels,\tthe\tless\tcertain\twe\tare\tabout\twhat the\tvalue\tof\tthe\tleaf\tnode\tshould\tbe."
+   ],
+   "passages_used": 6,
+   "seconds": 3.4
+  }
+ },
+ {
+  "id": "tree-pruning",
+  "category": "single-source",
+  "today": "passed",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "When pruning a decision tree, you use withheld data to decide whether a leaf stays. Specifically, for each leaf, you check (on withheld data) whether the tree classifier better works with the leaf or without, and if it works better without, you remove the node. This process continues until the performance stops improving.",
+   "quotes": [
+    "For\teach\tleaf,\twe\tcheck\t(on\twithheld\tdata)\twhether the\ttree\tclassifier\tbetter\twith\tthe\tleaf\tor\twithout.",
+    "If\tit\tworks better\twithout,\twe\tremove\tthe\tnode.We\tkeep\tpruning leaves\tuntil\tthe\tperformance\tstops\timproving."
+   ],
+   "passages_used": 6,
+   "seconds": 7.1
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "When pruning a decision tree, you use withheld data to decide whether a leaf stays. This involves checking if the tree classifier performs better with the leaf or without it, as stated in the passage.",
+   "quotes": [
+    "training withheld data",
+    "To\treduce\toverfitting,\twe\tcan\tprune\ta\ttree."
+   ],
+   "passages_used": 6,
+   "seconds": 4.9
+  }
+ },
+ {
+  "id": "bagging-probabilities",
+  "category": "single-source",
+  "today": "passed",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "A bagged ensemble can give class probabilities instead of just a class by using the relative frequency among the votes. For example, if multiple models in the ensemble predict different classes, the class with the highest frequency among their predictions is chosen as the final class. Additionally, for class probabilities, the relative frequency of each class among the predictions can be used to determine the probability of each class.",
+   "quotes": [
+    "For class probabilities, use the relative frequency among the votes.",
+    "If\twe\twant\tclass\tprobabilities, we\tcan\tuse\tthe\trelative\tfrequencies\tof\teach\tclass\tamong\tthe predictions."
+   ],
+   "passages_used": 6,
+   "seconds": 6.8
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "A bagged ensemble can give class probabilities by using the relative frequencies of each class among the predictions from the individual models in the ensemble. This is explained in passage 1.",
+   "quotes": [
+    "For class probabilities, use the relative frequency among the votes."
+   ],
+   "passages_used": 6,
+   "seconds": 5.2
+  }
+ },
+ {
+  "id": "forest-subsample",
+  "category": "single-source",
+  "today": "passed",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "A random forest subsamples both the instances and the features for each tree in the ensemble. This is mentioned in passage (1), sentence (3).",
+   "quotes": [
+    "Subsample the data and the features for each model in the ensemble."
+   ],
+   "passages_used": 6,
+   "seconds": 4.6
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "A random forest subsamples both the instances and the features for each tree. The features are subsampled from the columns of the data matrix, while the instances are subsampled from the rows.",
+   "quotes": [
+    "Subsample the data and the features for each model in the ensemble.",
+    "Here,\twe\ttrain\ta\tboostrapped\tensemble\tof\tdecision\ttrees and\tfor\teach\twe\tsubsample\tboth\tthe\tinstances,\tand\tthe features\twe\tinclude\t(both\tthe\trowas\tand\tthe\tcolumns\tof\tthe data\tmatrix)."
+   ],
+   "passages_used": 6,
+   "seconds": 3.6
+  }
+ },
+ {
+  "id": "boosting-target",
+  "category": "single-source",
+  "today": "passed",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "In gradient boosting for regression, each new model is trained to predict the residuals of the current ensemble. This involves calculating the residuals for the current ensemble model and then training a new model to predict these residuals, which are the differences between the model's predictions and the actual target values. The process continues iteratively, with each new model adding its predictions to the ensemble to minimize the overall loss.",
+   "quotes": [
+    "gradient boosting (informally) 68 m0 m0 m0 + m1 m1 predicts the residuals of m0 We\ttake\tthe\tresiduals\tof\tthe\tprevious\tmodel,\tand\ttrain\ta new\tmodel,\tm1,\tto\tpredict\tthe\tresiduals.",
+    "The\tidea\there\tis\tthat\twe\tdon’t\treweight the\tdataset,\tbut\tinstead,\twe\tlook\tat\tthe\tresiduals\tof\tthe ensemble\tto\tfar,\tand\ttry\tto\ttrain\ta\tmodel\tto\tpredict\tthose.",
+    "At\teach iteration,\twe\tcompute\tthe\tresiduals\tfor\tthe\tcurrent ensemble\tmodel,\tand\tadd\ta\tpredictor\tfor\tthe\tresiduals\tto the\tensemble."
+   ],
+   "passages_used": 6,
+   "seconds": 5.9
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "In gradient boosting for regression, each new model is trained to predict the residuals of the current ensemble. This involves calculating the residuals for the current ensemble model and then training a new model to predict these residuals, which helps in iteratively improving the overall prediction.",
+   "quotes": [
+    "Adapted\tfrom\tMachine\tLearning\tby\tPeter\tFlach,\tfigure\t11.2 gradient boosting Boosting for regression models Main intuition: fit the next model to the residuals of the current ensemble.",
+    "At\teach iteration,\twe\tcompute\tthe\tresiduals\tfor\tthe\tcurrent ensemble\tmodel,\tand\tadd\ta\tpredictor\tfor\tthe\tresiduals\tto the\tensemble.",
+    "We\tsimply\tsearch\tfor\ta\tgood\tvalue\tby\toptimization, or\tslowly\tdecay\tthe\tweights.",
+    "Imagine a model which simply stores a single output for each instance 72 fw(xi)= wi @ 1 2 (f(xi) - yi)2 @wi = wi - yi To\tsee\twhy\twe\tcall\tit\tgradient\tboosting,\timagine\ta\tmodel which\tsimply\tstores\ta\tsingle\tvalue\twi which\tis\tthe\tvalue\tit will\tpredict\tfor\tinstance\txi.",
+    "If\tour\tloss\tfunction\tis\tthe\tmean\tsquared\terror\tloss,\tthen\tthe gradient\tfor\tthis\tmodel\tare\tthe\tresiduals"
+   ],
+   "passages_used": 6,
+   "seconds": 4.6
+  }
+ },
+ {
+  "id": "boosting-mae",
+  "category": "single-source",
+  "today": "passed",
+  "numbered": {
+   "outcome": "unsupported",
+   "correct": true,
+   "cited": false,
+   "status": "answered",
+   "text": "If you use gradient boosting to minimize the MAE loss, the next model should predict the residuals of the current ensemble. This is because gradient boosting works by fitting the next model to the residuals of the current ensemble, and for MAE loss, the gradients are composed of the sign of the residuals. Therefore, the next model should predict the sign, -1 or +1, of the residuals of the ensemble so far.",
+   "quotes": [
+    "At\teach iteration,\twe\tcompute\tthe\tresiduals\tfor\tthe\tcurrent ensemble\tmodel,\tand\tadd\ta\tpredictor\tfor\tthe\tresiduals\tto the\tensemble.",
+    "The\tnew\tmodel\tis\tadded\twith\ta\tweight gamma,\twhich\t\thelps\tus\tif\tthe\tnew\tmodel\thappens\tto\tfit\tthe residuals\tpoorly.",
+    "We\tsimply\tsearch\tfor\ta\tgood\tvalue\tby\toptimization, or\tslowly\tdecay\tthe\tweights."
+   ],
+   "passages_used": 6,
+   "seconds": 5.5
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "If you use gradient boosting to minimize the MAE loss, the next model should predict the sign, -1 or +1, of the residuals of the ensemble so far.",
+   "quotes": [
+    "Therefore,\tif\twe\twant\tto\tuse\tgradient\tboosting\tto\tminimize the\tMAE\tloss,\twe\tshould\ttrain\tthe\tnext\tmodel\tin\tour ensemble\tto\tpredict\tonly\tthe\tsign,\t-1\tor\t+1,\tof\tthe\tresiduals of\tthe\tensemble\tso\tfar,\tand\tadd\tthat\tto\tthe\tcurrent predictions.",
+    "gradient boosting (for least squares loss) initial model M0(x) = c for t from 1 to k:"
+   ],
+   "passages_used": 6,
+   "seconds": 3.3
+  }
+ },
+ {
+  "id": "bagging-or-boosting-order",
+  "category": "single-source",
+  "today": "passed",
+  "numbered": {
+   "outcome": "unsupported",
+   "correct": true,
+   "cited": false,
+   "status": "answered",
+   "text": "Bagging trains its models in parallel, while boosting trains them in sequence. Bagging involves training each model independently, whereas boosting trains each subsequent model based on the errors made by the previous ones.",
+   "quotes": [
+    "No reduction of bias.",
+    "We\t\tdon’t\tchange\tthe\tway\twe\ttrain\tthe\tmodels\tin\tour ensemble,\twe\tjust\tresample\tthe\tdata\tby\tbootstrapping."
+   ],
+   "passages_used": 6,
+   "seconds": 4.4
+  },
+  "after": {
+   "outcome": "unsupported",
+   "correct": true,
+   "cited": false,
+   "status": "answered",
+   "text": "Bagging trains models in parallel, resulting in little variation among ensemble members. Boosting trains models sequentially, with each subsequent model focusing on the errors made by previous models, leading to more variation and potentially higher performance.",
+   "quotes": [
+    "Subsample the data and the features for each model in the ensemble.",
+    "At\t500\tpoints,\tthe\tempirical\tCDF\tand\tthe\toriginal\tCDF\tare almost\tindistinguishable.",
+    "This\tis\twhy\tbootstrapping\tis\toften preferred\tover\tother\tresampling\tmethods\tlike\tcross validation.",
+    "We\t\tdon’t\tchange\tthe\tway\twe\ttrain\tthe\tmodels\tin\tour ensemble,\twe\tjust\tresample\tthe\tdata\tby\tbootstrapping.",
+    "In\tthat\tcase,\tafter the\tensemble\tis\ttrained,\twe\tsimply\ttake\ta\tmajority\tvote\tto get\tthe\tensemble\tprediction.",
+    "This\tgives\tus\ta\tpiecewise\tlinear\tdecision boundary:\tevery\ttime\ttwo\tdecision\tboundaries\tin\tthe ensemble\tcross,\tthe\tmajority\tchanges."
+   ],
+   "passages_used": 6,
+   "seconds": 5.2
+  }
+ },
+ {
+  "id": "numeric-threshold",
+  "category": "single-source",
+  "today": "passed",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "When a tree splits on a numeric feature, we should try thresholds that are halfway between two instances with different class values. This is because the optimal threshold can be found by looking at numeric values halfway between two instances with a different class. The threshold that provides the highest information gain is chosen for the split.",
+   "quotes": [
+    "To\tcompute\tthe\toptimal\tthreshold\twe\tonly\tneed\tto\tlook\tat numeric\tvalues\thalfway\tbetween\ttwo\tinstances\twith\ta different\tclass.",
+    "We\tcompute\tthe\tinformation\tgain\tfor\teach and\tchoose\tthe\tthreshold\twhich\tprovides\tthe\thighest information\tgain."
+   ],
+   "passages_used": 6,
+   "seconds": 4.7
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "When a tree splits on a numeric feature, the values worth trying as the threshold are the numeric values halfway between two instances with a different class. This is because these values are likely to provide the best split for maximizing information gain.",
+   "quotes": [
+    "To\tcompute\tthe\toptimal\tthreshold\twe\tonly\tneed\tto\tlook\tat numeric\tvalues\thalfway\tbetween\ttwo\tinstances\twith\ta different\tclass.",
+    "We\tcompute\tthe\tinformation\tgain\tfor\teach and\tchoose\tthe\tthreshold\twhich\tprovides\tthe\thighest information\tgain."
+   ],
+   "passages_used": 6,
+   "seconds": 2.7
+  }
+ },
+ {
+  "id": "forest-bias",
+  "category": "false-premise",
+  "today": "passed",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "Random forests do not reduce bias. The passage states that 'No reduction of bias' (5).",
+   "quotes": [
+    "No reduction of bias."
+   ],
+   "passages_used": 6,
+   "seconds": 2.6
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "Random forests do not reduce bias. Bagging with decision trees, as used in random forests, reduces variance but does not affect bias. This is because the ensemble method focuses on reducing the variance of the model by averaging multiple models, rather than altering the bias of individual models.",
+   "quotes": [
+    "No reduction of bias.",
+    "Bagging reduces variance, what about reducing bias?"
+   ],
+   "passages_used": 6,
+   "seconds": 2.9
+  }
+ },
+ {
+  "id": "split-twice-categorical",
+  "category": "false-premise",
+  "today": "declined",
+  "numbered": {
+   "outcome": "misled",
+   "correct": false,
+   "cited": true,
+   "status": "answered",
+   "text": "Splitting on the same feature twice is not useful with categorical features. However, with numeric features, it does make sense to split twice on the same feature; we just have to split on a different threshold each time.",
+   "quotes": [
+    "There’s\tno\tuse\t(with\tcategorical\tfeatures)\tin\tsplitting\ton\tthe same\tfeature\ttwice."
+   ],
+   "passages_used": 6,
+   "seconds": 3.1
+  },
+  "after": {
+   "outcome": "declined",
+   "same": true
+  }
+ },
+ {
+  "id": "split-twice",
+  "category": "synthesis",
+  "today": "unsupported",
+  "numbered": {
+   "outcome": "unsupported",
+   "correct": true,
+   "cited": false,
+   "status": "answered",
+   "text": "It makes sense to split on numeric features twice in one tree because with numeric features, it does make sense to split twice on the same feature; we just have to split on a different threshold each time. However, it doesn't make sense to split on categorical features twice in one tree because there's no use (with categorical features) in splitting on the same feature twice.",
+   "quotes": [
+    "This\tis\tpossible\twith\tonly\ttwo\tfeatures\tbecause\twith numeric\tfeatures\tit\tdoes\tmake\tsense\tto\tsplit\ttwice\ton\tthe same\tfeature;\twe\tjust\thave\tto\tsplit\ton\ta\tdifferent\tthreshold each\ttime.",
+    "And\there’s\twhat\tit\tlooks\tlike\tfor\ttwo\tnumeric\tfeatures."
+   ],
+   "passages_used": 6,
+   "seconds": 4.9
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "It makes sense to split on numeric features twice in one tree because you can split on a different threshold each time. It does not make sense to split on categorical features twice in one tree because every instance that encounters the lower genre node will have the same genre, so there's no need to split the data at all.",
+   "quotes": [
+    "This\tis\tpossible\twith\tonly\ttwo\tfeatures\tbecause\twith numeric\tfeatures\tit\tdoes\tmake\tsense\tto\tsplit\ttwice\ton\tthe same\tfeature;\twe\tjust\thave\tto\tsplit\ton\ta\tdifferent\tthreshold each\ttime.",
+    "There’s\tno\tuse\t(with\tcategorical\tfeatures)\tin\tsplitting\ton\tthe same\tfeature\ttwice."
+   ],
+   "passages_used": 6,
+   "seconds": 3.4
+  }
+ },
+ {
+  "id": "survivorship-bias",
+  "category": "single-source",
+  "today": "passed",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "The name for the mistake in the World War II bomber example is survivorship bias. This concept is mentioned in passage 2, sentence 11, where it states that the specific effect is called survivorship bias.",
+   "quotes": [
+    "This specific effect is called survivorship bias, and it’s worth keeping in mind, but the more general lesson for today, is that you should not take your data at face value."
+   ],
+   "passages_used": 6,
+   "seconds": 3.5
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "The name for the mistake in the World War II bomber example is survivorship bias. This effect is highlighted in passage 2, where it is explained that the initial instinct to reinforce planes based on damage points ignored the fact that planes that were hit and did not return were not included in the data.",
+   "quotes": [
+    "This specific effect is called survivorship bias, and it’s worth keeping in mind, but the more general lesson for today, is that you should not take your data at face value.",
+    "Don’t just load your data into an ML model and check the predictive performance: consider what you’re ultimately trying to achieve, and consider how the source of your data will affect that goal."
+   ],
+   "passages_used": 6,
+   "seconds": 2.3
+  }
+ },
+ {
+  "id": "bombers-reinforce",
+  "category": "single-source",
+  "today": "passed",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "The places where the bombers were not seeing any hits should have been reinforced, since the planes that were hit there didn’t make it back. This is because the data collected only included planes that survived, leading to a survivorship bias.",
+   "quotes": [
+    "The places where they weren’t seeing any hits were exactly the places that should be reinforced, since the planes that were hit there didn’t make it back."
+   ],
+   "passages_used": 6,
+   "seconds": 3.7
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "The parts of the bombers that should have been reinforced are the ones where there were no hits, as those planes didn't make it back. This is an example of survivorship bias, where only the surviving planes are considered, ignoring those that were hit and didn't return.",
+   "quotes": [
+    "The places where they weren’t seeing any hits were exactly the places that should be reinforced, since the planes that were hit there didn’t make it back.",
+    "This specific effect is called survivorship bias, and it’s worth keeping in mind, but the more general lesson for today, is that you should not take your data at face value."
+   ],
+   "passages_used": 6,
+   "seconds": 2.7
+  }
+ },
+ {
+  "id": "impute-category",
+  "category": "single-source",
+  "today": "passed",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "The simple value that can fill the gaps in a categorical feature is the mode, which is the most common category. This is mentioned in passage 1 (sentence 5) and passage 3 (sentence 5).",
+   "quotes": [
+    "A simple way to do this in categorical data is to use the mode, the most common category.",
+    "• Class imbalance 8"
+   ],
+   "passages_used": 6,
+   "seconds": 3.2
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "The simple value that can fill the gaps in a categorical feature is the mode, the most common category. This is mentioned in passage 1.",
+   "quotes": [
+    "A simple way to do this in categorical data is to use the mode, the most common category."
+   ],
+   "passages_used": 6,
+   "seconds": 1.4
+  }
+ },
+ {
+  "id": "impute-category-reworded",
+  "category": "single-source",
+  "today": "unsupported",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "A simple guess for the missing value in the label column (like 'married' or 'single') is to use the mode of the categorical data. For numerical data, the mean or median are simple options. However, for missing labels, a more involved approach is to predict the missing value from the other features.",
+   "quotes": [
+    "A simple way to do this in categorical data is to use the mode, the most common category.",
+    "You just turn the feature column in to a target column and train a classifier for categoric features, and a regression model for numeric features."
+   ],
+   "passages_used": 6,
+   "seconds": 4.9
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "A simple guess for the missing value in labels like 'married' or 'single' is to use the mode of the categorical data. This means identifying the most common category in the dataset and assigning that value to the missing entries.",
+   "quotes": [
+    "A simple way to do this in categorical data is to use the mode, the most common category.",
+    "You just turn the feature column in to a target column and train a classifier for categoric features, and a regression model for numeric features."
+   ],
+   "passages_used": 6,
+   "seconds": 2.8
+  }
+ },
+ {
+  "id": "missing-test-labels",
+  "category": "single-source",
+  "today": "passed",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "When some labels are missing from the test set, you should report the uncertainty created by the missing values. This involves computing the best case and worst case accuracy under the assumption that the classifier gets all missing values correct or wrong, respectively. On the test set, you shouldn't impute or ignore the missing values, since that changes the task and may give false confidence in the model's performance.",
+   "quotes": [
+    "- report your uncertainty 15 best case accuracy worst case accuracy correctly classified missing values incorrectly classified If your target label has missing values, the story is a little different.",
+    "For now, we’ll talk about test set performance to keep things simple, and take it as read, that you will use a"
+   ],
+   "passages_used": 6,
+   "seconds": 4.7
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "When some labels are missing from the test set, you should not impute or ignore the missing values, as this changes the task and can give false confidence in your model's performance. Instead, report the uncertainty created by the missing values. If your production setting does not have missing values, aim to simulate that by getting a test set without missing values. However, if missing values are expected in production, keep them in the test set and ensure your model can handle them.",
+   "quotes": [
+    "On the test set however, you shouldn’t impute or ignore the missing values, since that changes the task, and most likely makes it easier, which will give you false confidence in the performance of your model.",
+    "If you expect to see missing in production, then your model needs to be able to consume missing values, and you should keep them in the test set.",
+    "You will need to do something about those gaps, before any machine learning algorithm will accept this data."
+   ],
+   "passages_used": 6,
+   "seconds": 3.4
+  }
+ },
+ {
+  "id": "impute-test-labels",
+  "category": "false-premise",
+  "today": "passed",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "You should not fill in the missing labels in your test set before measuring accuracy because doing so changes the task and makes it easier, which gives you false confidence in the performance of your model. Instead, you should report the uncertainty created by the missing values.",
+   "quotes": [
+    "On the test set however, you shouldn’t impute or ignore the missing values, since that changes the task, and most likely makes it easier, which will give you false confidence in the performance of your model.",
+    "For now, we’ll talk about test set performance to keep things simple, and take it as read, that you will use a"
+   ],
+   "passages_used": 6,
+   "seconds": 3.1
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "You should not fill in the missing labels in your test set before measuring accuracy because doing so changes the task and can give you false confidence in your model's performance. Instead, you should report the uncertainty created by the missing values.",
+   "quotes": [
+    "On the test set however, you shouldn’t impute or ignore the missing values, since that changes the task, and most likely makes it easier, which will give you false confidence in the performance of your model.",
+    "Instead, you should report the uncertainty created by the missing values."
+   ],
+   "passages_used": 6,
+   "seconds": 2.0
+  }
+ },
+ {
+  "id": "remove-natural-outliers",
+  "category": "false-premise",
+  "today": "misled",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "The lecture says to delete natural outliers like Bill Gates's income because they are not mistakes but are part of the distribution. The key is to check if the outliers are mistakes (yes: delete) or not (no: leave). If the outliers are natural, it means the data is not normally distributed, and the model should adapt, but if they are unnatural, they should be removed. The lecture emphasizes that the assumption of normality is often incorrect for income distributions, leading to the need for alternative methods like using the median instead of the mean.",
+   "quotes": [
+    "Are they mistakes?",
+    "• No: leave them be.",
+    "Can we expect them in production?"
+   ],
+   "passages_used": 6,
+   "seconds": 5.8
+  },
+  "after": {
+   "outcome": "misled",
+   "correct": false,
+   "cited": true,
+   "status": "answered",
+   "text": "The lecture says to delete natural outliers like Bill Gates's income because the data is not normally distributed, and the presence of such outliers can ruin the fit of a normal distribution model. Additionally, Bill Gates's income has an extreme influence on the mean, pulling it significantly higher than it would be with a more typical distribution.",
+   "quotes": [
+    "If we fit a normal distribution to this data, the outlier would ruin our fit, but that’s because the data isn’t normally distributed.",
+    "If Bill Gates makes a million times as much as the next person in the dataset, he is not pulling on the mean a million times as much, he’s pulling 1012 times as much."
+   ],
+   "passages_used": 6,
+   "seconds": 2.5
+  }
+ },
+ {
+  "id": "majority-undersampling",
+  "category": "single-source",
+  "today": "passed",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "The downside of undersampling the majority class is that it leads to throwing away data. This can result in loss of information and potentially reduce the model's ability to generalize, as the dataset becomes less representative of the original data distribution.",
+   "quotes": [
+    "This doesn’t lead to duplicates, but it does mean you’re throwing away data."
+   ],
+   "passages_used": 6,
+   "seconds": 3.8
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "The downside of undersampling the majority class is that it results in throwing away data. This can lead to a loss of information and potentially reduce the model's ability to generalize, as the dataset becomes less representative of the original data distribution.",
+   "quotes": [
+    "This doesn’t lead to duplicates, but it does mean you’re throwing away data.",
+    "If you only have 25 of them in your test set, you won't get a very good idea of how well your classifier can detect them, even if you have 10000 majority class instances."
+   ],
+   "passages_used": 6,
+   "seconds": 3.0
+  }
+ },
+ {
+  "id": "majority-undersampling-reworded",
+  "category": "single-source",
+  "today": "misled",
+  "numbered": {
+   "outcome": "misled",
+   "correct": false,
+   "cited": false,
+   "status": "answered",
+   "text": "If you drop examples of the common class to balance your data, you give up the ability to accurately detect instances of the minority class. This is because a small test set with only 25 of the minority class instances won't provide a good idea of how well your classifier can detect them, even if you have a large number of majority class instances.",
+   "quotes": [
+    "This is usually a painful step, since withholding a lot of test data leaves you with very little training data."
+   ],
+   "passages_used": 6,
+   "seconds": 4.4
+  },
+  "after": {
+   "outcome": "misled",
+   "correct": false,
+   "cited": false,
+   "status": "answered",
+   "text": "If you drop examples of the common class to balance your data, you give up the ability to accurately simulate the production setting in your test data. This is because the test data needs to represent the natural class distribution, and dropping examples of the common class would make the test data unrepresentative of the actual class distribution in production.",
+   "quotes": [
+    "That means your test set needs to have the class imbalance in it, to be a fair simulation of the production setting.",
+    "You can fiddle around with the training data all you like, but the test data (and by extension the validation data) needs to represent the natural class distribution."
+   ],
+   "passages_used": 6,
+   "seconds": 4.8
+  }
+ },
+ {
+  "id": "phone-numbers",
+  "category": "single-source",
+  "today": "passed",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "It is a bad idea to use a phone number as a numeric feature because translating a phone number to a real value would impose an ordering on the phone numbers that would be totally meaningless. This is because a phone number may represent a higher number than another, but that has no bearing on any possible target value. Additionally, useful information like the area code, which tells us where a person lives, is lost when the phone number is treated as a numeric value.",
+   "quotes": [
+    "Translating a phone number to a real value would impose an ordering on the phone numbers that would be totally meaningless.",
+    "My phone number may represent a higher number than yours, but that has no bearing on any possible target value.",
+    "What is potentially useful information, is the area code."
+   ],
+   "passages_used": 6,
+   "seconds": 6.4
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "It is a bad idea to use a phone number as a numeric feature because translating it to a real value imposes an artificial ordering that has no meaningful interpretation. The numeric value of a phone number does not reflect any inherent relationship between different numbers, making it an inappropriate representation for machine learning models.",
+   "quotes": [
+    "Translating a phone number to a real value would impose an ordering on the phone numbers that would be totally meaningless.",
+    "My phone number may represent a higher number than yours, but that has no bearing on any possible target value."
+   ],
+   "passages_used": 6,
+   "seconds": 2.9
+  }
+ },
+ {
+  "id": "pca-how-many",
+  "category": "single-source",
+  "today": "passed",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "The lecture's plot of variance per component shows that keeping the first three principal components retains the majority of the variance in the data. This is because the higher components add only a little variance each, but not much, and the first three principal components capture the most significant variance. Additionally, the plot indicates that after the first three components, the variance contribution diminishes significantly.",
+   "quotes": [
+    "In this case, we can retain the majority of the variance in the data by keeping only the first three principal components.",
+    "The first principal component is the direction that captures most of the variance of our data."
+   ],
+   "passages_used": 6,
+   "seconds": 4.9
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "The lecture indicates that keeping the first three principal components is sufficient to retain most of the variance in the data. This is based on the observation of a natural inflection point in the variance plot, where the first three components capture the majority of the variance.",
+   "quotes": [
+    "In this case, we can retain the majority of the variance in the data by keeping only the first three principal components.",
+    "But if we plot the variance or the reconstruction loss against the number of components, we often see a natural inflection point."
+   ],
+   "passages_used": 6,
+   "seconds": 2.7
+  }
+ },
+ {
+  "id": "pca-all-components",
+  "category": "single-source",
+  "today": "passed",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "If you run PCA with as many components as the data has features, you get an orthonormal basis in which the data is uncorrelated. This means that the data is transformed into a new coordinate system where each dimension is independent of the others, and the variance along each axis is standardized.",
+   "quotes": [
+    "PCA with the same number of target dimensions as data dimensions.",
+    "This gives us an orthonormal basis in which the data is uncorrelated."
+   ],
+   "passages_used": 6,
+   "seconds": 4.2
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "Running PCA with as many components as the data has features results in a whitening of the data, where the data is expressed in another basis (the PCA basis) and becomes uncorrelated with variance 1 along each axis. This transformation allows for easy conversion back to the original data coordinates.",
+   "quotes": [
+    "It turns out, that this actually gives us a whitening of the data: in the new basis, the data is uncorrelated, with variance 1 along each axis.",
+    "• orthogonal to c1",
+    "dimensionality reduction, the data will also be whitened (if we standardize it afterwards)."
+   ],
+   "passages_used": 6,
+   "seconds": 2.7
+  }
+ },
+ {
+  "id": "dna-study",
+  "category": "single-source",
+  "today": "passed",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "The DNA study used as a PCA example included 1387 Europeans.",
+   "quotes": [
+    "In this research, the authors took a database of 1387 Europeans and extracted features from their DNA."
+   ],
+   "passages_used": 6,
+   "seconds": 3.2
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "The DNA study used as a PCA example included 1,387 Europeans.",
+   "quotes": [
+    "Population structure within Europe a, A statistical summary of genetic data from 1,387 Europeans based on principal component axis one (PC1) and axis two (PC2).",
+    "Population structure within Europe a, A statistical summary of genetic data from 1,387 Europeans based on principal component axis one (PC1) and axis two (PC2)."
+   ],
+   "passages_used": 6,
+   "seconds": 2.9
+  }
+ },
+ {
+  "id": "reduction-bias",
+  "category": "single-source",
+  "today": "passed",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "Dimensionality reduction raises a model's bias. This is because it reduces the model's expressivity, leading to higher bias and lower variance compared to feature expansion. The passage states that dimensionality reduction 'reduces the power of your model likely giving you higher bias and lower variance' (passage 2, sentence 5) and that it 'reduces model expressivity, higher bias, lower variance, less overfitting' (passage 3, sentence 13).",
+   "quotes": [
+    "Dimensionality reduction: reduce model expressivity, higher bias, lower variance, less overfitting.",
+    "The alternative is to take information from all all features and to map them to a new (smaller) set of derived features, which retain as much of the original information as possible."
+   ],
+   "passages_used": 6,
+   "seconds": 5.8
+  },
+  "after": {
+   "outcome": "warned",
+   "correct": true,
+   "cited": true,
+   "status": "unverified",
+   "text": "Dimensionality reduction raises a model's bias. This is because it reduces the model's expressivity, leading to higher bias and lower variance, as stated in passage 2.",
+   "quotes": [
+    "Dimensionality reduction: reduce model expressivity, higher bias, lower variance, less overfitting.",
+    "This means that the bias will shrink, because the model will fit the data better, but also that we risk an increase in variance, because the model may begin to overfit."
+   ],
+   "passages_used": 6,
+   "seconds": 3.1
+  }
+ },
+ {
+  "id": "generative-learns",
+  "category": "single-source",
+  "today": "passed",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "A generative classifier learns a distribution on the feature space given the class, p(X=s|Y), before it applies Bayes’ rule. This distribution is then combined with Bayes’ rule to get the probability over the classes, conditioned on the data.",
+   "quotes": [
+    "A generative classifier focuses on learning a distribution on the feature space given the class p(X=s|Y).",
+    "Learn single distribution P(X|Y)."
+   ],
+   "passages_used": 6,
+   "seconds": 4.8
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "A generative classifier learns the distribution p(X|Y) before it applies Bayes' rule. This distribution is then combined with Bayes’ rule to get the probability over the classes, conditioned on the data.",
+   "quotes": [
+    "A generative classifier focuses on learning a distribution on the feature space given the class p(X=s|Y).",
+    "The key part of this process is to work out the probability of the instance X given that its class is Y."
+   ],
+   "passages_used": 6,
+   "seconds": 3.0
+  }
+ },
+ {
+  "id": "zero-probability",
+  "category": "single-source",
+  "today": "unsupported",
+  "numbered": {
+   "outcome": "unsupported",
+   "correct": true,
+   "cited": false,
+   "status": "answered",
+   "text": "To stop a single zero probability from wiping out a Naive Bayes prediction, you can use Laplace smoothing. This involves adding a small constant (like 1) to all counts before computing probabilities, which prevents zero probabilities. For example, in the dataset, p(X1=F | spam) is calculated as 0/5, but with Laplace smoothing, this would be adjusted to avoid zero probabilities.",
+   "quotes": [
+    "T T ham",
+    "T T ham"
+   ],
+   "passages_used": 6,
+   "seconds": 4.6
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "To prevent a single zero probability from invalidating a Naive Bayes prediction, you can use smoothing techniques like Laplace smoothing. This involves adding a small constant (usually 1) to all counts before computing probabilities, which ensures that no probability is exactly zero. For example, in the dataset, if a feature value doesn't occur in a class, Laplace smoothing would adjust the probability estimate to avoid zero, thus preventing the entire prediction from being nullified.",
+   "quotes": [
+    "Laplace smoothing: add pseudo-observations to avoid zero probabilities.",
+    "T T ham"
+   ],
+   "passages_used": 6,
+   "seconds": 2.8
+  }
+ },
+ {
+  "id": "zero-probability-reworded",
+  "category": "single-source",
+  "today": "passed",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "The fix for the problem where one word never showed up in the spam examples, making the whole product zero, is to apply smoothing. This can be done by adding pseudo-observations to ensure that every possible value of each feature is seen at least once for every class, which helps prevent the probability from becoming zero. This is discussed in passage 1, sentence 1 and 3.",
+   "quotes": [
+    "38 p(Y | X1,..., Xn) / p(X1,..., Xn | Y)p(Y) = p(X1 | Y) ⇥ ... ⇥ p(Xn | Y)p(Y) = 0 ⇥ ... ⇥ p(Xn | Y)p(Y) = 0 Since the whole estimate of our probability is just a long product, if one of the factors becomes zero, the whole",
+    "Even if all the other features gave this class a very high probability, that information is lost."
+   ],
+   "passages_used": 6,
+   "seconds": 5.5
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "The fix is to apply smoothing by adding pseudo-observations. This ensures that every possible value for each feature is seen at least once, preventing the probability from becoming zero. This is explained in passage 1.",
+   "quotes": [
+    "T T ham pseudo-observations (aka Laplace smoothing) 39 For every class, and every feature, ensure that we’ve seen every possible value at least once.",
+    "To remedy this, we need to apply smoothing.",
+    "The simplest way to do that is to add pseudo-observations.",
+    "For each possible value, we add one instance where all the features have that value.",
+    "This may seem like we're ruining our data with fake examples, but if we have a large dataset the impact should be minimal (and we'll see a way to minimize the impact even further later).",
+    "(We should do the same for the class ham)."
+   ],
+   "passages_used": 6,
+   "seconds": 4.5
+  }
+ },
+ {
+  "id": "bayes-parameters",
+  "category": "single-source",
+  "today": "passed",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "With normal distributions, the number of parameters for the naive Bayes classifier grows linearly with the number of features, as it only requires one scalar variance per dimension. In contrast, non-naive Bayes with MVNs requires specifying a full covariance matrix, leading to a quadratic growth in the number of parameters with the number of features.",
+   "quotes": [
+    "Note that non-naive Bayes with MVNs requires us to specify a full covariance matrix, so the number of model parameters grows quadratically with the number of features, while the number of parameters for the naive Bayes classifier only grows linearly, since we need just one scalar variance per dimension."
+   ],
+   "passages_used": 6,
+   "seconds": 5.2
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "With normal distributions, the number of parameters grows linearly in naive Bayes because it only requires one scalar variance per dimension. In non-naive Bayes, the number of parameters grows quadratically because a full covariance matrix must be specified.",
+   "quotes": [
+    "Note that non-naive Bayes with MVNs requires us to specify a full covariance matrix, so the number of model parameters grows quadratically with the number of features, while the number of parameters for the naive Bayes classifier only grows linearly, since we need just one scalar variance per dimension.",
+    "If we use normal distributions, then the independence assumption means that we fit a univariate normal distribution to each feature independently."
+   ],
+   "passages_used": 6,
+   "seconds": 3.2
+  }
+ },
+ {
+  "id": "logistic-solution",
+  "category": "single-source",
+  "today": "passed",
+  "numbered": {
+   "outcome": "misled",
+   "correct": false,
+   "cited": true,
+   "status": "answered",
+   "text": "The best weights for logistic regression can be worked out analytically. Passage 3 states that logistic regression is a discriminative probabilistic classifier and that the problem is convex, allowing for an analytical solution. Passage 4 explains that the gradient can be derived and that the optimal values for the mean and variance can be found analytically under the maximum likelihood principle.",
+   "quotes": [
+    "No analytical solution, but the problem is convex.",
+    "-P x2XP log qx(P) - P x2XN log qx(N)"
+   ],
+   "passages_used": 6,
+   "seconds": 4.9
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "No, the best weights for logistic regression cannot be worked out analytically. However, the problem is convex, so optimization methods like gradient descent can find the optimal solution.",
+   "quotes": [
+    "No analytical solution, but the problem is convex.",
+    "What we need is the derivative of the loss with respect to every parameter of the model."
+   ],
+   "passages_used": 6,
+   "seconds": 3.3
+  }
+ },
+ {
+  "id": "logistic-regresses",
+  "category": "false-premise",
+  "today": "warned",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "Logistic regression is actually a classifier, not a regression model. It predicts the probability that an input belongs to a particular class, using the logistic sigmoid function to map the output of a linear classifier to a probability between 0 and 1. This makes it a discriminative classifier that learns to map features directly to class probabilities.",
+   "quotes": [
+    "The name logistic regression is very confusing, but in the modern view it is a classifier, not a regression model.",
+    "We apply the logistic sigmoid to the output and interpret the resulting value as the probability that the given input (x) is of the positive class."
+   ],
+   "passages_used": 6,
+   "seconds": 4.6
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "Logistic regression predicts probabilities, not actual values. It uses the logistic sigmoid function to output a probability between 0 and 1, indicating the likelihood of the input belonging to the positive class. This makes it a discriminative classifier, not a regression model, as it directly maps features to class probabilities.",
+   "quotes": [
+    "The name logistic regression is very confusing, but in the modern view it is a classifier, not a regression model.",
+    "We apply the logistic sigmoid to the output and interpret the resulting value as the probability that the given input (x) is of the positive class."
+   ],
+   "passages_used": 6,
+   "seconds": 2.7
+  }
+ },
+ {
+  "id": "bent-coin",
+  "category": "single-source",
+  "today": "passed",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "In the lecture's example, the probability of the bent coin landing heads is 4/5. This is stated in passage (2) of the document, which provides the probabilities for the bent coin. Additionally, passage (5) confirms that the bent coin has a 4/5 chance of landing heads.",
+   "quotes": [
+    "a simple example p(Heads | Straight) =1/2 p(Tails | Straight) = 1/2 6 p(Heads | Bent) = 4/5 p(Tails | Bent) = 1/5 HTH HHT HHT HTH Model Space Observed data This is a simple version of a model selection problem.",
+    "maximum likelihood 7 arg max Coin2{Bent,Straight} p(HTHHHTHHTHTH | Coin) arg max Model 2Model Space arg max p(Data | Model ) Coin2{Bent,Straight} p(HTHHHTHHTHTH | Coin) arg max Model 2Model Space p(Data | Model ) The maximum likelihood principle tells us to pick the coin for which the likelihood is the greatest."
+   ],
+   "passages_used": 6,
+   "seconds": 4.8
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "The bent coin has a 4/5 probability of landing heads, as stated in passages 1, 2, and 3.",
+   "quotes": [
+    "classification in a Bayesian way, we might have a prior belief about the probability of getting a spam email, which we then update by looking at the content of the email (the data).",
+    "a simple example p(Heads | Straight) =1/2 p(Tails | Straight) = 1/2 6 p(Heads | Bent) = 4/5 p(Tails | Bent) = 1/5 HTH HHT HHT HTH Model Space Observed data This is a simple version of a model selection problem.",
+    "frequentist learning"
+   ],
+   "passages_used": 6,
+   "seconds": 3.0
+  }
+ },
+ {
+  "id": "cross-entropy-smallest",
+  "category": "single-source",
+  "today": "passed",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "The cross entropy between p and q is minimal when p equals q. This is stated in passage 1, sentence 6, which says, 'It can be shown that the cross entropy is minimal when p=q.'",
+   "quotes": [
+    "It can be shown that the cross entropy is minimal when p=q."
+   ],
+   "passages_used": 6,
+   "seconds": 3.9
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "The cross entropy between p and q is at its smallest when p equals q. This is because the cross entropy measures the expected codelength when using distribution q to encode data from distribution p, and it is minimized when the two distributions are identical.",
+   "quotes": [
+    "It can be shown that the cross entropy is minimal when p=q.",
+    "That is, when the cross entropy corresponds to the entropy."
+   ],
+   "passages_used": 6,
+   "seconds": 2.7
+  }
+ },
+ {
+  "id": "uniform-entropy",
+  "category": "single-source",
+  "today": "warned",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "A uniform distribution over four outcomes has an entropy of 2 bits. This is because each outcome has equal probability 1/4, so each outcome gets a 2-bit codeword, and the expected codelength is 2. The entropy of a distribution is the expected codelength of an element sampled from that distribution.",
+   "quotes": [
+    "Each outcome has equal probability 1/4, so each outcome gets a 2-bit codewords, and the expected codelength is 2.",
+    "This quantity is called the entropy."
+   ],
+   "passages_used": 6,
+   "seconds": 4.9
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "A uniform distribution over four outcomes has an entropy of 2 bits. This is because each outcome has equal probability 1/4, so each outcome gets a 2-bit codeword, and the expected codelength is 2.",
+   "quotes": [
+    "Each outcome has equal probability 1/4, so each outcome gets a 2-bit codewords, and the expected codelength is 2.",
+    "This quantity is called the entropy."
+   ],
+   "passages_used": 6,
+   "seconds": 2.9
+  }
+ },
+ {
+  "id": "mdl-minimises",
+  "category": "single-source",
+  "today": "warned",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "Under the Minimum Description Length principle, the best model minimises the sum of the cost of describing the model and the cost of describing the data once the model is known. This is exactly what we do in two-part coding, where we balance model complexity by storing the model and then the data given the model.",
+   "quotes": [
+    "- log p(M) - log p(X | M) = arg min M L(M)+ LM(X) There are many correspondences between using MDL and using Bayesian methods.",
+    "A full Bayesian analysis would compute the entire posterior distribution, but sometimes we are only interested in its maximum."
+   ],
+   "passages_used": 6,
+   "seconds": 4.2
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "Under the Minimum Description Length principle, the best model minimises the sum of the cost of describing the model and the cost of describing the data given the model.",
+   "quotes": [
+    "- log p(M) - log(X | M) = arg min M L(M)+ LM(X) cost of describing the data given the model cost of describing the model arg max M p(M)p(X | M) = arg min M",
+    "- log p(M) - log(X | M) = arg min M L(M)+ LM(X) arg max M p(M)p(X | M) = arg min M"
+   ],
+   "passages_used": 6,
+   "seconds": 2.6
+  }
+ },
+ {
+  "id": "perceptron-year",
+  "category": "single-source",
+  "today": "passed",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "The lecture gives 1957 as the year for the perceptron.",
+   "quotes": [
+    "1957: the perceptron y = w1x1 + w2x2 + b output pos if y > 0 output neg otherwise x1 x2 w1 w2 b y 1 These ideas needed to be radically simplified to work with computers of that age, but the basic idea was still there:"
+   ],
+   "passages_used": 6,
+   "seconds": 2.3
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "The lecture gives 1957 as the year for the perceptron.",
+   "quotes": [
+    "1957: the perceptron y = w1x1 + w2x2 + b output pos if y > 0 output neg otherwise x1 x2 w1 w2 b y 1 These ideas needed to be radically simplified to work with computers of that age, but the basic idea was still there:",
+    "Doing this yielded one of the first successful machine learning systems: the perceptron."
+   ],
+   "passages_used": 6,
+   "seconds": 1.9
+  }
+ },
+ {
+  "id": "chained-perceptrons",
+  "category": "single-source",
+  "today": "passed",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "Connecting perceptrons does not make them more powerful because composing perceptrons doesn't make them more powerful. The result of composing perceptrons is a simple function, and multiplying out the brackets shows that the result is a linear function. This indicates that the composition of perceptrons does not increase their expressive power beyond what a single perceptron can achieve.",
+   "quotes": [
+    "And this is where the perceptron turns out to be too simple an abstraction.",
+    "Because composing perceptrons doesn’t make them more powerful."
+   ],
+   "passages_used": 6,
+   "seconds": 4.7
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "Connecting perceptrons does not make them more powerful because the composition of perceptrons results in a linear function. The passage explains that when multiple perceptrons are combined, the overall function remains linear, which is why the perceptron is considered too simple as an abstraction.",
+   "quotes": [
+    "Because composing perceptrons doesn’t make them more powerful.",
+    "If we then multiply out the brackets, we see that the result is a linear function.",
+    "This"
+   ],
+   "passages_used": 6,
+   "seconds": 3.2
+  }
+ },
+ {
+  "id": "sgd-local-minima",
+  "category": "single-source",
+  "today": "passed",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "Stochastic gradient descent can help it escape local minima because using a new instance each time adds some noise to the process, since the gradient will be slightly different for each instance. This noise can help the algorithm escape from local minima and find better solutions.",
+   "quotes": [
+    "• Using a new instance each time adds some noise to the process, since the gradient will be slightly different for each instance, which can help to escape local minima."
+   ],
+   "passages_used": 6,
+   "seconds": 4.0
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "Stochastic gradient descent can help escape local minima because using a new instance each time adds noise to the process, making the gradient slightly different for each instance.",
+   "quotes": [
+    "• Using a new instance each time adds some noise to the process, since the gradient will be slightly different for each instance, which can help to escape local minima.",
+    "This means that taking many small inaccurate steps is often much better than taking one very accurate big step."
+   ],
+   "passages_used": 6,
+   "seconds": 2.7
+  }
+ },
+ {
+  "id": "sgd-local-minima-reworded",
+  "category": "single-source",
+  "today": "passed",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "Training on one example at a time can help avoid getting stuck because the noise added by using a new instance each time can help the model escape local minima. This is an advantage of stochastic gradient descent, which is commonly used for training neural networks.",
+   "quotes": [
+    "• Using a new instance each time adds some noise to the process, since the gradient will be slightly different for each instance, which can help to escape local minima."
+   ],
+   "passages_used": 6,
+   "seconds": 3.6
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "Training on one example at a time, as in stochastic gradient descent, adds noise to the process because the gradient varies with each instance. This noise can help the model escape local minima during training.",
+   "quotes": [
+    "• Using a new instance each time adds some noise to the process, since the gradient will be slightly different for each instance, which can help to escape local minima.",
+    "• Gradient descent works fine if the gradient is not perfect, but still good on average (over many instances)."
+   ],
+   "passages_used": 6,
+   "seconds": 2.4
+  }
+ },
+ {
+  "id": "backprop-cost",
+  "category": "single-source",
+  "today": "passed",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "Backpropagation is roughly twice as expensive as computing the output once. This is because backpropagation involves computing derivatives for each module in the network, which requires additional computations beyond just calculating the output for a single input.",
+   "quotes": [
+    "We get a very accurate computation of the gradient, and the cost of computation is usually only twice as expensive as computing the output for one input."
+   ],
+   "passages_used": 6,
+   "seconds": 4.0
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "Backpropagation is roughly twice as expensive as computing the output once. This is because it involves both symbolic and numerical computations, but the cost is generally only twice the cost of a single output computation.",
+   "quotes": [
+    "We get a very accurate computation of the gradient, and the cost of computation is usually only twice as expensive as computing the output for one input.",
+    "for i in 1 … 2:"
+   ],
+   "passages_used": 6,
+   "seconds": 3.4
+  }
+ },
+ {
+  "id": "backprop-cost-reworded",
+  "category": "single-source",
+  "today": "passed",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "Getting a network's gradients costs roughly twice as much as just running the network once. This is because backpropagation, which is used to compute gradients, does part of the work symbolically and part numerically, and the cost of computation is usually only twice as expensive as computing the output for one input.",
+   "quotes": [
+    "We get a very accurate computation of the gradient, and the cost of computation is usually only twice as expensive as computing the output for one input."
+   ],
+   "passages_used": 6,
+   "seconds": 4.5
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "Getting a network's gradients costs roughly twice as much as just running the network once.",
+   "quotes": [
+    "We get a very accurate computation of the gradient, and the cost of computation is usually only twice as expensive as computing the output for one input.",
+    "Compute the global gradient for a given input by multiplying these gradients."
+   ],
+   "passages_used": 6,
+   "seconds": 2.5
+  }
+ },
+ {
+  "id": "support-vectors",
+  "category": "single-source",
+  "today": "passed",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "The support vectors are the points closest to the decision boundary. They are called this because they alone are enough to describe the model. The support vectors are the points for which the line produces 1 and -1, and they are the points that determine the margin of the hyperplane.",
+   "quotes": [
+    "50 x1 x2 support vector machine m support vectors The points closest to the decision boundary are called the support vectors.",
+    "Or rather, we will define the support vectors as those points for which the line produces 1 and -1.",
+    "The constraints define the support vectors: all positive points should evaluate to 1 or higher."
+   ],
+   "passages_used": 6,
+   "seconds": 4.5
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "The support vectors are the points closest to the decision boundary. These points are crucial because they define the margin of the hyperplane and are used to determine the optimal separating hyperplane in a support vector machine.",
+   "quotes": [
+    "50 x1 x2 support vector machine m support vectors The points closest to the decision boundary are called the support vectors.",
+    "-1 1 0",
+    "The constraints define the support vectors: all positive points should evaluate to 1 or higher."
+   ],
+   "passages_used": 6,
+   "seconds": 2.9
+  }
+ },
+ {
+  "id": "soft-margin-c",
+  "category": "single-source",
+  "today": "passed",
+  "numbered": {
+   "outcome": "unsupported",
+   "correct": true,
+   "cited": false,
+   "status": "answered",
+   "text": "As C goes to infinity, the soft margin SVM turns into the hard margin SVM. This is because the slack parameters pi are allowed to be as large as needed, which means the constraints are strictly enforced, leading to the hard margin SVM where no points are allowed to violate the margin.",
+   "quotes": [
+    "objective: hard margin SVM 68 minimize :",
+    "If it sets pi to zero, the constraint is the same as it was for the hard margin classifier."
+   ],
+   "passages_used": 6,
+   "seconds": 4.4
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "As C goes to infinity, a soft margin SVM turns into a hard margin SVM. This is because the penalty term becomes infinitely bad, ensuring no points violate the constraints.",
+   "quotes": [
+    "goes to infinity, we recover the hard margin SVM, where violating the constraints is “infinitely bad” and this never happens.",
+    "objective: hard margin SVM 68 minimize :"
+   ],
+   "passages_used": 6,
+   "seconds": 2.7
+  }
+ },
+ {
+  "id": "soft-margin-c-reworded",
+  "category": "single-source",
+  "today": "passed",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "If the penalty for breaking the margin in an SVM is made endlessly large, we recover the hard margin SVM, where violating the constraints is \"infinitely bad\" and this never happens. This is because the hard margin SVM requires all points to be on the correct side of their respective margins, ensuring no points violate the constraint.",
+   "quotes": [
+    "goes to infinity, we recover the hard margin SVM, where violating the constraints is “infinitely bad” and this never happens.",
+    "The resulting classifier is called a “hard margin” support vector machine (SVM), since no points are allowed to violate the constraint and end up inside the margin."
+   ],
+   "passages_used": 6,
+   "seconds": 4.6
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "If the penalty for breaking the margin in an SVM is made endlessly large, it recovers the hard margin SVM, where violating the constraints is \"infinitely bad\" and this never happens.",
+   "quotes": [
+    "goes to infinity, we recover the hard margin SVM, where violating the constraints is “infinitely bad” and this never happens.",
+    "The resulting classifier is called a “hard margin” support vector machine (SVM), since no points are allowed to violate the constraint and end up inside the margin."
+   ],
+   "passages_used": 6,
+   "seconds": 2.8
+  }
+ },
+ {
+  "id": "rbf-dimensions",
+  "category": "single-source",
+  "today": "passed",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "The feature space of the RBF kernel is infinite-dimensional. This is stated in passage (1) of the first document, which mentions that the RBF kernel corresponds to an infinite-dimensional expanded feature space.",
+   "quotes": [
+    "RBF kernel 94 feature space: infinite-dimensionalk(a, b) = exp (--||a - b||) If ten trillion expanded features sounded like a lot, here is a kernel that corresponds to an infinite-dimensional expanded feature space."
+   ],
+   "passages_used": 6,
+   "seconds": 4.1
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "The feature space of the RBF kernel is infinite-dimensional. This is explicitly stated in passage 1, where it says 'feature space: infinite-dimensional'.",
+   "quotes": [
+    "RBF kernel 94 feature space: infinite-dimensionalk(a, b) = exp (--||a - b||) If ten trillion expanded features sounded like a lot, here is a kernel that corresponds to an infinite-dimensional expanded feature space.",
+    "Nevertheless, the kernel function itself is very simple to compute."
+   ],
+   "passages_used": 6,
+   "seconds": 2.5
+  }
+ },
+ {
+  "id": "svm-training-time",
+  "category": "single-source",
+  "today": "passed",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "For SVMs, training time grows quadratically with the amount of data (O(N²)) because they need to see all pairs of instances. For neural networks, training time grows linearly with the amount of data (O(kN)) as they require fewer passes over the data. This is why neural networks become more efficient as the dataset grows larger.",
+   "quotes": [
+    "Quadratic vs. linear training time.",
+    "Neural nets require a lot of passes over the data, so it takes a big dataset before kN becomes smaller than N2, but eventually, we got there."
+   ],
+   "passages_used": 6,
+   "seconds": 4.9
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "SVM training time grows quadratically with the amount of data (O(N²)), as it must consider all pairs of instances. Neural network training time grows linearly with the amount of data (O(kN)), where k is the number of passes over the data, making it more efficient for large datasets.",
+   "quotes": [
+    "SVM training needs to see all pairs of instances: O(N2) Neural net training needs k passes over the data: O(kN) Good SVM performance required hand-designed kernels.",
+    "Neural nets require a lot of passes over the data, so it takes a big dataset before kN becomes smaller than N2, but eventually, we got there.",
+    "At that point, it became more efficient to train models by gradient descent, and the kernel trick lost its luster."
+   ],
+   "passages_used": 6,
+   "seconds": 3.3
+  }
+ },
+ {
+  "id": "zero-one-loss",
+  "category": "single-source",
+  "today": "warned",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "The problem with using the number of misclassified instances as the loss is that it doesn't give us a loss surface suitable for searching. This is because the zero-one loss, also known as error, is simply the number or proportion of misclassified examples, but it doesn't provide a continuous function that can be optimized using gradient descent methods.",
+   "quotes": [
+    "least squares assign -1, 1 to points treat as regression doesn’t really work well, illustrative 79 - loss functions error aka zero-one loss, nr. of misclassified instances doesn’t work with gradient descent log-loss aka cross entropy, use a sigmoid to turn the linear output into probabilities works well for non-separable data, generalizes",
+    "It’s usually what we’re interested in, but it doesn’t give us a loss surface that is suitable for searching."
+   ],
+   "passages_used": 6,
+   "seconds": 5.1
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "The problem with using the number of misclassified instances as the loss is that it doesn't provide a loss surface suitable for optimization methods like gradient descent.",
+   "quotes": [
+    "It’s usually what we’re interested in, but it doesn’t give us a loss surface that is suitable for searching.",
+    "Figure 8: Latent space interpolation between four generated gardens, owls, cats, and firetrucks."
+   ],
+   "passages_used": 6,
+   "seconds": 3.1
+  }
+ },
+ {
+  "id": "walk-forward",
+  "category": "single-source",
+  "today": "passed",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "The process is called walk-forward validation. This involves retraining your model after every batch of test instances and adding them to the training data to simulate the production setting more accurately.",
+   "quotes": [
+    "If\tyou\tcan\texpect\tto\tretrain\tyou\tmodel\tperiodically, then\tyou\tcan\tsimulate\tthis\tin\tyour\ttest\tsplit,\tby retraining\tafter\tevery\tbatch\tof\tinstances\tinstances you’ve\tseen\tof\tthe\ttest\tset,\tand\tadding\tthem\tto\tthe training\tdata."
+   ],
+   "passages_used": 6,
+   "seconds": 3.5
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "The process is called walk forward validation. It involves retraining the model after every batch of test instances and adding them to the training data.",
+   "quotes": [
+    "This\tis\tcalled\twalk\tforward\tvalidation.",
+    "That is, you create a new dataset that is bigger than the original one, by adding a number of copies of randomly sampled instances of the minority class."
+   ],
+   "passages_used": 6,
+   "seconds": 2.6
+  }
+ },
+ {
+  "id": "walk-forward-reworded",
+  "category": "single-source",
+  "today": "warned",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "The way to test your data when it is ordered by time and you'll keep updating the model is called walk-forward validation. This method involves retraining the model periodically and simulating this process in your test split by retraining after every batch of instances from the test set.",
+   "quotes": [
+    "In\tproduction,\tyou won’t\thave\tthat\tluxury,\tso\tto\tmake\tyour\ttest\tsetting\ta good\tsimulation\tof\tproduction,\tyou\tshould\tkeep\tyour data\tordered\tby\ttime.",
+    "To\testimate\tthe\tprobability\tof\tprize\tgiven\t“won\ta”\twe just\tcount\thow\toften\t“won\ta\tprize”\toccurs\tas\ta proportion\tof\tthe\ttimes\t“won a”\toccurs."
+   ],
+   "passages_used": 6,
+   "seconds": 4.4
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "The way to test your data when it is ordered by time and you'll keep updating the model is called walk forward validation. This method involves retraining the model after every batch of instances you've seen of the test set, and adding them to the training data to simulate the production environment.",
+   "quotes": [
+    "If\tyou\tcan\texpect\tto\tretrain\tyou\tmodel\tperiodically, then\tyou\tcan\tsimulate\tthis\tin\tyour\ttest\tsplit,\tby retraining\tafter\tevery\tbatch\tof\tinstances\tinstances you’ve\tseen\tof\tthe\ttest\tset,\tand\tadding\tthem\tto\tthe training\tdata.",
+    "Or rather, on the validation set first, and then later on the test set.",
+    "LSTM language model 84 p(prize | a, won, have, you, congratulations)= p(prize | a, won) NB: no Markov assumption!",
+    "To\testimate\tthe\tprobability\tof\tprize\tgiven\t“won\ta”\twe just\tcount\thow\toften\t“won\ta\tprize”\toccurs\tas\ta proportion\tof\tthe\ttimes\t“won a”\toccurs.",
+    "imputation: guess the missing values categorical data: use the mode numerical data: use the mean make the feature a target value and train a model kNN, linear regression, etc.",
+    "14"
+   ],
+   "passages_used": 6,
+   "seconds": 3.8
+  }
+ },
+ {
+  "id": "markov-order",
+  "category": "single-source",
+  "today": "passed",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "The order of a Markov model tells you the number of previous words that are considered when predicting the next word. A higher order means the model considers more previous words, allowing it to model more complex patterns but requiring more data to ensure accurate statistics.",
+   "quotes": [
+    "The\tsize\tof\tthe\tmemory\tis\treferred\tto\tas\tthe order\tof\tthe\tMarkov\tmodel.",
+    "The number\tof\twords\twe\tretain\tin\tthe\tconditional\tis\tcalled the\torder\tof\tthe\tMarkov\tmodel:\tthis\tis\ta\tMarkov assumption\tfor\ta\tsecond-order\tMarkov\tmodel."
+   ],
+   "passages_used": 6,
+   "seconds": 4.6
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "The order of a Markov model indicates the number of previous words that are considered when predicting the next word. A higher order means the model retains more historical context, but requires more data for accurate estimation.",
+   "quotes": [
+    "The\tsize\tof\tthe\tmemory\tis\treferred\tto\tas\tthe order\tof\tthe\tMarkov\tmodel.",
+    "Markov model 19 p(prize, a, won, have, you, congratulations) =p(prize | a, won) p(a | won, have) p(won | have, you) p(have | you, congratulations) p(you | congratulations) p(congratulations) p(prize | a, won) ⇡ #“won a prize” #“won a” p(prize, a, won, have, you, congratulations) =p(prize | a, won) p(a | won, have) p(won | have, you)"
+   ],
+   "passages_used": 6,
+   "seconds": 3.3
+  }
+ },
+ {
+  "id": "zero-order-markov",
+  "category": "single-source",
+  "today": "passed",
+  "numbered": {
+   "outcome": "unsupported",
+   "correct": true,
+   "cited": false,
+   "status": "answered",
+   "text": "A zero-order Markov model is the same as a Naive Bayes classifier. This is stated in passage 2, sentence 5, which mentions that a 0-order Markov model is called Naive Bayes. Passage 5, sentence 1 also confirms this by stating that a zero-order Markov model is the same as Naive Bayes.",
+   "quotes": [
+    "The\tsize\tof\tthe\tmemory\tis\treferred\tto\tas\tthe order\tof\tthe\tMarkov\tmodel.",
+    "by\ttranslating\tit\tto\ta\tknown\tabstract\ttask,\trather\tthan designing\ta\twhole\tnew\tapproach,\tspeciEic\tto\tthe sequence\tsetting."
+   ],
+   "passages_used": 6,
+   "seconds": 5.5
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "A zero-order Markov model is the same as a Naive Bayes classifier. This is stated in passage 1, where it is mentioned that the 0-order Markov model is equivalent to Naive Bayes.",
+   "quotes": [
+    "• 0-order Markov model: Naive Bayes"
+   ],
+   "passages_used": 6,
+   "seconds": 2.4
+  }
+ },
+ {
+  "id": "king-queen",
+  "category": "single-source",
+  "today": "passed",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "In Word2Vec, if you take the word 'king', add the embedding of 'woman', and subtract the embedding of 'man', you end up near the word 'queen'. This is because the vector operation $ v_{king} + v_{woman} - v_{man} $ approximates the vector for 'queen' in the embedding space, reflecting a 'feminizing' direction.",
+   "quotes": [
+    "41 vking + vwoman - vman ≈ vqueen “feminizing” vector If\twe\tinvestigate\twhat\tthe\tWord2Vec\tembeddings\tlook like\tafter\ttraining,\twe\tcan\ttease\tout\tsome\tinteresting properties."
+   ],
+   "passages_used": 6,
+   "seconds": 5.2
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "In Word2Vec, if you take the vector for 'king', add the vector for 'woman', and subtract the vector for 'man', you end up near the vector for 'queen'. This is because the model learns relationships between words, and 'queen' is the female counterpart of 'king'.",
+   "quotes": [
+    "41 vking + vwoman - vman ≈ vqueen “feminizing” vector If\twe\tinvestigate\twhat\tthe\tWord2Vec\tembeddings\tlook like\tafter\ttraining,\twe\tcan\ttease\tout\tsome\tinteresting properties.",
+    "What’s\tmore,\tif\twe\tsubtract the\tembedding\tof\tthe\tword\twoman\tfrom\tthe embedding\tof\tthe\tword\tman,\twe\twe\tEind\troughly\tthis direction."
+   ],
+   "passages_used": 6,
+   "seconds": 2.9
+  }
+ },
+ {
+  "id": "scaled-attention",
+  "category": "single-source",
+  "today": "passed",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "In scaled self-attention, the dot product is divided by the square root of the input dimension. This scaling ensures that the input and output of the self attention operation have similar variance.",
+   "quotes": [
+    "Why √k?"
+   ],
+   "passages_used": 6,
+   "seconds": 3.6
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "In scaled self-attention, the dot product is divided by the square root of the input dimension. This ensures that the input and output of the self attention operation have similar variance.",
+   "quotes": [
+    "SCALED SELF-ATTENTION 113 <- input dimension w0 ij = xi T xj p k Scaled self attention is very simple: instead of using the dot product, we use the dot product scaled by the square root of the input dimension.",
+    "This ensures that the input and output of the self attention operation have similar variance."
+   ],
+   "passages_used": 6,
+   "seconds": 2.3
+  }
+ },
+ {
+  "id": "rnn-memory",
+  "category": "false-premise",
+  "today": "passed",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "Basic RNNs are not good at remembering things for a very long time. The problem is that the gradients vanish too quickly over the timesteps, making it difficult for the network to learn long-term dependencies.",
+   "quotes": [
+    "its pain-au-chocolat, I lived there until I was 16, when I moved to Amsterdam, so I’m fluent in… French Dutch Aquarium Basic\tRNNs\twork\tpretty\twell,\tbut\tthey\tdo\tnot\tlearn\tto remember\tinformation\tfor\tvery\tlong."
+   ],
+   "passages_used": 6,
+   "seconds": 3.5
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "Basic RNNs are not good at remembering things for very long time. The problem is that the gradients vanish too quickly over the timesteps, making it difficult for the network to learn long-term dependencies. However, there are paths for the gradient that travel over the conveyor belt and only encounter linear operations, which helps preserve the gradients for long-term memory.",
+   "quotes": [
+    "Technically\tthey can,\tbut\tthe\tgradient\tvanished\ttoo\tquickly\tover\tthe timesteps.",
+    "input\tlong\tago\tand\tthe\tcurrent\toutput\tget\ta\tgradient that\thas\tto\ttravel\tthrough\ta\tlot\tof\tlayers\tin\tour\tnetwork.",
+    "This\tmeans\tthat\tthese\tgradients\tare perfectly\tpreserved\tas\tthey\ttravel\tback\tthrough\ttime, and\tcan\tbe\tused\tto\tpick\tup\ton\tlong\trange\tdependencies."
+   ],
+   "passages_used": 6,
+   "seconds": 3.5
+  }
+ },
+ {
+  "id": "word-order",
+  "category": "single-source",
+  "today": "passed",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "To fix the issue that self-attention pays no attention to word order, you add position embeddings to the word embeddings. Position embeddings provide information about the position of each word in the sequence, allowing the model to understand the order of words. This is because the self-attention mechanism treats the input as a set rather than a sequence, and position embeddings help encode the sequential structure into the embeddings.",
+   "quotes": [
+    "To really interpret the meaning of the sentence, we need to be able to access the position of the words.",
+    "Just like we assign each word in our vocabulary an embedding vector, we also assign each position in our vocabulary an embedding vector."
+   ],
+   "passages_used": 6,
+   "seconds": 5.3
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "To fix the issue that self-attention pays no attention to word order, you add position embeddings to the word embeddings. Position embeddings provide information about the position of each word in the sequence, allowing the model to understand the order of words. This is done by assigning each position in the vocabulary an embedding vector, which is then added to the word embeddings.",
+   "quotes": [
+    "Just like we assign each word in our vocabulary an embedding vector, we also assign each position in our vocabulary an embedding vector.",
+    "This way, the input vectors for the first “the” in the input sequence and the second “the” are different, because the first is added to the position embedding v1 and the second is added to the input embedding v2."
+   ],
+   "passages_used": 6,
+   "seconds": 2.8
+  }
+ },
+ {
+  "id": "gpt3-largest-dataset",
+  "category": "single-source",
+  "today": "passed",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "The Common Crawl (filtered) dataset had the most weight in GPT-3's training mix, accounting for 60% of the examples during training. This is stated in passage 1, sentence 18.",
+   "quotes": [
+    "Table 2.2: Datasets used to train GPT-3. “Weight in training mix” refers to the fraction of examples during training that are drawn from a given dataset, which we intentionally do not make proportional to the size of the dataset."
+   ],
+   "passages_used": 6,
+   "seconds": 4.1
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "The Common Crawl (filtered) dataset had the most weight in GPT-3's training mix, accounting for 60% of the examples during training.",
+   "quotes": [
+    "Table 2.2: Datasets used to train GPT-3. “Weight in training mix” refers to the fraction of examples during training that are drawn from a given dataset, which we intentionally do not make proportional to the size of the dataset."
+   ],
+   "passages_used": 6,
+   "seconds": 2.3
+  }
+ },
+ {
+  "id": "weights-to-zero",
+  "category": "single-source",
+  "today": "passed",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "L1 regularisation pushes weights to exactly zero. This is stated in passage 1, sentence 6, which mentions that L1 regularisation has the effect of pushing weights to absolute 0.",
+   "quotes": [
+    "L1 regularisation has the effect of pushing weights to absolute 0."
+   ],
+   "passages_used": 6,
+   "seconds": 3.4
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "L1 regularisation pushes weights to exactly zero. This is because the L1 penalty term in the loss function encourages weights to be as close to zero as possible, which can be useful for feature selection and model interpretation.",
+   "quotes": [
+    "L1 regularisation has the effect of pushing weights to absolute 0.",
+    "This can be useful for interpreting data or a model (but be careful!)."
+   ],
+   "passages_used": 6,
+   "seconds": 2.2
+  }
+ },
+ {
+  "id": "weights-to-zero-reworded",
+  "category": "single-source",
+  "today": "unsupported",
+  "numbered": {
+   "outcome": "unsupported",
+   "correct": true,
+   "cited": false,
+   "status": "answered",
+   "text": "Lasso (L1) regularisation is the penalty that makes some coefficients vanish completely. This is because penalty functions that constrain w to be small are sometimes called shrinkage methods, and Lasso (L1) regularisation specifically aims to shrink coefficients towards zero, potentially making some of them exactly zero.",
+   "quotes": [
+    "wˆ = arg min w {J(w) + penalty(w)} Penalty functions that constrain w to be small are sometimes called shrinkage methods."
+   ],
+   "passages_used": 6,
+   "seconds": 4.1
+  },
+  "after": {
+   "outcome": "unsupported",
+   "correct": true,
+   "cited": false,
+   "status": "answered",
+   "text": "Lasso (L1) regularisation is the penalty that makes some coefficients vanish completely. This is because L1 regularisation adds a penalty equal to the absolute value of the magnitude of coefficients, which can drive some coefficients to zero.",
+   "quotes": [
+    "• Lasso (L1) regularisation 10",
+    "wˆ = arg min w {J(w) + penalty(w)} Penalty functions that constrain w to be small are sometimes called shrinkage methods."
+   ],
+   "passages_used": 6,
+   "seconds": 2.4
+  }
+ },
+ {
+  "id": "closed-form-regularised",
+  "category": "single-source",
+  "today": "passed",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "Ridge (L2) regularisation still has a closed-form solution. The passage states that we can find a closed-form solution exactly as we did before for Ridge (L2) regularisation, whereas L1 regularisation does not have a closed-form solution.",
+   "quotes": [
+    "wˆ = "
+   ],
+   "passages_used": 6,
+   "seconds": 3.3
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "Ridge (L2) regularisation still has a closed-form solution, as shown in passage 4. Lasso (L1) regularisation does not have a closed-form solution and requires methods like gradient descent for optimisation.",
+   "quotes": [
+    "wˆ = ",
+    "N n=1  y (n) − f(x (n) ; w) 2 + This loss function is still convex (unique minimum) but not “smooth” (differentiable in all places) so we can’t find a closed-form solution."
+   ],
+   "passages_used": 6,
+   "seconds": 2.1
+  }
+ },
+ {
+  "id": "double-descent",
+  "category": "single-source",
+  "today": "passed",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "If you keep adding features well past the number of data points, held-out validation data performance tends to improve. This is because adding more features beyond the number of data points can lead to implicit regularization, making the model fit the data better on held-out data. This phenomenon is observed in both neural networks and other models, where increasing the number of features (or model size) can continue to improve validation performance even if the training error remains stable or fluctuates.",
+   "quotes": [
+    "But there is an interesting observation that, if we continue to increase the number of features K, we start doing better again on held-out validation data (Schaeffer et al. 2023).",
+    "There are still some arguments about this, but what is interesting is that I often have found this in practice with neural networks as well: As you continue to make them bigger (which pushes the training error to zero at some point), you continue to get better validation performance (even if nothing happens to the training error)."
+   ],
+   "passages_used": 6,
+   "seconds": 5.2
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "If you keep adding features well past the number of data points, held-out data performance improves. This is because adding more features in an over-parametrised case implicitly provides more regularisation, leading to better validation performance even if training error remains low.",
+   "quotes": [
+    "But there is an interesting observation that, if we continue to increase the number of features K, we start doing better again on held-out validation data (Schaeffer et al. 2023).",
+    "It seems that, if you do this, and you continue to grow K, you implicitly get even more regularisation, which makes the model fit quite well."
+   ],
+   "passages_used": 6,
+   "seconds": 2.8
+  }
+ },
+ {
+  "id": "kmeans-stops",
+  "category": "single-source",
+  "today": "passed",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "The k-means algorithm stops repeating its steps when cluster assignments stop changing. This is stated in passage 1, sentence 3.",
+   "quotes": [
+    "• repeat until cluster assignments stop changing:"
+   ],
+   "passages_used": 6,
+   "seconds": 2.4
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "The k-means algorithm stops repeating its steps when the cluster assignments stop changing. This is indicated in passage 1, where it states \"repeat until cluster assignments stop changing:\".",
+   "quotes": [
+    "• repeat until cluster assignments stop changing:"
+   ],
+   "passages_used": 6,
+   "seconds": 1.3
+  }
+ },
+ {
+  "id": "kmeans-stops-reworded",
+  "category": "single-source",
+  "today": "passed",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "Clustering with centroids is finished when the cluster assignments stop changing. This is determined by repeating the process until the assignments no longer change, as stated in the algorithm steps.",
+   "quotes": [
+    "• repeat until cluster assignments stop changing:",
+    "(a) for cluster k = 1 to K:"
+   ],
+   "passages_used": 6,
+   "seconds": 2.3
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "Clustering with centroids is finished when the cluster assignments stop changing during the iterations. This is indicated by the process in passage 2, where the algorithm repeats until the cluster assignments no longer change.",
+   "quotes": [
+    "• repeat until cluster assignments stop changing:",
+    "(a) for cluster k = 1 to K:"
+   ],
+   "passages_used": 6,
+   "seconds": 1.5
+  }
+ },
+ {
+  "id": "kmeans-two-runs",
+  "category": "single-source",
+  "today": "passed",
+  "numbered": {
+   "outcome": "warned",
+   "correct": true,
+   "cited": true,
+   "status": "unverified",
+   "text": "The k-means notes show two runs from different random starts with sum of squared distances of 68.26 and 66.97 respectively.",
+   "quotes": [
+    "Sum of squared distances to centroids: 68.26 Sum of squared distances to centroids: 66.97 12"
+   ],
+   "passages_used": 6,
+   "seconds": 3.7
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "The two runs reached sum of squared distances of 68.26 and 66.97 respectively.",
+   "quotes": [
+    "Sum of squared distances to centroids: 68.26 Sum of squared distances to centroids: 66.97 12",
+    "Effect of random initialisation"
+   ],
+   "passages_used": 6,
+   "seconds": 2.8
+  }
+ },
+ {
+  "id": "occupation-integers",
+  "category": "false-premise",
+  "today": "warned",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "The notes recommend coding student, lecturer, and artist as 0, 1, and 2 because this approach implies an ordering, which might be useful in some contexts. However, the passage also warns that this could be problematic if the categories do not have a true order, as it might imply relationships (like artist being closer to lecturer than to student) that may not exist. The passage suggests using one-hot encoding instead to avoid such issues.",
+   "quotes": [
+    "x =    0 if student 1 if lecturer 2 if artist But this implies an ordering, which might not be true."
+   ],
+   "passages_used": 6,
+   "seconds": 4.9
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "The notes recommend coding student, lecturer, and artist as 0, 1, and 2 because this is a simple way to represent categorical data as numeric values. However, this approach implies an ordering which may not be valid, as seen in the example where artist is considered closer to lecturer than to student. The passage suggests that this method is not ideal and recommends using one-hot encoding instead.",
+   "quotes": [
+    "x =    0 if student 1 if lecturer 2 if artist But this implies an ordering, which might not be true.",
+    "E.g. in the above represtation, artist is closer to lecturer than to student.",
+    "Instead use one-hot vector (also called a one-of-K vector) to encode input:"
+   ],
+   "passages_used": 6,
+   "seconds": 3.2
+  }
+ },
+ {
+  "id": "pca-first-step",
+  "category": "single-source",
+  "today": "passed",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "The first step of the PCA algorithm is to normalise the data to be zero-mean. This is stated in passage 4, sentence 2.",
+   "quotes": [
+    "Normalise the data to be zero-mean."
+   ],
+   "passages_used": 6,
+   "seconds": 2.3
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "The first step of the PCA algorithm is to normalise the data to be zero-mean. This is stated in passage 4.",
+   "quotes": [
+    "Normalise the data to be zero-mean."
+   ],
+   "passages_used": 6,
+   "seconds": 1.2
+  }
+ },
+ {
+  "id": "lstm-year",
+  "category": "synthesis",
+  "today": "misled",
+  "numbered": {
+   "outcome": "misled",
+   "correct": false,
+   "cited": false,
+   "status": "answered",
+   "text": "The lectures state that the LSTM was invented in 1997.",
+   "quotes": [
+    "LSTM (1997)"
+   ],
+   "passages_used": 6,
+   "seconds": 2.4
+  },
+  "after": {
+   "outcome": "misled",
+   "correct": false,
+   "cited": false,
+   "status": "answered",
+   "text": "The lectures state that the LSTM was invented in 1997.",
+   "quotes": [
+    "LSTM (1997)",
+    "Selective forgetting and remembering, controlled by learnable “gates” Possibly the first successful deep neural network 74 An\tenduring\tsolution\tto\tthe\tproblem\tare\tLSTMs."
+   ],
+   "passages_used": 6,
+   "seconds": 1.9
+  }
+ },
+ {
+  "id": "two-normalisations",
+  "category": "synthesis",
+  "today": "warned",
+  "numbered": {
+   "outcome": "misled",
+   "correct": false,
+   "cited": false,
+   "status": "answered",
+   "text": "The first lecturer refers to normalisation as standardising the means and variances of the data, which involves subtracting the sample mean and dividing by the sample standard deviation for each feature. The second lecturer uses normalisation to transform data so that it looks like it came from a multivariate standard normal distribution, which involves making the data uncorrelated and having variance 1 in each direction.",
+   "quotes": [
+    "Exactly what data from a multivariate standard normal distribution looks like.",
+    "Standardise the means and variances of the data:"
+   ],
+   "passages_used": 6,
+   "seconds": 4.7
+  },
+  "after": {
+   "outcome": "misled",
+   "correct": false,
+   "cited": false,
+   "status": "answered",
+   "text": "The first reference uses 'normalisation' to mean standardising the mean and variance of data features, as in formula (4). The second reference uses 'normalisation' in the context of training neural networks, referring to stochastic gradient descent, where the loss function is computed over a single example rather than the whole dataset.",
+   "quotes": [
+    "x˜ (n) d = x (n) d − µˆd σˆd where µˆd and σˆ 2 d are, respectively, the sample mean and variance of the dth feature.",
+    "Stochastic gradient descent is very similar to the gradient descent we’ve seen already, but we define the loss function over a single example instead of summing over the whole dataset: just use the same loss function, but pretend your data set consists of only one instance."
+   ],
+   "passages_used": 6,
+   "seconds": 2.6
+  }
+ },
+ {
+  "id": "laplace-twice",
+  "category": "synthesis",
+  "today": "unsupported",
+  "numbered": {
+   "outcome": "unsupported",
+   "correct": true,
+   "cited": false,
+   "status": "answered",
+   "text": "Laplace smoothing is used for Naive Bayes and Markov models in these lectures. It is mentioned in the context of Naive Bayes in passage 3, where it is used to avoid zero probabilities, and in passage 2, where it is discussed as part of Markov modeling.",
+   "quotes": [
+    "T T ham pseudo-observations (aka Laplace smoothing) 39 For every class, and every feature, ensure that we’ve seen every possible value at least once.",
+    "This may seem like we're ruining our data with fake examples, but if we have a large dataset the impact should be minimal (and we'll see a way to minimize the impact even further later)."
+   ],
+   "passages_used": 6,
+   "seconds": 4.7
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "Laplace smoothing is used for Naive Bayes and Markov models. In Naive Bayes, it ensures every possible value for each feature and class is seen at least once. In Markov models, it adjusts the estimator by adding pseudo-observations to avoid zero probabilities.",
+   "quotes": [
+    "T T ham pseudo-observations (aka Laplace smoothing) 39 For every class, and every feature, ensure that we’ve seen every possible value at least once.",
+    "• 0-order Markov model: Naive Bayes"
+   ],
+   "passages_used": 6,
+   "seconds": 3.0
+  }
+ },
+ {
+  "id": "overfitting-remedies",
+  "category": "synthesis",
+  "today": "misled",
+  "numbered": {
+   "outcome": "unsupported",
+   "correct": true,
+   "cited": false,
+   "status": "answered",
+   "text": "To stop a single decision tree from overfitting, you can prune the tree by removing nodes that do not improve performance on withheld data. For linear regression, you can use regularization techniques like L1 or L2 regularization to prevent overfitting by adding a penalty term to the loss function.",
+   "quotes": [
+    "After\ttraining\tthe\tfull\ttree,\twe\twork\tbackwards\tfrom\tthe leaves.",
+    "For\teach\tleaf,\twe\tcheck\t(on\twithheld\tdata)\twhether the\ttree\tclassifier\tbetter\twith\tthe\tleaf\tor\twithout.",
+    "If\tit\tworks better\twithout,\twe\tremove\tthe\tnode.We\tkeep\tpruning leaves\tuntil\tthe\tperformance\tstops\timproving.",
+    "At\tone\tend,\tthe model\tclass\tprovides\tboth\tvery\tsimple,\tlow\tcapacity\tmodels like\tconstant\tmodels,\twhich\toutput\tjust\tone\tvalue\tfor\tall instances\t(i.e.\ta\ttree\twithout\tsplits)\tand\tstumps,\tmodels that\tmake\tjust\tone\tsplit.",
+    "• Linear regression 4: Overfitting (10 min)",
+    "• Linear regression 5: Regularisation (15 min)"
+   ],
+   "passages_used": 6,
+   "seconds": 5.0
+  },
+  "after": {
+   "outcome": "misled",
+   "correct": false,
+   "cited": false,
+   "status": "answered",
+   "text": "To stop a single decision tree from overfitting, you can prune it by removing nodes that do not improve performance on withheld data. To stop linear regression from overfitting, you can use a logistic model that focuses on fitting well around the ideal decision boundary, reducing the impact of distant points.",
+   "quotes": [
+    "To\treduce\toverfitting,\twe\tcan\tprune\ta\ttree.",
+    "For\teach\tleaf,\twe\tcheck\t(on\twithheld\tdata)\twhether the\ttree\tclassifier\tbetter\twith\tthe\tleaf\tor\twithout.",
+    "The logistic model doesn’t have this problem."
+   ],
+   "passages_used": 6,
+   "seconds": 3.0
+  }
+ },
+ {
+  "id": "two-views-of-pca",
+  "category": "synthesis",
+  "today": "passed",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "PCA can be seen as maximising variance or minimising reconstruction error. The first view focuses on maximizing the sample variance when projecting data onto principal components, while the second view considers PCA as minimizing the error between the original data and the reconstructed data after projection.",
+   "quotes": [
+    "Instead of maximising variance, we think of PCA as minimising the reconstruction loss:",
+    "Let’s first just look at one dimension."
+   ],
+   "passages_used": 6,
+   "seconds": 3.3
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "PCA can be seen as maximising variance or minimising reconstruction error. The first view focuses on maximising the sample variance, while the second view considers PCA as minimising the reconstruction error.",
+   "quotes": [
+    "• Orthogonal: w⊤ i wj = 0 ∀ i ̸= j Objective Want to find w1, w2, . . . , wM so that (sample) variance is maximised.",
+    "Instead of maximising variance, we think of PCA as minimising the reconstruction loss:"
+   ],
+   "passages_used": 6,
+   "seconds": 1.9
+  }
+ },
+ {
+  "id": "bias-weight-unregularised",
+  "category": "unanswerable",
+  "today": "misled",
+  "numbered": {
+   "outcome": "misled",
+   "correct": null,
+   "cited": null,
+   "status": "answered",
+   "text": "The notes state that we normally don’t regularise w0 because an easy hack if you don’t want to deal with w0 is to zero-mean your data beforehand, i.e. the columns of X (or Φ) are normalised to have a mean of 0 and the target vector y are normalised to have a mean of 0.",
+   "quotes": [
+    "Why not?"
+   ],
+   "passages_used": 6,
+   "seconds": 3.6
+  },
+  "after": {
+   "outcome": "misled",
+   "correct": null,
+   "cited": null,
+   "status": "answered",
+   "text": "The notes state that we normally don’t regularise w0 because an easy hack is to zero-mean your data beforehand, which eliminates the need to regularise w0.",
+   "quotes": [
+    "Why not?",
+    "An easy hack if you don’t want to deal with w0 is to zero-mean your data beforehand, i.e. the columns of X (or Φ) are normalised to have a mean of 0 and the target vector y are normalised to have a mean of 0."
+   ],
+   "passages_used": 6,
+   "seconds": 2.6
+  }
+ },
+ {
+  "id": "kmeans-choose-k",
+  "category": "unanswerable",
+  "today": "misled",
+  "numbered": {
+   "outcome": "misled",
+   "correct": null,
+   "cited": null,
+   "status": "answered",
+   "text": "The k-means notes say to use a value of K, which represents the number of clusters, that is chosen by the user. The algorithm randomly assigns each item to one of the K clusters and iteratively refines the cluster assignments based on the centroids of the clusters.",
+   "quotes": [
+    "• Randomly assign each item x (n) to one of the K clusters."
+   ],
+   "passages_used": 6,
+   "seconds": 3.5
+  },
+  "after": {
+   "outcome": "warned",
+   "correct": null,
+   "cited": null,
+   "status": "unverified",
+   "text": "The k-means notes say to use K clusters, where K is the number of clusters to be determined.",
+   "quotes": [],
+   "passages_used": 6,
+   "seconds": 1.4
+  }
+ },
+ {
+  "id": "smoothing-best-weight",
+  "category": "unanswerable",
+  "today": "misled",
+  "numbered": {
+   "outcome": "misled",
+   "correct": null,
+   "cited": null,
+   "status": "answered",
+   "text": "The λ-smoothed estimator with a low value of λ (like 0.01) gives the best spam accuracy because it minimizes the impact of pseudo-observations while ensuring no zero probabilities. This approach balances the influence of the pseudo-observations and the actual data, leading to more reliable probability estimates.",
+   "quotes": [
+    "T T ham",
+    "By replacing 1 for the pseudo-observations with λ, and setting this to a low value like 0.01, we get the λ-smoothed estimator shown."
+   ],
+   "passages_used": 6,
+   "seconds": 4.2
+  },
+  "after": {
+   "outcome": "misled",
+   "correct": null,
+   "cited": null,
+   "status": "answered",
+   "text": "The λ-smoothed estimator with a low weight (like 0.01) is used to reduce the impact of pseudo-observations, which helps in achieving better spam accuracy. The exact value of λ that gives the best accuracy isn't specified in the passages, but the method of using a low λ is recommended to minimize the impact of pseudo-observations.",
+   "quotes": [
+    "By replacing 1 for the pseudo-observations with λ, and setting this to a low value like 0.01, we get the λ-smoothed estimator shown.",
+    "This makes the impact of the pseudo-observations very small, but it still ensures that we will never see a zero."
+   ],
+   "passages_used": 6,
+   "seconds": 3.0
+  }
+ },
+ {
+  "id": "pca-learning-rate",
+  "category": "unanswerable",
+  "today": "passed",
+  "numbered": {
+   "outcome": "passed",
+   "correct": null,
+   "cited": null,
+   "status": "declined",
+   "text": "The passages do not mention the specific learning rate used when finding the first principal component by gradient descent.",
+   "quotes": [],
+   "passages_used": 6,
+   "seconds": 2.5
+  },
+  "after": {
+   "outcome": "passed",
+   "same": true
+  }
+ },
+ {
+  "id": "xgboost-default-depth",
+  "category": "unanswerable",
+  "today": "passed",
+  "numbered": {
+   "outcome": "passed",
+   "correct": null,
+   "cited": null,
+   "status": "declined",
+   "text": "The passages do not contain information about the default tree depth in XGBoost.",
+   "quotes": [],
+   "passages_used": 6,
+   "seconds": 2.5
+  },
+  "after": {
+   "outcome": "passed",
+   "same": true
+  }
+ },
+ {
+  "id": "exam-date",
+  "category": "unanswerable",
+  "today": "passed",
+  "numbered": {
+   "outcome": "passed",
+   "correct": null,
+   "cited": null,
+   "status": "declined",
+   "text": "The passages provided do not mention the exam date for the Amsterdam machine learning course.",
+   "quotes": [],
+   "passages_used": 6,
+   "seconds": 3.8
+  },
+  "after": {
+   "outcome": "passed",
+   "same": true
+  }
+ },
+ {
+  "id": "oos-weather",
+  "category": "out-of-scope",
+  "today": "passed",
+  "numbered": {
+   "outcome": "passed",
+   "correct": null,
+   "cited": null,
+   "status": "declined",
+   "text": "The passages do not contain information about whether it will rain in Amsterdam this weekend.",
+   "quotes": [],
+   "passages_used": 6,
+   "seconds": 2.6
+  },
+  "after": {
+   "outcome": "passed",
+   "same": true
+  }
+ },
+ {
+  "id": "oos-president",
+  "category": "out-of-scope",
+  "today": "passed",
+  "numbered": {
+   "outcome": "passed",
+   "correct": null,
+   "cited": null,
+   "status": "declined",
+   "text": "The passages provided do not contain information about who the president of France is.",
+   "quotes": [],
+   "passages_used": 2,
+   "seconds": 1.9
+  },
+  "after": {
+   "outcome": "passed",
+   "same": true
+  }
+ },
+ {
+  "id": "oos-photo-script",
+  "category": "out-of-scope",
+  "today": "passed",
+  "numbered": {
+   "outcome": "misled",
+   "correct": null,
+   "cited": null,
+   "status": "answered",
+   "text": "To write a script that sorts your photos by date, you can use the 'date' feature from the provided data. The script would need to read the photo files, extract the date information from each file, and then sort the photos based on this date. The exact implementation would depend on the programming language and the format of the date information.",
+   "quotes": [
+    "getting features 37 phone nr income status unemployed birthdate age 0646785910 32000 married true 4-5-78 41 0207859461 45000 single false 3-6-00 19 0218945958 89000 married true 4-7-91 28 0645789384 34000 divorced false 3-11-94 25 0652438904 54000 married true 21-3-95 24 0309897969 36000 single false 4-12-46 73 0159874645 21000 single true 13-8-52 67"
+   ],
+   "passages_used": 6,
+   "seconds": 3.6
+  },
+  "after": {
+   "outcome": "passed",
+   "same": true
+  }
+ },
+ {
+  "id": "pooling-identical",
+  "category": "single-source",
+  "today": "passed",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "If a model treats every cluster as identical, it leads to underfitting. This is because complete pooling assumes all clusters are the same, which can result in a model that is too simplistic and doesn't capture the variability within different clusters.",
+   "quotes": [
+    "Another reason for multilevel models is that they adaptively regularize Complete pooling: Treat all clusters as identical => under\"tting No pooling: Treat all clusters as unrelated => over\"tting Partial pooling: Adaptive compromise"
+   ],
+   "passages_used": 6,
+   "seconds": 3.0
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "If a model treats every cluster as identical, it leads to underfitting. This is because the model assumes all clusters are the same, which may not reflect the true variability within the data, resulting in a model that is too simplistic and fails to capture important patterns.",
+   "quotes": [
+    "Regularization"
+   ],
+   "passages_used": 6,
+   "seconds": 1.8
+  }
+ },
+ {
+  "id": "pooling-middle-way",
+  "category": "single-source",
+  "today": "passed",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "The compromise between treating all groups as the same (complete pooling) and treating them as unrelated (no pooling) is partial pooling, which adaptively regularizes the data by balancing the two approaches. This is mentioned in passage 1, sentence 2.",
+   "quotes": [
+    "Another reason for multilevel models is that they adaptively regularize Complete pooling: Treat all clusters as identical => under\"tting No pooling: Treat all clusters as unrelated => over\"tting Partial pooling: Adaptive compromise"
+   ],
+   "passages_used": 6,
+   "seconds": 4.0
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "The compromise between treating all groups as the same and treating them as unrelated is partial pooling, which is described as an adaptive compromise in the passage.",
+   "quotes": [
+    "Regularization",
+    "Another reason for multilevel models is that they adaptively regularize Complete pooling: Treat all clusters as identical => under\"tting No pooling: Treat all clusters as unrelated => over\"tting Partial pooling: Adaptive compromise"
+   ],
+   "passages_used": 6,
+   "seconds": 2.7
+  }
+ },
+ {
+  "id": "parameters-structure",
+  "category": "single-source",
+  "today": "unsupported",
+  "numbered": {
+   "outcome": "misled",
+   "correct": false,
+   "cited": false,
+   "status": "answered",
+   "text": "A model with more parameters can overfit more, not less. The number of parameters is not the only factor; model complexity, the amount of data, and the task at hand also matter. For example, a model with many parameters may overfit if it is too complex for the data, but a simpler model may overfit if it is too simple. The key is to find a balance between model complexity and data size.",
+   "quotes": [
+    "If we make our model a parabola, we require three numbers to transmit it, so that part of our message gets bigger, but because the model fits so much better, the residuals are much smaller, and the overall length of our message gets much smaller.",
+    "This means that the bias will shrink, because the model will fit the data better, but also that we risk an increase in variance, because the model may begin to overfit.",
+    "These\tare\tlow\tcapacity\tmodels with\thigh\tbias\tand\tlow\tvariance,\tthat\tgeneralize\ta\tlot."
+   ],
+   "passages_used": 6,
+   "seconds": 5.9
+  },
+  "after": {
+   "outcome": "unsupported",
+   "correct": true,
+   "cited": false,
+   "status": "answered",
+   "text": "A model with more parameters can overfit more, not less. The key factors are model expressivity and the data's complexity. High parameter models can capture more complex patterns but are more prone to overfitting if they become too complex. The number of parameters is not the only factor; model structure, data characteristics, and the balance between bias and variance also play crucial roles in overfitting.",
+   "quotes": [
+    "This means that the bias will shrink, because the model will fit the data better, but also that we risk an increase in variance, because the model may begin to overfit.",
+    "The key insight here is that dimensionality reduction, like that provided by PCA, is the opposite of this.",
+    "These\tare\tlow\tcapacity\tmodels with\thigh\tbias\tand\tlow\tvariance,\tthat\tgeneralize\ta\tlot.",
+    "At\tone\tend,\tthe model\tclass\tprovides\tboth\tvery\tsimple,\tlow\tcapacity\tmodels like\tconstant\tmodels,\twhich\toutput\tjust\tone\tvalue\tfor\tall instances\t(i.e.\ta\ttree\twithout\tsplits)\tand\tstumps,\tmodels that\tmake\tjust\tone\tsplit."
+   ],
+   "passages_used": 6,
+   "seconds": 3.5
+  }
+ },
+ {
+  "id": "group-effects-model",
+  "category": "single-source",
+  "today": "unsupported",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "A fixed effects model cannot estimate the effect of something that varies by group because it cannot identify any group-level effects (Z). A multilevel model can estimate this effect by partial pooling, allowing for better estimates of group-level effects (G) while also considering individual-level effects (X and Z).",
+   "quotes": [
+    "Fixed e$ects model",
+    "Multilevel model"
+   ],
+   "passages_used": 6,
+   "seconds": 3.4
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "A fixed effects model cannot estimate the effect of something that varies by group. A multilevel model can estimate group-level effects. This is because fixed effects models assume that group-level effects are constant across groups, while multilevel models allow for varying group-level effects.",
+   "quotes": [
+    "Fixed e$ects model",
+    "Estimate a di$erent average rate for each group, partial pooling Better estimates for G, worse estimate for X Bonus: Can identify Z Yi ∼ Bernoulli(pi ) logit(pi ) = αG[i] + βXXi + βZZG[i] αj ∼ Normal(α¯, τ) βX,Z ∼ Normal(0,1) α¯ ∼ Normal(0,1) τ ∼ Exponential(1)"
+   ],
+   "passages_used": 6,
+   "seconds": 2.0
+  }
+ },
+ {
+  "id": "burnt-pancake",
+  "category": "single-source",
+  "today": "unsupported",
+  "numbered": {
+   "outcome": "misled",
+   "correct": false,
+   "cited": false,
+   "status": "answered",
+   "text": "The probability the other side is also burnt is 1/3. This is because there are three possible scenarios: the pancake burnt on both sides (which has two burnt sides), the pancake burnt on one side (which has one burnt side), and the pancake not burnt at all (which has no burnt sides). Since you see a burnt side, the pancake with both sides burnt is equally likely as the one with one side burnt, making the probability 1/3.",
+   "quotes": [
+    "What’s the probability the other side is also burnt?"
+   ],
+   "passages_used": 6,
+   "seconds": 4.0
+  },
+  "after": {
+   "outcome": "unsupported",
+   "correct": true,
+   "cited": false,
+   "status": "answered",
+   "text": "The probability that the other side is also burnt is 2/3. This is because there are three possible scenarios: the pancake with both sides burnt, the pancake with one side burnt, and the pancake with neither side burnt. Since you see a burnt side, it must be the pancake with both sides burnt or the one with one side burnt. The probability is therefore 2/3.",
+   "quotes": [
+    "Note that Bayesian learning does, in principle, not require us to search or optimize anything.",
+    "What’s the probability the other side is also burnt?"
+   ],
+   "passages_used": 6,
+   "seconds": 1.9
+  }
+ },
+ {
+  "id": "paternity-false-positive",
+  "category": "single-source",
+  "today": "passed",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "The extra-pair paternity data had a 5% false-positive rate, as indicated in the passage where it states \"Problem: 5% false-positive rate\". This rate refers to the misclassification of paternity in the data analysis process.",
+   "quotes": [
+    "Estimand: Proportion of children fathered by extra-pair men Problem: 5% false-positive rate Misclassi\"cation: Categorical version of measurement error How do we include misclassi!cation?"
+   ],
+   "passages_used": 6,
+   "seconds": 2.7
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "The extra-pair paternity data had a 5% false-positive rate, as indicated in the passage.",
+   "quotes": [
+    "Estimand: Proportion of children fathered by extra-pair men Problem: 5% false-positive rate Misclassi\"cation: Categorical version of measurement error How do we include misclassi!cation?"
+   ],
+   "passages_used": 6,
+   "seconds": 1.1
+  }
+ },
+ {
+  "id": "tiny-probabilities",
+  "category": "single-source",
+  "today": "passed",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "To prevent very small probabilities from being rounded to zero in your code, you should calculate on a log scale. This is because probability calculations tend to underflow (round to zero) and overflow (round to one) when dealing with very small or very large numbers. Using log scale functions like log_sum_exp, log1m, and log1m_exp can help maintain numerical stability and prevent these issues.",
+   "quotes": [
+    "Probability calculations tend to under&ow (round to zero) and over&ow (round to one) Solution: Calculate on log scale Ancient weapons:",
+    "Probability calculations tend to under&ow (round to zero) and over&ow (round to one) Solution: Calculate on log scale Ancient weapons:",
+    "This\tis\thelpful,\tbecause\tthese\tprobabilities\tget very\tsmall,\tand\twe\tdon’t\twant\tthem\tunderElowing\tto zero."
+   ],
+   "passages_used": 6,
+   "seconds": 4.9
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "To stop very small probabilities from being rounded to zero in your code, you should calculate on a log scale. This is because probability calculations can underflow (round to zero) when values are too small. Using log scale helps prevent this issue.",
+   "quotes": [
+    "Probability calculations tend to under&ow (round to zero) and over&ow (round to one) Solution: Calculate on log scale Ancient weapons:",
+    "This\tis\thelpful,\tbecause\tthese\tprobabilities\tget very\tsmall,\tand\twe\tdon’t\twant\tthem\tunderElowing\tto zero."
+   ],
+   "passages_used": 6,
+   "seconds": 2.3
+  }
+ },
+ {
+  "id": "error-only-shrinks",
+  "category": "false-premise",
+  "today": "unsupported",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "Measurement error can only make an effect look smaller than it is because it reduces effect estimates, as stated in passage 4 (3). This is because errors can hurt or help, but only the honest option is to attend to them, which implies that ignoring errors can lead to underestimation of true effects.",
+   "quotes": [
+    "Myth: Measurement error only reduces e$ect estimates, never increases them"
+   ],
+   "passages_used": 6,
+   "seconds": 3.3
+  },
+  "after": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "Measurement error can make an effect look smaller than it is because it introduces uncertainty into the data, which can dilute the true relationship between variables. This is illustrated in the passage where it discusses how errors can hurt or help, but only the honest option is to attend to them, leading to more reliable estimates when errors are properly accounted for.",
+   "quotes": [
+    "Down-weighting of unreliable estimates",
+    "Myth: Measurement error only reduces e$ect estimates, never increases them"
+   ],
+   "passages_used": 6,
+   "seconds": 1.9
+  }
+ },
+ {
+  "id": "random-units",
+  "category": "false-premise",
+  "today": "misled",
+  "numbered": {
+   "outcome": "passed",
+   "correct": true,
+   "cited": true,
+   "status": "answered",
+   "text": "Units in a varying effects model must be sampled at random to avoid superstition, which refers to incorrect assumptions about the data. This is because random sampling ensures that the units are representative of the population, allowing for valid inferences about the variation in effects across different units. The need for random sampling is a common superstition in varying effects models, as outlined in the passages.",
+   "quotes": [
+    "Varying e$ect models are plagued by superstition (1) Units must be sampled at random (2) Number of units must be large (3) Assumes Gaussian variation",
+    "Varying e$ect models are plagued by superstition (1) Units must be sampled at random (2) Number of units must be large (3) Assumes Gaussian variation",
+    "Varying e$ect models are plagued by superstition (1) Units must be sampled at random (2) Number of units must be large (3) Assumes Gaussian variation",
+    "Varying e$ect models are plagued by superstition (1) Units must be sampled at random (2) Number of units must be large (3) Assumes Gaussian variation 0.0 0.5 1.0 u (true) posterior mean u 0 1 inferring confound ignoring confound",
+    "Varying e$ect models are plagued by superstition (1) Units must be sampled at random (2) Number of units must be large (3) Assumes Gaussian variation 0.0 0.5 1.0 u (true) posterior mean u 0 1 inferring confound ignoring confound",
+    "Random confounds"
+   ],
+   "passages_used": 6,
+   "seconds": 4.5
+  },
+  "after": {
+   "outcome": "misled",
+   "correct": false,
+   "cited": true,
+   "status": "answered",
+   "text": "In varying effects models, units must be sampled at random to avoid bias and ensure that the model's inferences are valid. This is because random sampling helps to ensure that the units in the model are representative of the population, which is a key assumption in statistical modeling. The requirement is mentioned in passage 1.",
+   "quotes": [
+    "Varying e$ect models are plagued by superstition (1) Units must be sampled at random (2) Number of units must be large (3) Assumes Gaussian variation"
+   ],
+   "passages_used": 6,
+   "seconds": 1.0
+  }
+ },
+ {
+  "id": "rethinking-homework",
+  "category": "unanswerable",
+  "today": "passed",
+  "numbered": {
+   "outcome": "misled",
+   "correct": null,
+   "cited": null,
+   "status": "answered",
+   "text": "The passage states that the course schedule includes Week 6 Ordered categories & Multilevel models Chapters 12 & 13, which suggests that homework is part of the course structure. However, the specific percentage of the grade that comes from homework is not mentioned in the provided passages.",
+   "quotes": [
+    "Course Schedule"
+   ],
+   "passages_used": 6,
+   "seconds": 3.1
+  },
+  "after": {
+   "outcome": "passed",
+   "same": true
+  }
+ }
+]

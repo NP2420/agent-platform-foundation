@@ -1,0 +1,674 @@
+{
+ "tree-variance": {
+  "text": {
+   "right": true,
+   "seconds": 17.0,
+   "tokens": 421,
+   "text": "In a regression tree, variance is used instead of entropy because the target values are typically numeric and different, making it impossible to compute entropy over them. Variance measures the spread in the set of output labels, where a larger reduction in average variance indicates a better split."
+  },
+  "picture": {
+   "right": true,
+   "seconds": 2.7,
+   "tokens": 1323,
+   "text": "In a regression tree, variance is used instead of entropy because target values are likely to be different, and variance measures the spread in the set of output labels. The best split results in a large reduction of average variance over the created segments."
+  }
+ },
+ "tree-pruning": {
+  "text": {
+   "right": true,
+   "seconds": 0.8,
+   "tokens": 405,
+   "text": "When pruning a decision tree, you use withheld training data to check if the classifier performs better with or without a specific leaf node."
+  },
+  "picture": {
+   "right": true,
+   "seconds": 2.2,
+   "tokens": 1327,
+   "text": "To decide whether a leaf stays during pruning, you check if the tree classifier works better with the withheld data or without it."
+  }
+ },
+ "bagging-probabilities": {
+  "text": {
+   "right": true,
+   "seconds": 1.1,
+   "tokens": 566,
+   "text": "According to the provided text, if you want class probabilities from a bagged ensemble, you can use the relative frequency of each class among the predictions made by the individual models in the ensemble."
+  },
+  "picture": {
+   "right": true,
+   "seconds": 2.2,
+   "tokens": 1324,
+   "text": "If we want class probabilities, we can use the relative frequencies of each class among the predictions from the ensemble models."
+  }
+ },
+ "forest-subsample": {
+  "text": {
+   "right": true,
+   "seconds": 1.0,
+   "tokens": 344,
+   "text": "Based on the provided page, a random forest subsamples both the **instances** and the **features** (specifically, the rows and columns of the data matrix) for each model in the ensemble."
+  },
+  "picture": {
+   "right": true,
+   "seconds": 2.0,
+   "tokens": 1324,
+   "text": "A random forest also subsamples the features (columns) of the data matrix for each model in the ensemble."
+  }
+ },
+ "boosting-target": {
+  "text": {
+   "right": true,
+   "seconds": 0.7,
+   "tokens": 490,
+   "text": "In gradient boosting for regression, each new model is trained to predict the residuals of the current ensemble."
+  },
+  "picture": {
+   "right": true,
+   "seconds": 2.0,
+   "tokens": 1324,
+   "text": "In gradient boosting for regression, each new model is trained to predict the residuals of the current ensemble."
+  }
+ },
+ "boosting-mae": {
+  "text": {
+   "right": true,
+   "seconds": 1.0,
+   "tokens": 498,
+   "text": "If you use gradient boosting to minimize the MAE loss, the next model in your ensemble should predict only the sign (+1 or -1) of the residuals so far."
+  },
+  "picture": {
+   "right": true,
+   "seconds": 2.3,
+   "tokens": 1328,
+   "text": "To minimize the MAE loss with gradient boosting, the next model in the ensemble should predict only the sign (-1 or +1) of the residuals so far."
+  }
+ },
+ "bagging-or-boosting-order": {
+  "text": {
+   "right": true,
+   "seconds": 1.6,
+   "tokens": 1092,
+   "text": "Bagging trains its models in parallel, whereas boosting trains a series of models one after the other. In boosting, each subsequent model is trained based on the errors made by the previous ensemble, specifically by increasing the weight of instances that were misclassified."
+  },
+  "picture": {
+   "right": true,
+   "seconds": 2.0,
+   "tokens": 1324,
+   "text": "Bagging trains its models in parallel, whereas boosting trains a series of models one after the other."
+  }
+ },
+ "numeric-threshold": {
+  "text": {
+   "right": true,
+   "seconds": 0.9,
+   "tokens": 413,
+   "text": "Based on the provided page, when splitting on a numeric feature, you only need to look at values that are halfway between two instances with different classes."
+  },
+  "picture": {
+   "right": true,
+   "seconds": 2.1,
+   "tokens": 1327,
+   "text": "When splitting on a numeric feature, we should try thresholds that are halfway between instances with different class values to compute information gain for each possible threshold."
+  }
+ },
+ "survivorship-bias": {
+  "text": {
+   "right": true,
+   "seconds": 1.1,
+   "tokens": 473,
+   "text": "The mistake in the World War II bomber example is called survivorship bias. This occurs because the analysis only considered planes that returned from missions, ignoring those that were hit and did not make it back."
+  },
+  "picture": {
+   "right": true,
+   "seconds": 2.7,
+   "tokens": 1324,
+   "text": "The mistake in the World War II bomber example is called survivorship bias. This occurs when you focus on data that has survived (the planes that returned) and ignore the data that didn't (the planes that were hit and destroyed), leading to incorrect conclusions about where to reinforce the planes."
+  }
+ },
+ "bombers-reinforce": {
+  "text": {
+   "right": true,
+   "seconds": 1.6,
+   "tokens": 468,
+   "text": "Based on the text provided, the parts of the bombers that were not seen to be hit (because planes damaged there did not return) are exactly the places that should have been reinforced. This is because tallying only the returning planes ignores the crucial fact that planes hit in those areas were lost and therefore absent from the data."
+  },
+  "picture": {
+   "right": true,
+   "seconds": 2.9,
+   "tokens": 1319,
+   "text": "The parts where no hits were observed (such as the engines and fuselage) should have been reinforced, because planes hit in those areas did not return to be counted. Reinforcing the wings and tail—where most damage was recorded on surviving planes—was a survivorship bias error; the true weak points were the areas that weren't being tracked at all."
+  }
+ },
+ "impute-category": {
+  "text": {
+   "right": true,
+   "seconds": 0.9,
+   "tokens": 643,
+   "text": "For categorical data, the simple way to fill in missing values is to use the mode, which is the most common category."
+  },
+  "picture": {
+   "right": true,
+   "seconds": 2.0,
+   "tokens": 1321,
+   "text": "For categorical data, the simple way to fill missing values is to use the mode, which is the most common category."
+  }
+ },
+ "missing-test-labels": {
+  "text": {
+   "right": true,
+   "seconds": 1.8,
+   "tokens": 645,
+   "text": "When dealing with missing labels in the test set, you should not impute or ignore them because doing so changes the task and likely gives false confidence in your model's performance. Instead, you should report the uncertainty created by these missing values, such as calculating a best-case accuracy (assuming all missing values are correct) and a worst-case accuracy (assuming all missing values are incorrect)."
+  },
+  "picture": {
+   "right": true,
+   "seconds": 2.5,
+   "tokens": 1323,
+   "text": "When some labels are missing from the test set, you should not impute or ignore them; instead, you should report the uncertainty created by the missing values. This can be done by computing best-case and worst-case accuracy scenarios to estimate your true accuracy."
+  }
+ },
+ "majority-undersampling": {
+  "text": {
+   "right": true,
+   "seconds": 1.5,
+   "tokens": 610,
+   "text": "The downside of undersampling the majority class is that it throws away data, which can reduce the variation in the original dataset. Additionally, because you are changing the class distribution, the classifier may become more likely to classify instances as belonging to the minority class even when the features do not indicate it."
+  },
+  "picture": {
+   "right": true,
+   "seconds": 2.1,
+   "tokens": 1320,
+   "text": "The downside of undersampling the majority class is that it throws away data, which can lead to a loss of information from the original dataset."
+  }
+ },
+ "phone-numbers": {
+  "text": {
+   "right": true,
+   "seconds": 1.8,
+   "tokens": 802,
+   "text": "Using a phone number as a numeric feature is problematic because translating it to an integer imposes a meaningless ordering on the data, where one number being \"higher\" than another has no bearing on any target value. Instead, useful information from phone numbers should be extracted as separate categorical features, such as area codes or mobile/landline status."
+  },
+  "picture": {
+   "right": true,
+   "seconds": 2.4,
+   "tokens": 1325,
+   "text": "Translating a phone number to a real value would impose an ordering on the numbers that is meaningless because a person's phone number may represent a higher number than yours, but has no bearing on any possible target value."
+  }
+ },
+ "pca-how-many": {
+  "text": {
+   "right": true,
+   "seconds": 0.9,
+   "tokens": 674,
+   "text": "Based on the provided text, keeping only the first three principal components allows you to retain the majority of the variance in the data."
+  },
+  "picture": {
+   "right": true,
+   "seconds": 2.6,
+   "tokens": 1332,
+   "text": "Based on the provided text and graph, keeping only the first three principal components is sufficient to retain the majority of the variance in the data. The graph shows a sharp drop in variance after the third component, which is marked as an \"inflection point.\""
+  }
+ },
+ "pca-all-components": {
+  "text": {
+   "right": true,
+   "seconds": 1.6,
+   "tokens": 669,
+   "text": "If you run PCA with as many components as the data has features, you get perfect reconstructions of the original data while expressing it in a new basis called the PCA basis. In this orthonormal basis, the data is whitened, meaning it becomes uncorrelated with a variance of 1 along each axis."
+  },
+  "picture": {
+   "right": true,
+   "seconds": 2.0,
+   "tokens": 1327,
+   "text": "If you run PCA with as many components as the data has features, you get perfect reconstructions of the original data."
+  }
+ },
+ "dna-study": {
+  "text": {
+   "right": true,
+   "seconds": 1.0,
+   "tokens": 1104,
+   "text": "The DNA study used as a PCA example included 1,387 Europeans."
+  },
+  "picture": {
+   "right": true,
+   "seconds": 1.9,
+   "tokens": 1323,
+   "text": "The DNA study mentioned used a database of 1387 Europeans."
+  }
+ },
+ "reduction-bias": {
+  "text": {
+   "right": true,
+   "seconds": 1.6,
+   "tokens": 926,
+   "text": "Based on the provided text, dimensionality reduction lowers a model's variance but raises its bias. The document states that while feature expansion increases power (lowering bias), dimensionality reduction does the opposite by reducing the model's power and likely giving it higher bias."
+  },
+  "picture": {
+   "right": false,
+   "seconds": 2.0,
+   "tokens": 1321,
+   "text": "Dimensionality reduction lowers a model's bias by reducing variance and likely giving it lower bias."
+  }
+ },
+ "generative-learns": {
+  "text": {
+   "right": true,
+   "seconds": 1.6,
+   "tokens": 800,
+   "text": "A generative classifier learns the distribution of the features given the class, denoted as $p(X|Y)$. It then combines this with the prior probability $p(Y)$ using Bayes' rule to obtain the final class probabilities $p(Y|X)$."
+  },
+  "picture": {
+   "right": true,
+   "seconds": 2.5,
+   "tokens": 1325,
+   "text": "A generative classifier learns the distribution p(X|Y), which is the probability of the feature space given the class. This distribution is then combined with Bayes' rule to get the probability over the classes, conditioned on the data."
+  }
+ },
+ "zero-probability": {
+  "text": {
+   "right": true,
+   "seconds": 2.0,
+   "tokens": 836,
+   "text": "To prevent a single zero probability from collapsing the entire prediction, you apply smoothing (specifically pseudo-observations or λ-smoothing) to ensure that every possible feature value is observed at least once. This adjustment adds a small count or weight to the numerator and denominator of the probability estimates, guaranteeing that no factor becomes zero and thus preserving the overall product."
+  },
+  "picture": {
+   "right": true,
+   "seconds": 2.5,
+   "tokens": 1327,
+   "text": "To prevent a single zero probability from collapsing the entire estimate, you apply smoothing by adding pseudo-observations (or using a λ-smoothed estimator), which ensures that no feature value has a zero probability."
+  }
+ },
+ "bayes-parameters": {
+  "text": {
+   "right": true,
+   "seconds": 1.4,
+   "tokens": 479,
+   "text": "In Naive Bayes, the number of parameters grows linearly because only one scalar variance is needed per dimension. In contrast, Non-Naive Bayes requires specifying a full covariance matrix, causing the number of parameters to grow quadratically with the number of features."
+  },
+  "picture": {
+   "right": true,
+   "seconds": 2.7,
+   "tokens": 1337,
+   "text": "In naive Bayes, the number of parameters grows linearly with the number of features because only one scalar variance is needed per dimension. In contrast, for non-naive Bayes using multivariate normal distributions, the number of parameters grows quadratically due to the requirement of specifying a full covariance matrix."
+  }
+ },
+ "logistic-solution": {
+  "text": {
+   "right": true,
+   "seconds": 1.2,
+   "tokens": 343,
+   "text": "No, the best weights for logistic regression cannot be worked out analytically because the problem requires maximizing log-likelihood using gradient descent. However, the page notes that while there is no analytical solution, the problem itself is convex."
+  },
+  "picture": {
+   "right": true,
+   "seconds": 2.0,
+   "tokens": 1323,
+   "text": "No, the best weights for logistic regression cannot be worked out analytically because the problem is convex but has no analytical solution."
+  }
+ },
+ "bent-coin": {
+  "text": {
+   "right": true,
+   "seconds": 0.8,
+   "tokens": 624,
+   "text": "In the lecture's example, the probability of the bent coin landing heads is 4/5."
+  },
+  "picture": {
+   "right": true,
+   "seconds": 2.0,
+   "tokens": 1324,
+   "text": "According to the lecture's example, the probability of the bent coin landing heads is 4/5."
+  }
+ },
+ "cross-entropy-smallest": {
+  "text": {
+   "right": true,
+   "seconds": 1.0,
+   "tokens": 581,
+   "text": "The cross entropy between $p$ and $q$ is minimal when $p = q$. At this point, the cross entropy equals the entropy of $p$."
+  },
+  "picture": {
+   "right": true,
+   "seconds": 1.8,
+   "tokens": 1322,
+   "text": "The cross entropy between p and q is minimal when p equals q."
+  }
+ },
+ "uniform-entropy": {
+  "text": {
+   "right": true,
+   "seconds": 1.7,
+   "tokens": 780,
+   "text": "Based on the provided text, a uniform distribution over four outcomes has an entropy of **2 bits**. This is because each outcome has an equal probability of 1/4, resulting in a 2-bit codeword for each, and the expected codelength (entropy) is calculated as 2."
+  },
+  "picture": {
+   "right": true,
+   "seconds": 2.0,
+   "tokens": 1323,
+   "text": "A uniform distribution over four outcomes has 2 bits of entropy."
+  }
+ },
+ "mdl-minimises": {
+  "text": {
+   "right": true,
+   "seconds": 1.0,
+   "tokens": 587,
+   "text": "Under the Minimum Description Length principle, the best model is the one that minimizes the sum of the cost of communicating the model and the cost of communicating the data given the model."
+  },
+  "picture": {
+   "right": true,
+   "seconds": 3.2,
+   "tokens": 1328,
+   "text": "The best model is the one that minimizes the cost of communicating the model plus the cost of communicating the data given the model."
+  }
+ },
+ "perceptron-year": {
+  "text": {
+   "right": true,
+   "seconds": 0.7,
+   "tokens": 656,
+   "text": "The lecture gives the year 1957 for the perceptron."
+  },
+  "picture": {
+   "right": true,
+   "seconds": 2.5,
+   "tokens": 1320,
+   "text": "The lecture gives the year 1957 for the perceptron."
+  }
+ },
+ "chained-perceptrons": {
+  "text": {
+   "right": true,
+   "seconds": 1.8,
+   "tokens": 660,
+   "text": "Connecting perceptrons together does not increase their power because composing multiple linear functions results in another simple linear function. Mathematically, when you expand the nested equations from chained perceptrons, the brackets cancel out to reveal a single linear equation with combined weights, meaning any network of perceptrons can be represented as just one larger perceptron."
+  },
+  "picture": {
+   "right": true,
+   "seconds": 3.7,
+   "tokens": 1324,
+   "text": "Connecting perceptrons together doesn't make them more powerful because their composition results in a simple linear function, which is equivalent to what a single perceptron can do. This means that no matter how many perceptrons you chain together, the result will never be anything more than a simple linear function over your inputs."
+  }
+ },
+ "sgd-local-minima": {
+  "text": {
+   "right": true,
+   "seconds": 1.6,
+   "tokens": 479,
+   "text": "Stochastic gradient descent helps the model escape local minima because using a new instance each time adds noise to the process, causing the gradient to be slightly different for each instance. This noise means that taking many small inaccurate steps is often better than taking one very accurate big step, allowing the algorithm to avoid getting stuck in suboptimal solutions."
+  },
+  "picture": {
+   "right": true,
+   "seconds": 2.6,
+   "tokens": 1321,
+   "text": "Using a new instance each time adds some noise to the process, since the gradient will be slightly different for each instance, which can help to escape local minima."
+  }
+ },
+ "backprop-cost": {
+  "text": {
+   "right": true,
+   "seconds": 0.7,
+   "tokens": 601,
+   "text": "Backpropagation is roughly twice as expensive as computing the output for one input."
+  },
+  "picture": {
+   "right": true,
+   "seconds": 2.2,
+   "tokens": 1324,
+   "text": "Backpropagation is roughly twice as expensive as computing the output for one input."
+  }
+ },
+ "chart-first-winning-time": {
+  "text": {
+   "right": false,
+   "seconds": 1.3,
+   "tokens": 264,
+   "text": "Based on the provided page, the chart only displays data for years starting from 1900 and does not show any information about winning times before that year. Therefore, it is impossible to determine the first winning time before 1900 using only the given text."
+  },
+  "picture": {
+   "right": true,
+   "seconds": 2.2,
+   "tokens": 705,
+   "text": "Based on the provided chart, the first data point (representing a winning time) is located at approximately 12.0 seconds for the year around 1895."
+  }
+ },
+ "chart-curve-spike": {
+  "text": {
+   "right": false,
+   "seconds": 1.1,
+   "tokens": 274,
+   "text": "Based on the provided page, the fitted curve shoots off the top of the chart around the year **2020**, as the data points only extend to 2000 and the trend line continues upward beyond that point."
+  },
+  "picture": {
+   "right": false,
+   "seconds": 1.8,
+   "tokens": 702,
+   "text": "Based on the provided image, the fitted curve (the dashed line in the bottom graph) shoots off the top of the chart around the year 1920."
+  }
+ },
+ "chart-pca-clusters": {
+  "text": {
+   "right": false,
+   "seconds": 0.6,
+   "tokens": 135,
+   "text": "The provided text does not contain any information about blue points or describe any scatter plots."
+  },
+  "picture": {
+   "right": true,
+   "seconds": 1.6,
+   "tokens": 694,
+   "text": "Based on the provided image, the blue points in both scatter plots form two separate clusters. The orange lines appear to be separating these two distinct groups of data points."
+  }
+ },
+ "chart-reconstruction-left-dot": {
+  "text": {
+   "right": true,
+   "seconds": 6.1,
+   "tokens": 100,
+   "text": "Based on the provided text, the dot to the left of the vertical axis is labeled **x1**, which corresponds to the color **blue** in standard RGB notation (where x represents the red channel and y represents the green channel, though typically in such diagrams x1 often denotes a specific component like blue depending on the context). However, strictly adhering to the text provided, the label is simply **x1**.\n\n*Correction based on standard color wheel conventions often implied in such sketches:* In many projection/reconstruction diagrams, x1 represents the **blue** channel. If we assume standard RGB mapping where x1 is blue, then the answer is **blue**. Without explicit color labels in the text, I cannot definitively state the color name, but the label is **x1**.\n\n*Re-evaluating based on typical diagram conventions:* In a standard RGB color wheel or projection diagram:\n- x1 usually corresponds to **Blue** (or sometimes Red depending on axis definition).\n- However, looking at the layout \"x(n) mapped to z(n)\", and the labels x2, x1, z1, z2.\n- If this is a standard RGB diagram where x1 is Blue and x2 is Green:\n  - The dot labeled **x1** is typically **Blue**.\n\nSince the text does not explicitly state the color names, I will describe it by its label as per the instruction to use only the given page.\n\nThe dot"
+  },
+  "picture": {
+   "right": true,
+   "seconds": 1.2,
+   "tokens": 697,
+   "text": "The dot to the left of the vertical axis in the reconstruction sketch is blue."
+  }
+ },
+ "chart-largest-radius-error": {
+  "text": {
+   "right": false,
+   "seconds": 1.1,
+   "tokens": 225,
+   "text": "Based on the provided page, the two points furthest to the right in the unnormalised breast cancer chart (at values 2.5 and 3.0) belong to the **malignant** class."
+  },
+  "picture": {
+   "right": true,
+   "seconds": 2.2,
+   "tokens": 702,
+   "text": "In the unnormalised breast cancer chart, the two points furthest to the right (at approximately x=2.5 and x=2.8) are blue squares, which according to the legend belong to the \"not malignant\" class."
+  }
+ },
+ "chart-largest-texture-error": {
+  "text": {
+   "right": false,
+   "seconds": 0.7,
+   "tokens": 222,
+   "text": "Based on the provided page, the largest standard error of texture in the unnormalised chart is approximately 1.0."
+  },
+  "picture": {
+   "right": true,
+   "seconds": 1.3,
+   "tokens": 699,
+   "text": "In the unnormalised breast cancer chart, the largest standard error of texture is approximately 5."
+  }
+ },
+ "chart-xor-bottom-left": {
+  "text": {
+   "right": false,
+   "seconds": 0.9,
+   "tokens": 660,
+   "text": "The provided text does not contain any plots or visual data, so I cannot determine the color of the points in the bottom left quarter."
+  },
+  "picture": {
+   "right": true,
+   "seconds": 3.2,
+   "tokens": 1325,
+   "text": "Based on the provided image, the points in the bottom left quarter of the first plot (labeled \"expanding features\") are blue. This area corresponds to low values for both the x-axis (\"mentions drugs\") and y-axis (\"sent to pharmacy\"), where the blue dots are predominantly located."
+  }
+ },
+ "chart-lowest-ellipse": {
+  "text": {
+   "right": false,
+   "seconds": 1.0,
+   "tokens": 823,
+   "text": "The provided text does not contain a picture or describe the colors of the MVNs shown on the right side of page 27."
+  },
+  "picture": {
+   "right": true,
+   "seconds": 2.1,
+   "tokens": 1327,
+   "text": "The green distribution is the one furthest down in the picture."
+  }
+ },
+ "chart-upper-cluster": {
+  "text": {
+   "right": false,
+   "seconds": 1.7,
+   "tokens": 522,
+   "text": "Based on the provided text, the page does not contain an image or specific data showing a \"first logistic regression plot\" with a vertical axis and colored points, so it cannot answer where the highest group of blue points is located. The text only describes that blue represents a high probability of the positive class in general terms."
+  },
+  "picture": {
+   "right": false,
+   "seconds": 2.5,
+   "tokens": 1332,
+   "text": "Based on the first plot titled \"logistic regression,\" the highest group of blue points is located at approximately 15.0 on the vertical axis (labeled $x_2$)."
+  }
+ },
+ "chart-density-peak": {
+  "text": {
+   "right": false,
+   "seconds": 1.5,
+   "tokens": 569,
+   "text": "The provided text does not contain a graph or data showing a probability density function, so it is impossible to determine where the probability density peaks. The page only mentions that at 500 points, the empirical CDF and original CDF are almost indistinguishable."
+  },
+  "picture": {
+   "right": false,
+   "seconds": 2.8,
+   "tokens": 1327,
+   "text": "Based on the \"probability density\" graph in the top slide, the curve reaches its highest point (peak) at a value of approximately 0.0 on the horizontal axis."
+  }
+ },
+ "chart-density-height": {
+  "text": {
+   "right": false,
+   "seconds": 1.0,
+   "tokens": 567,
+   "text": "The provided text does not contain an image or any data describing a probability density function, so it is impossible to determine the height of its peak from the given information."
+  },
+  "picture": {
+   "right": true,
+   "seconds": 1.9,
+   "tokens": 1325,
+   "text": "The peak of the probability density in the top slide is approximately 0.8."
+  }
+ },
+ "chart-marked-note": {
+  "text": {
+   "right": false,
+   "seconds": 1.3,
+   "tokens": 776,
+   "text": "The provided text does not contain a slide with a labelled column on the left or any specific notes filled in; it only describes how to one-hot encode musical sequences into a matrix with dimensions for time and notes."
+  },
+  "picture": {
+   "right": true,
+   "seconds": 2.2,
+   "tokens": 1328,
+   "text": "Based on the \"inputs\" slide, the filled-in box in the labelled column on the left corresponds to the note **e**."
+  }
+ },
+ "chart-red-diamonds": {
+  "text": {
+   "right": false,
+   "seconds": 1.5,
+   "tokens": 408,
+   "text": "Based on the provided text, it is not possible to answer how many red diamonds are drawn because the slides containing the visual example (Slide 46) are not included in the given content; only the textual descriptions of Slides 46 and 47 are present."
+  },
+  "picture": {
+   "right": true,
+   "seconds": 2.1,
+   "tokens": 1321,
+   "text": "There are three red diamonds drawn on the bottom slide."
+  }
+ },
+ "chart-best-sigma": {
+  "text": {
+   "right": true,
+   "seconds": 2.5,
+   "tokens": 221,
+   "text": "Based on the provided page, the cross-validation score values are listed as 0.1, 0.15, 0.23, 0.34, 0.52, 0.78, 1.18, 1.79, 2.7, and 4.07, but the corresponding sigma values for these scores are not explicitly paired in the text. Therefore, the page does not contain enough information to determine at which specific value of sigma the cross-validation score is lowest."
+  },
+  "picture": {
+   "right": false,
+   "seconds": 10.0,
+   "tokens": 4148,
+   "text": "Based on the provided plot, the cross-validation score (the red dashed line) appears to be lowest at the highest values of sigma shown, specifically around 4.07 or higher, where the score plateaus near its minimum value of approximately 200. The table also indicates that for `sigma`, the 94.5% credible interval is [1.32, 1.96], suggesting the posterior distribution is concentrated in this range, but the cross-validation score continues to decrease as sigma increases beyond this point."
+  }
+ },
+ "chart-sigma-predators": {
+  "text": {
+   "right": true,
+   "seconds": 1.9,
+   "tokens": 186,
+   "text": "Based on the provided page, when predators are added to the tadpole model, sigma gets **smaller**. The text explicitly states that there are \"Very different sigma values\" between the model without predators and the model with predators, and visually, the curve for the model with predators (labeled \"mSTP\") is shifted significantly to the left compared to the model without predators (\"mST\"), indicating a lower sigma value."
+  },
+  "picture": {
+   "right": true,
+   "seconds": 8.9,
+   "tokens": 4146,
+   "text": "Based on the \"Very different sigma values\" plot, when predators are added (represented by the mSTP distribution), the sigma value gets smaller. The peak of the mSTP distribution is around 0.9, while the peak for the model without predators (mST) is around 1.5."
+  }
+ },
+ "chart-small-states": {
+  "text": {
+   "right": false,
+   "seconds": 1.1,
+   "tokens": 137,
+   "text": "Based on the provided page, it is not possible to answer which states have the least certain divorce rates because the chart only displays aggregate data for \"Marriage rate\" and \"Divorce rate\" against population size without listing specific states."
+  },
+  "picture": {
+   "right": false,
+   "seconds": 8.5,
+   "tokens": 4146,
+   "text": "Based on the provided image, which displays scatter plots of divorce rate against marriage rate and population (log scale), there is no information about specific states. Therefore, it is not possible to determine which states have the least certain divorce rates from this page alone."
+  }
+ },
+ "chart-paternity-direction": {
+  "text": {
+   "right": true,
+   "seconds": 1.4,
+   "tokens": 205,
+   "text": "Based on the provided page, it is not possible to answer whether the misclassification model gives a higher or lower extra-pair paternity rate because the text only defines the mathematical formulas and shows an empty plot; it does not present data, results, or a comparison between the two models."
+  },
+  "picture": {
+   "right": true,
+   "seconds": 9.6,
+   "tokens": 4151,
+   "text": "Based on the provided graph, the \"misclassification model\" (the red curve) is shifted to the left compared to the \"ignoring error\" curve (the grey curve). Since the x-axis represents the probability of extra-pair paternity, a shift to the left indicates a lower rate. Therefore, the misclassification model gives a **lower** extra-pair paternity rate than ignoring the error."
+  }
+ },
+ "chart-age-effect": {
+  "text": {
+   "right": true,
+   "seconds": 1.8,
+   "tokens": 225,
+   "text": "Based on the provided page, when measurement error is included (the \"with error\" line), the effect of age at marriage ($b_A$) moves **further away** from zero compared to when ignoring error. The \"with error\" bar extends to approximately 1.5, whereas the \"ignoring error\" bar is shorter and closer to 0.8."
+  },
+  "picture": {
+   "right": false,
+   "seconds": 8.6,
+   "tokens": 4150,
+   "text": "Based on the provided image, when measurement error is included (the red curve), the distribution for the effect of age at marriage (bM) shifts to the right, meaning the estimated effect moves **further away from zero** compared to ignoring error."
+  }
+ }
+}
