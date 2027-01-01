@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ask your documents</title>
+    <link rel="stylesheet" href="/page.css">
+    <script src="/page.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <section aria-label="Question and answer">
+        <h1>Ask your documents</h1>
+        <form id="form">
+          <label for="question">Your question</label>
+          <textarea id="question" rows="2" maxlength="2000" required autofocus></textarea>
+          <button id="send">Ask</button>
+        </form>
+        <p id="progress" role="status"></p>
+        <article id="reply" hidden>
+          <h2 id="asked"></h2>
+          <p id="warning"></p>
+          <p id="answer"></p>
+          <h3 id="quotes-title">Quotes, checked word for word</h3>
+          <ol id="quotes"></ol>
+          <p id="run"></p>
+        </article>
+      </section>
+      <aside id="source" aria-label="Source" hidden>
+        <h2 id="source-title"></h2>
+        <p id="source-status"></p>
+        <p id="source-note"></p>
+        <p id="source-text"></p>
+      </aside>
+    </main>
+  </body>
+</html>

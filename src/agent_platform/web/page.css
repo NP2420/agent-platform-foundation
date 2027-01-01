@@ -1,0 +1,47 @@
+:root {
+  color-scheme: light dark;
+  --paper: light-dark(#f6f5f1, #17181a);
+  --card: light-dark(#ffffff, #202225);
+  --ink: light-dark(#1d1e20, #ececea);
+  --quiet: light-dark(#5d6066, #a3a7ad);
+  --line: light-dark(#dcdad3, #36393e);
+  --accent: light-dark(#1f5fa8, #8ab8f0);
+  --marked: light-dark(#ffe9a3, #6a5413);
+  --alarm: light-dark(#9a3b12, #f0a27d);
+  font: 1rem/1.55 system-ui, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+body { background: var(--paper); color: var(--ink); }
+main { display: grid; gap: 2rem; max-width: 80rem; margin: auto; padding: 2.5rem 1.5rem; }
+@media (min-width: 60rem) {
+  main { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  aside { position: sticky; top: 2.5rem; max-height: calc(100vh - 5rem); overflow: auto; }
+}
+h1 { font-size: 1.5rem; margin-bottom: 1.25rem; }
+h2 { font-size: 1.05rem; }
+h3 { font-size: 0.85rem; color: var(--quiet); font-weight: 600; margin-top: 1.5rem; }
+form { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem 0.75rem; }
+label { grid-column: 1 / -1; color: var(--quiet); font-size: 0.85rem; }
+textarea, button { font: inherit; color: inherit; border: 1px solid var(--line); border-radius: 0.5rem; }
+textarea { background: var(--card); padding: 0.6rem 0.75rem; resize: vertical; }
+button { cursor: pointer; background: var(--card); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#send { background: var(--accent); color: var(--paper); border-color: transparent; padding: 0 1.5rem; }
+#send:disabled { opacity: 0.5; cursor: default; }
+#progress, #source-note, #run { color: var(--quiet); font-size: 0.85rem; margin-top: 0.75rem; }
+#reply { margin-top: 1.5rem; }
+#answer { font-size: 1.1rem; margin-top: 0.5rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+#warning { color: var(--alarm); font-weight: 600; margin-top: 0.5rem; }
+#quotes { list-style: none; padding: 0; display: grid; gap: 0.5rem; margin-top: 0.5rem; }
+#quotes button, .unchecked { width: 100%; text-align: left; padding: 0.7rem 0.9rem; }
+#quotes button[aria-pressed="true"] { border-color: var(--accent); }
+#quotes q { display: block; overflow-wrap: anywhere; }
+#quotes span { color: var(--quiet); font-size: 0.85rem; }
+.unchecked { border: 1px dashed var(--alarm); border-radius: 0.5rem; }
+#quotes .unchecked span, #quotes .status { color: var(--alarm); }
+#quotes .status { display: block; }
+aside { background: var(--card); border: 1px solid var(--line); border-radius: 0.75rem; padding: 1.25rem; }
+#source-status { color: var(--alarm); font-size: 0.85rem; }
+#source-text { margin-top: 0.75rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+mark { background: var(--marked); color: inherit; border-radius: 0.2rem; }

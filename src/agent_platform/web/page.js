@@ -1,0 +1,138 @@
+"use strict";
+
+// Answers and documents are only ever added as text, never as HTML: either could hold code.
+const find = (id) => document.getElementById(id);
+
+function show(id, text) {
+  find(id).textContent = text;
+  find(id).hidden = !text;
+}
+
+function sourceName(passage) {
+  return `${passage.file} › ${passage.heading}`;
+}
+
+// The words of the quote, however the document breaks its lines.
+function quotedPart(text, quote) {
+  const words = quote.trim().split(/\s+/).map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  // Whole words and numbers only, so "350" is never marked inside "1,350".
+  const whole = `(?<![\\p{L}\\p{N}]|\\p{N}[.,])${words.join("\\s+")}(?![\\p{L}\\p{N}]|[.,]\\p{N})`;
+  return text.match(new RegExp(whole, "iu"));
+}
+
+function openSource(passage, quote, button) {
+  document.querySelectorAll("#quotes button").forEach((each) => {
+    each.setAttribute("aria-pressed", each === button);
+  });
+  show("source-title", sourceName(passage));
+  show("source-status", passage.status ? `Document status: ${passage.status}` : "");
+  const found = quotedPart(passage.text, quote);
+  const start = found ? found.index : passage.text.length;
+  const end = found ? start + found[0].length : start;
+  const mark = document.createElement("mark");
+  mark.textContent = passage.text.slice(start, end);
+  show("source-note", found ? "" : "The quote is on this page, but its exact place can't be shown.");
+  find("source-text").replaceChildren(passage.text.slice(0, start), mark, passage.text.slice(end));
+  find("source").hidden = false;
+  mark.scrollIntoView({ block: "nearest" });
+}
+
+const PROBLEMS = {
+  not_found: "these words aren't in the documents it was given",
+  unknown_passage: "it doesn't say clearly where these words come from",
+  empty: "the quote is empty",
+};
+
+function quoteItem({ quote, problem }, passages) {
+  const item = document.createElement("li");
+  const words = document.createElement("q");
+  words.textContent = quote.text;
+  const where = document.createElement("span");
+  if (problem) {
+    item.className = "unchecked";
+    where.textContent = `Not verified: ${PROBLEMS[problem]}`;
+    item.append(words, where);
+    return item;
+  }
+  const passage = passages[quote.passage - 1];
+  where.textContent = sourceName(passage);
+  const button = document.createElement("button");
+  button.type = "button";
+  button.append(words, where);
+  // Said here too, or a quote from a replaced document would look current until it's opened.
+  if (passage.status) {
+    const status = document.createElement("span");
+    status.className = "status";
+    status.textContent = `Document status: ${passage.status}`;
+    button.append(status);
+  }
+  button.addEventListener("click", () => openSource(passage, quote.text, button));
+  item.append(button);
+  return item;
+}
+
+const WARNINGS = {
+  answered: "",
+  unverified: "Unverified: this answer isn't fully backed by quotes from the documents.",
+  declined: "No answer found in the documents.",
+};
+
+function showReply(question, { run_id, answer, not_saved }) {
+  show("asked", question);
+  show("warning", WARNINGS[answer.status]);
+  const declined = answer.status === "declined";
+  show("answer", declined && answer.text ? `This isn't checked: ${answer.text}` : answer.text);
+  // Quotes beside "no answer" would look like proof of something.
+  const quotes = declined ? [] : answer.quotes;
+  find("quotes").replaceChildren(...quotes.map((each) => quoteItem(each, answer.passages)));
+  find("quotes-title").hidden = quotes.length === 0;
+  show("run", not_saved ? `This run wasn't fully saved: ${not_saved}.` : `Saved as run ${run_id}`);
+  find("reply").dataset.status = answer.status;
+  find("reply").hidden = false;
+  find("quotes").querySelector("button")?.click();
+}
+
+async function ask(question) {
+  const response = await fetch("/ask", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ question }),
+  });
+  const reply = await response.json();
+  if (!response.ok) throw new Error(reply.error);
+  return reply;
+}
+
+find("form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  // The Enter key gets here even while the button is disabled.
+  if (find("send").disabled) return;
+  const question = find("question").value;
+  const started = Date.now();
+  const tick = () => {
+    const seconds = Math.round((Date.now() - started) / 1000);
+    show("progress", `Searching, answering, and checking the quotes… ${seconds} s`);
+  };
+  const timer = setInterval(tick, 1000);
+  tick();
+  find("send").disabled = true;
+  find("reply").hidden = true;
+  find("source").hidden = true;
+  let problem = "";
+  try {
+    showReply(question, await ask(question));
+  } catch (error) {
+    // The browser's own words for a server that's gone say nothing useful.
+    problem = error instanceof TypeError ? "The server has stopped. Start it again." : error.message;
+  }
+  clearInterval(timer);
+  show("progress", problem);
+  find("send").disabled = false;
+});
+
+find("question").addEventListener("keydown", (event) => {
+  if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+    event.preventDefault();
+    find("form").requestSubmit();
+  }
+});
