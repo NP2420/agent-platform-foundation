@@ -305,3 +305,72 @@ An AI that hadn't written them read 96 draft questions against the lectures. It 
 - **Others:** two questions contained their own answer, two named a university that no slide mentions, and nine missed a page that also answers them.
 - **Checked on 64 answers from a practice run,** whose marks the reader never saw: all 58 right ones still match, and 3 of the 6 others now fail, against 2 before. One was tightened after that answer was read, so it isn't independent.
 - **What words can't catch:** 3 answers still match and aren't right, such as a "Yes" where the slide says no. That is for the judge.
+
+### 2026-12-30: Step 5's measurements on lecture slides
+
+All on the [90 slide questions](../../evals/README.md#public-slides), one run each, with `qwen3:4b-q4_K_M` answering and the code at `7e4d11d`. Each rule was written before its run. The owner agreed to those for the judge, the ceiling, and search. The ones for 15 passages, pictures, the prompt, and the reranker are the assistant's, and the owner hasn't seen them yet. The assistant ran them at night on the owner's laptop. Speeds aren't compared, because the laptop was in use.
+
+**The judge passes, only just.** `qwen3:8b` read the 71 answers the owner had marked. The rule allowed at most 1 of the 8 wrong answers to be called right, and needed at least 51 of the 56 right ones accepted. It got 1 and 54. It noticed only 1 of the 5 incomplete answers, so it mostly can't see what is missing.
+
+**The first score on slides: 65 of 90 pass** ([report](../../evals/results/20261230T091128Z_slides_qwen3-4b-q4_K_M.md)). A fresh AI then marked every answer without seeing a score: 76 are good and 14 bad ([marks](../../evals/slides/ai-marks.jsonl)).
+
+| | Good by the AI's reading | Bad |
+|---|---:|---:|
+| Passed | 64 | 1 |
+| Not passed | 12 | 13 |
+
+- **12 of the 14 bad answers carried no warning.** 7 of the 14 went along with a question that assumes something false or can't be answered, 5 lacked a page that search missed, and 2 added a false explanation.
+- **All 12 good answers that failed did so on the quote or the form.** 6 quote something beside the point, 5 aren't word for word, and 1 was filed as "can't answer". In 3 of the 5, the model had only corrected the slide's own typo or its spelling.
+- **The judge agrees with the marks on 85 of 90.** It accepted 75 of the 76 good answers and caught 10 of the 14 bad ones.
+- **The owner settled the other 5** ([marks](../../evals/slides/owner-marks.jsonl)), siding with the AI on 4 and with the judge on `group-effects-model`. That makes 77 good and 13 bad, 11 of them with no warning. The table above shows the AI's marks alone. Nobody has checked the 85 where both agree, so a mistake they share stays hidden.
+
+**The ceiling: search matters for the score.** Given the right pages by hand, 71 pass: 8 fixed and 2 broken ([report](../../evals/results/20261230T092743Z_slides_qwen3-4b-q4_K_M_right-pages.md)). The rule said that a net gain of 5 or more makes better search worth building. But the judge calls 79 answers right with today's search and 80 with the right pages. So by its reading the gain is in quotes, more than in answers. 4 of the 8 fixed questions already had their page, only not in first place.
+
+**Three kinds of search: keyword stays.** Questions with every needed page in the first results, of 80:
+
+| | First 1 | First 6 | First 15 | Reworded, first 6 of 10 |
+|---|---:|---:|---:|---:|
+| Keyword | 57 | 73 | 75 | 8 |
+| Meaning (`nomic-embed-text`) | 51 | 74 | 78 | 10 |
+| Both, merged by rank | 58 | 77 | 78 | 9 |
+| Those, put in order by a model | 56 | 77 | 80 | 9 |
+
+- **The rule needed a net gain of 5.** Meaning gained 5 and lost 4. Both together gained 4 and lost none, so it just missed.
+- **Vectors for 504 passages took 24 seconds,** so they'd have to be saved.
+- **A reranker gained 6 and lost 2, so it also just missed.** `qwen3:4b` scored the best 50 pages of both searches, one at a time. It stands in for a real reranker, and took a median of 17 seconds for each question. In the first 6 it did no better than merging alone.
+
+**15 passages against 6: 6 stays.** With up to 15, as many as fit in the prompt (14 in the middle case), 69 pass against 65: 5 fixed and 1 broken. The rule needed 7 fixed for 1 broken. Misled answers stay at 8.
+
+**Pages as pictures: worth it for charts.** `qwen3.5:4b` got one page, the right one, as text and then as a picture. The rule: at least 5 more of the 18 chart questions, and at most 2 fewer of the 30 others.
+
+| | Answered by the page's text, of 30 | Only by its chart, of 18 | Median prompt |
+|---|---:|---:|---:|
+| Page as text | 30 | 5 | 610 and 264 tokens |
+| Page as a picture | 29 | 12 | about 1,325 tokens |
+
+- **It passes, and reading the answers makes the gap wider.** All 12 are really right. Of the 5 from text, 3 only contain the expected word, and 2 are guesses.
+- **It misreads charts with confidence:** a peak at 0 that is at -1, a group at 15 that is at 12.
+- **Finding the page wasn't tested.** A slide that is only a chart has no text, so today's search can't find it.
+
+**The prompt retest passes, at the limit.** One line tells the model that correcting a wrong question counts as an answer. On 2026-12-26 it just missed its rule on 40 questions, of which 5 had a false assumption, and was promised another test. The rule: of the 22 questions that assume something false, in both sets, fix at least 4 more than it breaks, with no fewer passes and no more misled answers over all 142.
+
+| Of 142 | Today's prompt | With the line |
+|---|---:|---:|
+| Passed | 101 | 105 |
+| Misled | 14 | 13 |
+
+- **It fixed 4 and broke none.** By hand it is 3: `random-units` passes on the word "superstition", and its answer is still wrong.
+- **What it fixes is the form.** Right corrections were filed as "can't answer" before. It hardly helps when the model believes the question.
+
+**Better quotes: a higher score that wasn't better.** Two ways for the model to point at a numbered sentence, so that it can't copy a quote wrongly. This was a first look with no rule, to choose what to design.
+
+| Of 90 | Passed | Fixed / broken |
+|---|---:|---:|
+| Today | 65 | |
+| Sentences numbered from the start | 68 | 11 / 8 |
+| Today's answer, then a second call picks its evidence | 75 | 12 / 2 |
+
+- **A blind reader found the second way no better.** For 82 answers, a fresh AI compared both sets of quotes without knowing which was which. Today's quotes fully back 58 answers, and the others 55. The others hold 55 stray quotes, against 12.
+- **Why the score rose anyway:** it only asks whether a quote comes from the right page. Three more bad answers also passed.
+- **So neither is built,** and a rise in this score needs reading before it's believed.
+- **What a small fix would do:** 3 of the 5 right answers with a rejected quote differ from the page only by a typo or by British spelling.

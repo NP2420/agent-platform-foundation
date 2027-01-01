@@ -63,10 +63,10 @@ Two corpora: public documents (this repository's docs and openly licensed lectur
 One narrow path, end to end, measured:
 
 - a question is asked from a CLI or a local web page;
-- it runs through the real runtime: run state machine, model adapter, tool registry, policy check;
+- it runs through the real run state machine and model adapter, and every run is recorded (the tool registry and policy checks [moved to M4.1](roadmap.md#build-order), before the first tool that writes);
 - a read-only search tool scoped to one approved folder finds the relevant passages;
 - the answer cites file and section or slide, or says the documents don't support an answer;
-- an evaluation set of about 210 cases (about 150 public dev cases, each checked by the owner or by a second AI, and 60 held-out cases drafted by a separate session and checked by the owner) reports answer accuracy, citation correctness, abstention, and clarification behaviour ([ADR 0017](../adr/0017-eval-first.md));
+- an evaluation set of about 210 cases (about 150 public dev cases, each checked by the owner or by a second AI, and 60 held-out cases drafted by one separate AI session and checked by another, with the owner looking at a sample) reports answer accuracy, citation correctness, abstention, and clarification behaviour ([ADR 0017](../adr/0017-eval-first.md));
 - the same cases are run on a local model and a hosted model, with cost and latency for each: dev cases routinely, held-out cases to confirm the comparison at a milestone;
 - all of it is deterministic-testable with fake adapters.
 

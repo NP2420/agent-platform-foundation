@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 708" role="img" aria-label="What runs when you ask a question: the agent command reads your documents, uses a separate process for PDF and PowerPoint, asks Ollama for a draft answer, checks its quotes, and saves the run. Everything is on your laptop." font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">
+<style>
+.f-bg{fill:#ffffff}.s-bg{stroke:#ffffff}
+.f-ink{fill:#17231d}.s-ink{stroke:#17231d}
+.f-soft{fill:#55635b}.s-soft{stroke:#55635b}
+.f-rule{fill:#a9b5ae}.s-rule{stroke:#a9b5ae}
+.f-line{fill:#40504a}.s-line{stroke:#40504a}
+.f-zone{fill:#f3f6f4}.s-zone{stroke:#f3f6f4}
+.f-card{fill:#ffffff}.s-card{stroke:#ffffff}
+.f-main{fill:#1f6f4a}.s-main{stroke:#1f6f4a}
+.f-on{fill:#ffffff}.s-on{stroke:#ffffff}
+.f-onsoft{fill:#d5eadf}.s-onsoft{stroke:#d5eadf}
+@media (prefers-color-scheme: dark) {
+.f-bg{fill:#0d1117}.s-bg{stroke:#0d1117}
+.f-ink{fill:#e6ece8}.s-ink{stroke:#e6ece8}
+.f-soft{fill:#a2afa8}.s-soft{stroke:#a2afa8}
+.f-rule{fill:#46534c}.s-rule{stroke:#46534c}
+.f-line{fill:#a9b8b0}.s-line{stroke:#a9b8b0}
+.f-zone{fill:#141b18}.s-zone{stroke:#141b18}
+.f-card{fill:#1b2420}.s-card{stroke:#1b2420}
+.f-main{fill:#2a7d56}.s-main{stroke:#2a7d56}
+.f-on{fill:#ffffff}.s-on{stroke:#ffffff}
+.f-onsoft{fill:#d5eadf}.s-onsoft{stroke:#d5eadf}
+}
+</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L10 5L0 10z" class="f-line"/></marker></defs>
+<rect width="960" height="708" class="f-bg"/>
+<rect x="16" y="112" width="928" height="512" rx="14" class="s-rule" fill="none" stroke-width="1.5" stroke-dasharray="7 6"/>
+<text x="36" y="141" font-size="15" class="f-soft" text-anchor="start" font-weight="600">Your laptop</text>
+<text x="924" y="141" font-size="14" class="f-soft" text-anchor="end">With the default settings, nothing leaves it.</text>
+<rect x="36" y="160" width="556" height="444" rx="12" class="f-zone"/>
+<text x="58" y="189" font-size="15" class="f-soft" text-anchor="start" font-weight="600">agent-platform-foundation</text>
+<text x="256" y="189" font-size="13" class="f-soft" text-anchor="start">[Software system]</text>
+<circle cx="464" cy="34" r="11" class="f-main"/><path d="M444 68a20 17 0 0 1 40 0z" class="f-main"/>
+<text x="498" y="47" font-size="18" class="f-ink" text-anchor="start" font-weight="600">You</text>
+<text x="498" y="66" font-size="13" class="f-soft" text-anchor="start">[Person]</text>
+<path d="M464 76L464 204" class="s-line" stroke-width="2" marker-end="url(#a)"/>
+<text x="478" y="99" font-size="14" class="f-soft" text-anchor="start">asks a question and reads the cited answer</text>
+<rect x="58" y="208" width="512" height="138" rx="8" class="f-main s-main" stroke-width="1.5"/>
+<text x="76" y="239" font-size="18" class="f-on" text-anchor="start" font-weight="600">agent</text>
+<text x="76" y="259" font-size="13" class="f-onsoft" text-anchor="start">[Container: Python command]</text>
+<text x="76" y="284" font-size="14.5" class="f-on" text-anchor="start">Finds the passages that fit the question,</text>
+<text x="76" y="304" font-size="14.5" class="f-on" text-anchor="start">asks the model for an answer, and checks</text>
+<text x="76" y="324" font-size="14.5" class="f-on" text-anchor="start">every quote against the page it came from.</text>
+<path d="M166 346L166 420" class="s-line" stroke-width="2" marker-end="url(#a)"/>
+<text x="180" y="388" font-size="14" class="f-soft" text-anchor="start">sends a file, gets its text</text>
+<path d="M438 346L438 418" class="s-line" stroke-width="2" marker-end="url(#a)"/>
+<text x="452" y="388" font-size="14" class="f-soft" text-anchor="start">records every step in</text>
+<rect x="58" y="424" width="244" height="158" rx="8" class="f-card s-rule" stroke-width="1.5"/>
+<text x="76" y="455" font-size="18" class="f-ink" text-anchor="start" font-weight="600">File reader</text>
+<text x="76" y="475" font-size="13" class="f-soft" text-anchor="start">[Container: Python process]</text>
+<text x="76" y="500" font-size="14.5" class="f-ink" text-anchor="start">Reads one PDF or</text>
+<text x="76" y="520" font-size="14.5" class="f-ink" text-anchor="start">PowerPoint at a time, so a</text>
+<text x="76" y="540" font-size="14.5" class="f-ink" text-anchor="start">damaged file can&#x27;t crash</text>
+<text x="76" y="560" font-size="14.5" class="f-ink" text-anchor="start">the command.</text>
+<path d="M326 433V573A122.0 11 0 0 0 570 573V433" class="f-card s-rule" stroke-width="1.5"/><ellipse cx="448.0" cy="433" rx="122.0" ry="11" class="f-card s-rule" stroke-width="1.5"/>
+<text x="344" y="467" font-size="18" class="f-ink" text-anchor="start" font-weight="600">Saved runs</text>
+<text x="344" y="487" font-size="13" class="f-soft" text-anchor="start">[Container: JSON files]</text>
+<text x="344" y="512" font-size="14.5" class="f-ink" text-anchor="start">What happened, step by</text>
+<text x="344" y="532" font-size="14.5" class="f-ink" text-anchor="start">step. Questions and answers</text>
+<text x="344" y="552" font-size="14.5" class="f-ink" text-anchor="start">are deleted after 90 days.</text>
+<rect x="706" y="208" width="218" height="116" rx="8" class="f-card s-rule" stroke-width="1.5"/>
+<text x="724" y="239" font-size="18" class="f-ink" text-anchor="start" font-weight="600">Your documents</text>
+<text x="724" y="259" font-size="13" class="f-soft" text-anchor="start">[External: folder]</text>
+<text x="724" y="284" font-size="14.5" class="f-ink" text-anchor="start">Markdown, PDF, and</text>
+<text x="724" y="304" font-size="14.5" class="f-ink" text-anchor="start">PowerPoint files.</text>
+<path d="M570 250L702 250" class="s-line" stroke-width="2" marker-end="url(#a)"/>
+<text x="646" y="240" font-size="14" class="f-soft" text-anchor="middle">reads files in</text>
+<rect x="706" y="424" width="218" height="158" rx="8" class="f-card s-rule" stroke-width="1.5"/>
+<text x="724" y="455" font-size="18" class="f-ink" text-anchor="start" font-weight="600">Ollama</text>
+<text x="724" y="475" font-size="13" class="f-soft" text-anchor="start">[External: model server]</text>
+<text x="724" y="500" font-size="14.5" class="f-ink" text-anchor="start">Runs Qwen3 4B, which drafts</text>
+<text x="724" y="520" font-size="14.5" class="f-ink" text-anchor="start">an answer from the passages.</text>
+<text x="724" y="540" font-size="14.5" class="f-ink" text-anchor="start">It can&#x27;t open files or run</text>
+<text x="724" y="560" font-size="14.5" class="f-ink" text-anchor="start">anything.</text>
+<path d="M570 316H648V500H702" class="s-line" fill="none" stroke-width="2" marker-end="url(#a)"/>
+<text x="660" y="376" font-size="14" class="f-soft" text-anchor="start">sends the question and up to</text>
+<text x="660" y="396" font-size="14" class="f-soft" text-anchor="start">6 passages to [HTTP]</text>
+<text x="16" y="668" font-size="16" class="f-ink" text-anchor="start" font-weight="600">Container diagram: agent-platform-foundation, milestone 1</text>
+<text x="16" y="692" font-size="13" class="f-soft" text-anchor="start">Green: the program you run.  Outlined: what it uses.  Cylinder: stored data.  Shaded: our code.  Arrow: who starts it.</text></svg>

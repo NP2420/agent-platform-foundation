@@ -87,6 +87,10 @@ uv run python -m agent_platform.evals --model qwen3:4b-q4_K_M --dataset evals/sl
 
 One AI drafted the questions from the pages. A second, which saw only the questions and the lectures, read every one against its source on 2026-12-30. The owner hasn't checked them. Most reuse the page's own words, which makes them easy for keyword search. The IDs that end in `-reworded` ask again in everyday words.
 
+`slides/ai-marks.jsonl` holds a mark for each answer in `results/20261230T091128Z_slides_qwen3-4b-q4_K_M.json`. A fresh AI gave them, from the answers and the lectures alone. The owner checked only the 5 that the judge disagreed with, in `slides/owner-marks.jsonl`, and changed one. They use the same words as the marks above, so `--marks` reads them too. `none` is the right thing to say when the lectures don't have the answer.
+
+`slides/chart-cases.jsonl` holds 18 questions that only a chart or a drawing answers. They aren't in the 90, because the tool reads only text. A second AI answered them from the pictures alone and agreed on all of them, after two were reworded.
+
 ## context_scaling.py
 
 Measures how each model behaves as `num_ctx` grows: Ollama's reported allocation, the GPU/CPU split, `nvidia-smi` memory, prompt and generation speed, and whether a code word placed at the start of a long prompt is still recalled at the end.

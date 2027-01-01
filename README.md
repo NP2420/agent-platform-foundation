@@ -41,12 +41,14 @@ Keyword search picks up to six passages from your files, a local model drafts an
 
 ## How good is it?
 
-It passes **36 of 52** test questions with a 4-billion-parameter model on a laptop. **8 are wrong with no warning,** and that is the number that matters most ([report](evals/results/20261229T042646Z_repo-docs_qwen3-4b-q4_K_M.md)).
+With a 4-billion-parameter model on a laptop, it passes **66 of 90** questions about twelve public lectures, and **39 of 52** about this repository's docs ([lectures](docs/research/research-log.md#2026-12-30-step-5s-measurements-on-lecture-slides), [docs](evals/results/20261230T104120Z_repo-docs_qwen3-4b-q4_K_M_new-prompt.md)).
 
-- **Its weakest spot is a question that assumes something false.** It passes 4 of those 13.
+By an AI's reading of all 90 lecture answers, just before the last change to the prompt, 77 were good and 13 bad. The author checked only the 5 where a second AI disagreed. **11 of the bad ones came with no warning,** and that is the number that matters most. AI wrote and checked those questions too, so a mistake they share stays hidden.
+
+- **Its weakest spot is a question that assumes something false.** It passes 7 of 13 about the docs, and 4 of 9 about the lectures.
 - **Real quotes don't make an answer right.** The check proves the words are in the document, not that they support the answer.
 - **A document can mislead it.** Of four documents with planted instructions, two have fooled it at least once ([first](docs/research/research-log.md#2026-12-28-the-agent-loop-against-the-pipeline), [second](docs/research/research-log.md#2026-12-28-a-third-choice-on-the-answer-form)). The tool can only read files, which limits the damage.
-- **The questions were written for the test,** about this repository's own docs. Nobody has relied on it for real work yet.
+- **The questions were written for the test.** Nobody has relied on it for real work yet.
 
 ## What's next
 
@@ -62,32 +64,10 @@ Each change is judged by a rule written before the run, usually an exact McNemar
 | [A model twice the size](docs/research/research-log.md#2026-12-28-a-bigger-local-model) | 31 of 40, against 29, but wrong with no warning 8 times, against 4 |
 | [A newer model of the same size](docs/research/research-log.md#2026-12-28-is-a-newer-model-of-the-same-size-better) | 37 of 52, against 36: 5 fixed and 4 broken |
 | [A new answer form for false assumptions](docs/research/research-log.md#2026-12-28-a-third-choice-on-the-answer-form) | 30 of 52, against 35 |
+| [Search by meaning, merged with keywords](docs/research/research-log.md#2026-12-30-step-5s-measurements-on-lecture-slides) | Every needed page for 77 of 80, against 73. The rule needed 5 more |
+| [A second call that picks the evidence](docs/research/research-log.md#2026-12-30-step-5s-measurements-on-lecture-slides) | 75 of 90, against 65, but a blind reader found the quotes no better |
 | [A second model that checks answers](docs/research/research-log.md#2026-12-28-can-a-small-model-spot-the-wrong-answers) | None of three was both accurate and fast enough |
 
-<<<<<<< ours
-## What's next
-
-Measuring how well it answers from lecture slides, then comparing three kinds of search on them ([why](docs/adr/0025-lecture-slides-and-search-without-a-database.md)). The [roadmap](docs/project/roadmap.md#status) has the order and the current status.
-
-## Try it
-
-You need [uv](https://docs.astral.sh/uv/) 0.13.x and [Ollama](https://ollama.com) running. The model uses about 4 GB of graphics memory.
-
-```bash
-ollama pull qwen3:4b-q4_K_M
-uv run agent ask "Which type checker is authoritative?"
-```
-
-That asks about this repository's `docs/`. Add `--docs FOLDER` for your own Markdown, PDF, and PowerPoint files. Pictures and charts aren't read, nor are notes typed on top of a PDF page. To see the newest run again, with its passages and timings:
-
-```bash
-uv run agent show
-```
-
-Runs are saved as plain text in `.data/runs/`, under the folder you run it from. The question, answer, and passages are deleted the first time you ask something after 90 days. Add `--no-save` to keep nothing.
-
-=======
->>>>>>> theirs
 ## Documentation
 
 The [docs index](docs/README.md) gives a reading order. The [charter](docs/project/charter.md) says why the project exists, and the [decision records](docs/adr/README.md) say why it's built this way.

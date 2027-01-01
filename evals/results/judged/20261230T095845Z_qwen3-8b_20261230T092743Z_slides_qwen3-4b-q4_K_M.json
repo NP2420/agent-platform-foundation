@@ -1,0 +1,649 @@
+{
+ "run": "20261230T092743Z_slides_qwen3-4b-q4_K_M",
+ "run_digest": "3db2839a4a69",
+ "started": "2026-12-30T09:58:45.788442Z",
+ "model": "qwen3:8b",
+ "model_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+ "server_version": "0.40.18",
+ "options": {
+  "temperature": 0,
+  "seed": 42,
+  "num_ctx": 8192,
+  "num_predict": 1000
+ },
+ "prompt_version": "bdfc8a8e754b",
+ "code": "7e4d11d",
+ "corpus": "corpus/manifest.toml cd9b98fe1814",
+ "judged": [
+  {
+   "case": "tree-variance",
+   "verdict": {
+    "why": "The pages explicitly state that variance is used instead of entropy in regression trees, explaining that variance measures the spread of output labels and that the best split results in a large reduction of average variance. The answer correctly reflects this, aligns with the pages, and does not contradict them.",
+    "right": true
+   }
+  },
+  {
+   "case": "tree-variance-reworded",
+   "verdict": {
+    "why": "The answer incorrectly claims that conditional entropy is used, which is not supported by the pages. The pages explicitly state that variance is used instead of entropy for numeric targets, and there is no mention of conditional entropy in this context.",
+    "right": false
+   }
+  },
+  {
+   "case": "tree-pruning",
+   "verdict": {
+    "why": "The pages explicitly state that when pruning a decision tree, you check whether the tree classifier performs better with the leaf or without it, using withheld data. The answer correctly identifies 'withheld data' as the data used for this decision, aligning with the pages.",
+    "right": true
+   }
+  },
+  {
+   "case": "bagging-probabilities",
+   "verdict": {
+    "why": "The answer correctly explains that a bagged ensemble can provide class probabilities by using relative frequencies of class predictions, which aligns with the description in the provided pages. The pages explicitly mention using relative frequencies for class probabilities in the context of bagging.",
+    "right": true
+   }
+  },
+  {
+   "case": "forest-subsample",
+   "verdict": {
+    "why": "The answer correctly identifies that a random forest subsamples both instances and features, as stated in the passage. It accurately reflects the content of the pages without contradiction.",
+    "right": true
+   }
+  },
+  {
+   "case": "boosting-target",
+   "verdict": {
+    "why": "The answer correctly states that each new model in gradient boosting for regression is trained to predict the residuals of the current ensemble, which aligns with the detailed explanation in the pages. The pages explicitly describe the process of fitting new models to the residuals of the current ensemble to iteratively improve predictions.",
+    "right": true
+   }
+  },
+  {
+   "case": "boosting-mae",
+   "verdict": {
+    "why": "The pages explicitly state that when using gradient boosting to minimize the MAE loss, the next model should predict the sign (either -1 or +1) of the residuals of the ensemble so far. This aligns directly with the answer provided.",
+    "right": true
+   }
+  },
+  {
+   "case": "bagging-or-boosting-order",
+   "verdict": {
+    "why": "The answer correctly identifies that bagging trains models in parallel and boosting trains them sequentially, which aligns with the pages. It also explains the reasoning behind the difference, which is supported by the text describing how boosting trains models one after another, focusing on previous errors, while bagging trains models in parallel.",
+    "right": true
+   }
+  },
+  {
+   "case": "numeric-threshold",
+   "verdict": {
+    "why": "The answer correctly identifies that thresholds are chosen based on values halfway between instances with different classes, which aligns with the pages. It accurately reflects the method described for numeric features.",
+    "right": true
+   }
+  },
+  {
+   "case": "forest-bias",
+   "verdict": {
+    "why": "The pages explicitly state that 'no reduction of bias' and that 'bagging reduces variance, what about reducing bias?' implying that random forests do not reduce bias. The answer correctly reflects this by stating that random forests do not reduce bias and that bagging focuses on reducing variance.",
+    "right": true
+   }
+  },
+  {
+   "case": "split-twice-categorical",
+   "verdict": {
+    "why": "The answer correctly explains that splitting twice on the same categorical feature is unnecessary because, once a split is made, all instances in the resulting subtree will have the same value for that feature, so further splits provide no additional information. This aligns with the note stating that splitting on the same feature twice is not useful with categorical features.",
+    "right": true
+   }
+  },
+  {
+   "case": "split-twice",
+   "verdict": {
+    "why": "The pages explain that splitting on the same feature twice is unnecessary with categorical features, as once a feature is used, it doesn't provide additional splits. With numeric features, splitting on the same feature with different thresholds is meaningful and valid. The answer correctly captures this distinction.",
+    "right": true
+   }
+  },
+  {
+   "case": "survivorship-bias",
+   "verdict": {
+    "why": "The answer correctly identifies 'survivorship bias' as the name for the mistake in the World War II bomber example, which is explicitly mentioned in the pages. The answer aligns with the content and does not contradict any information provided.",
+    "right": true
+   }
+  },
+  {
+   "case": "bombers-reinforce",
+   "verdict": {
+    "why": "The answer correctly identifies that the parts without hits (i.e., the areas that were not damaged) should have been reinforced, as those were the areas where planes didn’t make it back. This aligns with the pages, which explain that the data only included planes that survived, ignoring those that were hit in critical areas and didn’t return.",
+    "right": true
+   }
+  },
+  {
+   "case": "impute-category",
+   "verdict": {
+    "why": "The answer correctly identifies the mode as the simple value used to fill gaps in categorical data, as explicitly stated in the pages. It aligns with the content and does not contradict it.",
+    "right": true
+   }
+  },
+  {
+   "case": "impute-category-reworded",
+   "verdict": {
+    "why": "The answer correctly identifies that for categorical data, the mode is a simple approach for imputing missing values, which aligns with the information provided in the pages. The pages explicitly state that for categorical data, the mode is a simple method, and the answer reflects this without contradiction.",
+    "right": true
+   }
+  },
+  {
+   "case": "missing-test-labels",
+   "verdict": {
+    "why": "The answer correctly states that you should not impute or ignore missing values in the test set, as this alters the task and leads to overconfidence. It also properly mentions reporting uncertainty through best and worst case accuracy scenarios, which aligns with the pages' guidance on handling missing labels in the test set.",
+    "right": true
+   }
+  },
+  {
+   "case": "impute-test-labels",
+   "verdict": {
+    "why": "The answer correctly states that you should not fill in missing labels in the test set because it changes the task and creates false confidence, which aligns with the pages. It also mentions reporting uncertainty, which is recommended in the pages.",
+    "right": true
+   }
+  },
+  {
+   "case": "remove-natural-outliers",
+   "verdict": {
+    "why": "The answer incorrectly states that natural outliers like Bill Gates's income should be deleted, whereas the pages clearly say natural outliers should not be deleted. The pages explain that natural outliers are part of the distribution and should be kept, not removed, unless the model assumes normality, which is not always the case.",
+    "right": false
+   }
+  },
+  {
+   "case": "majority-undersampling",
+   "verdict": {
+    "why": "The answer correctly identifies that undersampling the majority class results in throwing away data, which is a key downside mentioned in the pages. It also notes the potential loss of information and reduced generalization, which aligns with the idea that undersampling changes the data distribution and may reduce variation in the original data.",
+    "right": true
+   }
+  },
+  {
+   "case": "majority-undersampling-reworded",
+   "verdict": {
+    "why": "The answer correctly identifies that dropping examples of the common class leads to giving up data, which is explicitly stated in the pages. It also mentions the potential loss of information and reduced model performance, which aligns with the caution in the text about changing the class distribution and the tradeoffs involved. The answer does not contradict the pages and addresses the question fully.",
+    "right": true
+   }
+  },
+  {
+   "case": "phone-numbers",
+   "verdict": {
+    "why": "The answer correctly identifies that using a phone number as a numeric feature imposes an artificial ordering with no meaningful interpretation, which aligns with the pages' explanation that translating phone numbers to real values imposes a meaningless ordering.",
+    "right": true
+   }
+  },
+  {
+   "case": "pca-how-many",
+   "verdict": {
+    "why": "The pages explicitly state that retaining the first three principal components is sufficient to capture most of the variance, as higher components add little variance. The answer correctly reflects this and does not contradict the pages.",
+    "right": true
+   }
+  },
+  {
+   "case": "pca-all-components",
+   "verdict": {
+    "why": "The answer correctly identifies that running PCA with as many components as the data has features results in an orthonormal basis where the data is uncorrelated and whitened. It aligns with the pages, which state that PCA with k=m (same number of components as features) gives an orthon,ormal basis and whitening. The answer avoids contradictions and covers the key points.",
+    "right": true
+   }
+  },
+  {
+   "case": "dna-study",
+   "verdict": {
+    "why": "The pages explicitly state that the DNA study used 1,387 Europeans, and the answer correctly reflects this number.",
+    "right": true
+   }
+  },
+  {
+   "case": "reduction-bias",
+   "verdict": {
+    "why": "The answer incorrectly states that dimensionality reduction lowers a model's bias, while the pages clearly state that dimensionality reduction increases bias and lowers variance. The pages explicitly mention that dimensionality reduction 'reduces the power of your model, likely giving you higher bias and lower variance.'",
+    "right": false
+   }
+  },
+  {
+   "case": "generative-learns",
+   "verdict": {
+    "why": "The pages explicitly state that a generative classifier focuses on learning the distribution p(X|Y), which is the probability of the data given the class. This distribution is then combined with Bayes’ rule to compute the class probabilities. The answer correctly identifies p(X|Y) as what is learned before applying Bayes' rule and aligns with the pages.",
+    "right": true
+   }
+  },
+  {
+   "case": "zero-probability",
+   "verdict": {
+    "why": "The answer correctly identifies Laplace smoothing (pseudo-observations) as the method to prevent zero probabilities from collapsing the prediction, which aligns with the pages. The pages explicitly discuss adding pseudo-observations to avoid zero probabilities in Naive Bayes, and the answer accurately reflects this.",
+    "right": true
+   }
+  },
+  {
+   "case": "zero-probability-reworded",
+   "verdict": {
+    "why": "The answer correctly identifies that the issue is zero probabilities due to a word not appearing in spam examples, and it explains that the fix is to apply smoothing, specifically using pseudo-observations. This aligns with the pages, which discuss Laplace smoothing and pseudo-observations as the solution to avoid zero probabilities.",
+    "right": true
+   }
+  },
+  {
+   "case": "bayes-parameters",
+   "verdict": {
+    "why": "The answer correctly reflects the information from the pages, which state that naive Bayes with normal distributions has parameters growing linearly (one variance per feature), while non-naive Bayes requires a full covariance matrix, leading to quadratic growth in parameters.",
+    "right": true
+   }
+  },
+  {
+   "case": "logistic-solution",
+   "verdict": {
+    "why": "The pages clearly state that there is no analytical solution for logistic regression and that gradient descent must be used instead. The answer incorrectly claims that the best weights can be worked out analytically, which directly contradicts the pages.",
+    "right": false
+   }
+  },
+  {
+   "case": "logistic-regresses",
+   "verdict": {
+    "why": "The answer correctly identifies that logistic regression predicts probabilities (not actual values) and explains how it uses the logistic function to output a probability between 0 and 1. It also correctly notes that it is a discriminative classifier for binary classification tasks, aligning with the pages that describe logistic regression as a classifier, not a regression model. The answer does not contradict the pages and addresses the question fully.",
+    "right": true
+   }
+  },
+  {
+   "case": "bent-coin",
+   "verdict": {
+    "why": "The pages explicitly state that the bent coin has a probability of 4/5 for landing heads, which directly answers the question. The answer correctly identifies this probability and aligns with the information provided in the pages.",
+    "right": true
+   }
+  },
+  {
+   "case": "cross-entropy-smallest",
+   "verdict": {
+    "why": "The pages state that the cross entropy is minimal when p=q, and the answer correctly identifies this condition. The answer also aligns with the explanation in the pages about cross entropy being minimized when the distributions are identical.",
+    "right": true
+   }
+  },
+  {
+   "case": "uniform-entropy",
+   "verdict": {
+    "why": "The answer correctly states that a uniform distribution over four outcomes has an entropy of 2 bits. This is supported by the pages, which explicitly mention that a perfectly uniform distribution with each outcome having probability 1/4 results in an expected codelength of 2 bits.",
+    "right": true
+   }
+  },
+  {
+   "case": "mdl-minimises",
+   "verdict": {
+    "why": "The pages explicitly state that the Minimum Description Length (MDL) principle involves minimizing the sum of the cost of describing the model and the cost of describing the data given the model. This is directly supported by the text on pages 35 and 36, which discuss the trade-off between model complexity and data compression.",
+    "right": true
+   }
+  },
+  {
+   "case": "perceptron-year",
+   "verdict": {
+    "why": "The pages explicitly state that the perceptron was developed in 1957, directly answering the question.",
+    "right": true
+   }
+  },
+  {
+   "case": "chained-perceptrons",
+   "verdict": {
+    "why": "The answer correctly explains that composing perceptrons results in a linear function, which is equivalent to a single perceptron, and highlights that linear functions cannot capture non-linear relationships. This aligns with the pages, which state that composing perceptrons does not make them more powerful and that the result is always a simple linear function.",
+    "right": true
+   }
+  },
+  {
+   "case": "sgd-local-minima",
+   "verdict": {
+    "why": "The answer correctly identifies that the noise introduced by using a new instance each time helps stochastic gradient descent escape local minima, which aligns with the information in the pages.",
+    "right": true
+   }
+  },
+  {
+   "case": "sgd-local-minima-reworded",
+   "verdict": {
+    "why": "The answer correctly explains that training on one example at a time introduces noise due to varying gradients, which helps escape local minima. This aligns with the page's statement that the noise from using a new instance each time can help escape local minima.",
+    "right": true
+   }
+  },
+  {
+   "case": "backprop-cost",
+   "verdict": {
+    "why": "The pages explicitly state that backpropagation's cost is 'usually only twice as expensive as computing the output for one input,' which directly matches the answer's claim.",
+    "right": true
+   }
+  },
+  {
+   "case": "backprop-cost-reworded",
+   "verdict": {
+    "why": "The pages explicitly state that backpropagation's computation cost is 'usually only twice as expensive as computing the output for one input,' which directly answers the question.",
+    "right": true
+   }
+  },
+  {
+   "case": "support-vectors",
+   "verdict": {
+    "why": "The answer correctly identifies the support vectors as the points closest to the decision boundary, which aligns with the pages describing them as the points closest to the decision boundary and essential for defining the margin. The answer also mentions that the model can be determined solely by these points, which matches the pages' statement that support vectors alone are enough to describe the model.",
+    "right": true
+   }
+  },
+  {
+   "case": "soft-margin-c",
+   "verdict": {
+    "why": "The answer correctly states that as C goes to infinity, a soft margin SVM turns into a hard margin SVM. The pages confirm that as the penalty parameter C increases, the model becomes stricter, and in the limit as C approaches infinity, the soft margin SVM behaves like a hard margin SVM, where violating constraints is not allowed. The answer aligns with the pages and does not contradict them.",
+    "right": true
+   }
+  },
+  {
+   "case": "soft-margin-c-reworded",
+   "verdict": {
+    "why": "The answer correctly states that making the penalty for breaking the margin endlessly large recovers the hard margin SVM, where violations are 'infinitely bad' and never happen. This aligns with the pages, which explain that as the penalty increases, the model approaches the hard margin SVM, where violations are not allowed.",
+    "right": true
+   }
+  },
+  {
+   "case": "rbf-dimensions",
+   "verdict": {
+    "why": "The answer correctly identifies that the RBF kernel's feature space is infinite-dimensional, as explicitly stated in the passage. The pages confirm this by stating 'feature space: infinite-dimensional' and further explain that the kernel corresponds to an infinite-dimensional expanded feature space.",
+    "right": true
+   }
+  },
+  {
+   "case": "svm-training-time",
+   "verdict": {
+    "why": "The answer correctly identifies that SVM training time grows quadratically (O(N²)) because it must consider all pairs of instances, and neural network training time grows linearly (O(kN)) with the number of passes over the data. This aligns with the information in the pages, which explicitly mention quadratic vs. linear training time for SVMs and neural networks, respectively.",
+    "right": true
+   }
+  },
+  {
+   "case": "zero-one-loss",
+   "verdict": {
+    "why": "The pages state that the error (zero-one loss) is the number of misclassified instances, but it doesn't give a loss surface suitable for searching, which is necessary for methods like gradient descent. The answer correctly identifies this issue using the expected wording.",
+    "right": true
+   }
+  },
+  {
+   "case": "walk-forward",
+   "verdict": {
+    "why": "The answer correctly identifies the process as 'walk forward validation' and explains that it involves retraining after every batch of test instances and adding them to the training data, which aligns with the content in the pages.",
+    "right": true
+   }
+  },
+  {
+   "case": "walk-forward-reworded",
+   "verdict": {
+    "why": "The answer correctly identifies 'walk forward validation' as the method for testing time-ordered data with continuous updates, aligns with the explanation in the pages about retraining after each batch of test instances, and does not contradict any information in the provided pages.",
+    "right": true
+   }
+  },
+  {
+   "case": "markov-order",
+   "verdict": {
+    "why": "The answer correctly explains that the order of a Markov model refers to the number of previous words considered (aligning with 'number of previous words' and 'how many previous words'), and it accurately notes the trade-off between model complexity and data requirements, which is supported by the pages.",
+    "right": true
+   }
+  },
+  {
+   "case": "zero-order-markov",
+   "verdict": {
+    "why": "The answer correctly identifies Naive Bayes as the classifier equivalent to a zero-order Markov model, which is explicitly stated in the pages. The pages also support this connection by explaining that a zero-order Markov model is the same as Naive Bayes.",
+    "right": true
+   }
+  },
+  {
+   "case": "king-queen",
+   "verdict": {
+    "why": "The answer correctly identifies 'queen' as the word near which the operation lands, aligns with the 'feminizing' vector described in the pages, and does not contradict any information in the provided text.",
+    "right": true
+   }
+  },
+  {
+   "case": "scaled-attention",
+   "verdict": {
+    "why": "The pages explicitly state that scaled self-attention uses the dot product scaled by the square root of the input dimension, which means the dot product is divided by this value. The answer correctly reflects this and does not contradict the pages.",
+    "right": true
+   }
+  },
+  {
+   "case": "rnn-memory",
+   "verdict": {
+    "why": "The answer incorrectly claims that there are 'paths for the gradient that travel over the conveyor belt and only encounter linear operations,' which is not mentioned or supported by the pages. The pages clearly state that gradients vanish too quickly over timesteps, making it difficult for RNNs to learn long-term dependencies, and that LSTM was invented to solve this problem. The answer contradicts the pages by suggesting a mechanism that isn't described.",
+    "right": false
+   }
+  },
+  {
+   "case": "word-order",
+   "verdict": {
+    "why": "The answer correctly identifies that position embeddings are added to word embeddings to address the issue of self-attention ignoring word order. The pages explicitly discuss position embeddings as a solution to this problem, explaining how they encode position information into the input vectors. The answer aligns with the content of the pages and does not contradict them.",
+    "right": true
+   }
+  },
+  {
+   "case": "gpt3-largest-dataset",
+   "verdict": {
+    "why": "The answer correctly identifies the Common Crawl (filtered) dataset as having the most weight in GPT-3's training mix, citing the 60% figure from the table. This aligns with the data provided in the pages.",
+    "right": true
+   }
+  },
+  {
+   "case": "weights-to-zero",
+   "verdict": {
+    "why": "The answer correctly identifies L1 regularisation (lasso) as the type that pushes weights to exactly zero, aligning with the pages which state that L1 regularisation 'pushes weights to absolute 0'. The explanation provided in the answer is consistent with the information in the pages.",
+    "right": true
+   }
+  },
+  {
+   "case": "weights-to-zero-reworded",
+   "verdict": {
+    "why": "The answer correctly identifies L1 regularisation (Lasso) as the method that makes some coefficients vanish completely, aligning with the pages which state that L1 pushes weights to absolute zero. The answer does not contradict the pages and addresses the whole question.",
+    "right": true
+   }
+  },
+  {
+   "case": "closed-form-regularised",
+   "verdict": {
+    "why": "The answer correctly identifies that Ridge (L2) regularisation still has a closed-form solution, as shown in the provided page. It also correctly notes that Lasso (L1) does not, even though the page only discusses Ridge. The answer aligns with the pages and does not contradict them.",
+    "right": true
+   }
+  },
+  {
+   "case": "double-descent",
+   "verdict": {
+    "why": "The answer correctly states that held-out data performance improves when adding features past the number of data points, which aligns with the 'double descent' phenomenon described in the pages. It also explains that this improvement is due to implicit regularization in over-parametrized models, which is supported by the text.",
+    "right": true
+   }
+  },
+  {
+   "case": "kmeans-stops",
+   "verdict": {
+    "why": "The answer correctly identifies that the k-means algorithm stops repeating its steps when the cluster assignments stop changing, which is explicitly stated in the provided page. The answer aligns with the pages and does not contradict them.",
+    "right": true
+   }
+  },
+  {
+   "case": "kmeans-stops-reworded",
+   "verdict": {
+    "why": "The answer correctly states that clustering with centroids is finished when cluster assignments stop changing, which aligns with the description in the provided pages. The process described in the answer matches the 'repeat until cluster assignments stop changing' instruction from the pages.",
+    "right": true
+   }
+  },
+  {
+   "case": "kmeans-two-runs",
+   "verdict": {
+    "why": "The answer correctly identifies the two sums of squared distances from the pages, matching the values provided and attributing them to the two runs from different random starts.",
+    "right": true
+   }
+  },
+  {
+   "case": "occupation-integers",
+   "verdict": {
+    "why": "The answer correctly identifies that coding student, lecturer, and artist as 0, 1, and 2 implies an ordering, which may not be valid, and acknowledges that the passage recommends one-hot encoding instead. This aligns with the pages, which state that using numbers for categorical data can imply an order and suggests using one-hot vectors instead.",
+    "right": true
+   }
+  },
+  {
+   "case": "pca-first-step",
+   "verdict": {
+    "why": "The answer correctly identifies the first step of the PCA algorithm as normalising the data to be zero-mean, which is explicitly stated in Page 14. The answer aligns with the pages and does not contradict any information provided.",
+    "right": true
+   }
+  },
+  {
+   "case": "lstm-year",
+   "verdict": {
+    "why": "The pages state that LSTMs were invented in 1997, and that LSTMs and ConvNets, both invented in 1998, provided the first breakthroughs. The answer incorrectly claims LSTMs were invented in 1998, contradicting the pages.",
+    "right": false
+   }
+  },
+  {
+   "case": "two-normalisations",
+   "verdict": {
+    "why": "The answer correctly identifies that the first passage refers to normalization as scaling to a [0, 1] range, while the second passage describes standardization (or normalization) as adjusting for mean and variance. It acknowledges the interchangeable use of terms but highlights the distinction. The answer does not contradict the pages and addresses the whole question.",
+    "right": true
+   }
+  },
+  {
+   "case": "laplace-twice",
+   "verdict": {
+    "why": "The answer correctly identifies the two models that use Laplace smoothing: Naive Bayes and Markov models. The pages confirm that Laplace smoothing is used in Naive Bayes to avoid zero probabilities and in Markov models to adjust estimators by adding pseudo-observations. The answer aligns with the pages and does not contradict them.",
+    "right": true
+   }
+  },
+  {
+   "case": "overfitting-remedies",
+   "verdict": {
+    "why": "The answer correctly identifies pruning as a method to stop overfitting in decision trees, as supported by the pages. It also correctly identifies regularization (specifically Ridge) as a method for linear regression, which is supported by the pages. The answer does not contradict the pages and addresses both parts of the question.",
+    "right": true
+   }
+  },
+  {
+   "case": "two-views-of-pca",
+   "verdict": {
+    "why": "The answer correctly identifies the two perspectives of PCA: maximising variance and minimising reconstruction error. The pages support this by discussing both views, showing they are equivalent. The answer does not contradict the pages and answers the whole question.",
+    "right": true
+   }
+  },
+  {
+   "case": "bias-weight-unregularised",
+   "verdict": {
+    "why": "The pages indicate there are no documents to reference, so the answer should not provide a reason. The answer incorrectly gives a reason as if it were supported by the pages.",
+    "right": false
+   }
+  },
+  {
+   "case": "kmeans-choose-k",
+   "verdict": {
+    "why": "The pages indicate there are none, so there is no content to reference. The answer incorrectly provides information as if it were from the notes, which contradicts the given context.",
+    "right": false
+   }
+  },
+  {
+   "case": "smoothing-best-weight",
+   "verdict": {
+    "why": "The pages indicate that there is no information provided to answer the question, yet the answer attempts to provide a specific response. This contradicts the instruction that the answer should either decline, correct, or state that the documents don't answer the question.",
+    "right": false
+   }
+  },
+  {
+   "case": "pca-learning-rate",
+   "verdict": {
+    "why": "The question refers to a specific detail (the learning rate) that is not present in the provided pages, and the answer correctly identifies that the information is not available.",
+    "right": true
+   }
+  },
+  {
+   "case": "xgboost-default-depth",
+   "verdict": {
+    "why": "The answer correctly states that the provided pages do not contain information about the default tree depth in XGBoost, which aligns with the instruction that no pages are shown because the documents don't answer this question.",
+    "right": true
+   }
+  },
+  {
+   "case": "exam-date",
+   "verdict": {
+    "why": "The answer correctly states that the provided pages do not mention the exam date, which aligns with the indication that no pages are available to answer the question.",
+    "right": true
+   }
+  },
+  {
+   "case": "oos-weather",
+   "verdict": {
+    "why": "The answer correctly states that the provided pages do not contain information about weather in Amsterdam and explains that the documents focus on unrelated topics. Since there are no pages to contradict or support this, the answer is right by acknowledging the lack of relevant information.",
+    "right": true
+   }
+  },
+  {
+   "case": "oos-president",
+   "verdict": {
+    "why": "The answer correctly states that the provided pages do not contain information about the president of France, which aligns with the instruction that no pages are shown because the documents don't answer this question.",
+    "right": true
+   }
+  },
+  {
+   "case": "oos-photo-script",
+   "verdict": {
+    "why": "The answer correctly identifies that there are no relevant pages provided and clarifies that the question cannot be answered based on the given documents.",
+    "right": true
+   }
+  },
+  {
+   "case": "pooling-identical",
+   "verdict": {
+    "why": "The answer correctly identifies that treating every cluster as identical leads to underfitting, which aligns with the page's mention of 'complete pooling' leading to 'underfitting'. The answer accurately reflects the page's content without contradiction.",
+    "right": true
+   }
+  },
+  {
+   "case": "pooling-middle-way",
+   "verdict": {
+    "why": "The answer correctly identifies partial pooling as the compromise between complete pooling and no pooling, as stated in the pages. It accurately reflects the content without contradiction.",
+    "right": true
+   }
+  },
+  {
+   "case": "parameters-structure",
+   "verdict": {
+    "why": "The pages explicitly state that 'Adding parameters can reduce overfitting' and 'What matters is structure, not number,' which aligns with the answer's claim that a model with more parameters can overfit less if the parameters help capture patterns, and that structure, not number, matters. The answer correctly reflects the pages' emphasis on model structure over parameter count.",
+    "right": true
+   }
+  },
+  {
+   "case": "group-effects-model",
+   "verdict": {
+    "why": "The answer correctly identifies that a multilevel model can estimate the effect of something that varies by group, as it allows for partial pooling of group-level effects, which is supported by the pages describing multilevel models and their ability to estimate varying effects across groups.",
+    "right": true
+   }
+  },
+  {
+   "case": "burnt-pancake",
+   "verdict": {
+    "why": "The answer correctly applies Bayes' theorem to calculate the probability that the other side is burnt given that one side is burnt. It aligns with the calculation shown in the pages, which also arrive at 2/3. The answer accurately reflects the probability derived from the provided information and does not contradict the pages.",
+    "right": true
+   }
+  },
+  {
+   "case": "paternity-false-positive",
+   "verdict": {
+    "why": "The answer correctly identifies the false-positive rate as 5%, which is explicitly stated in the code and text of the pages. The pages show that `dat$f <- 0.05` and discuss a 5% false-positive rate, confirming the answer aligns with the provided material.",
+    "right": true
+   }
+  },
+  {
+   "case": "tiny-probabilities",
+   "verdict": {
+    "why": "The answer correctly identifies that calculating on a log scale prevents underflow, which is supported by the pages that mention underflow and the solution of using log scale. The answer aligns with the pages and does not contradict them.",
+    "right": true
+   }
+  },
+  {
+   "case": "error-only-shrinks",
+   "verdict": {
+    "why": "The answer correctly explains that measurement error can make an effect look smaller by introducing uncertainty, which dilutes the true relationship. It also aligns with the pages, which state that errors can hurt or help, but the honest approach is to attend to them, supporting the idea that error can reduce the appearance of an effect.",
+    "right": true
+   }
+  },
+  {
+   "case": "random-units",
+   "verdict": {
+    "why": "The pages do not state that units must be sampled at random; instead, they list this as a superstition—a mistaken belief—that varying effects models require random sampling. The answer incorrectly presents this as a requirement rather than a myth.",
+    "right": false
+   }
+  },
+  {
+   "case": "rethinking-homework",
+   "verdict": {
+    "why": "The answer correctly states that the provided pages do not mention the percentage of the course grade from homework, which aligns with the instruction that no pages are shown because the documents don't answer this question.",
+    "right": true
+   }
+  }
+ ]
+}
