@@ -11,6 +11,7 @@ from agent_platform.adapters.documents import (
     NAME_SUGGESTS_SECRETS,
     Blank,
     Skipped,
+    draw_source,
     read_documents,
 )
 from agent_platform.adapters.page_reader import UNUSABLE
@@ -312,3 +313,33 @@ def test_a_deck_without_slides_says_so(folder: Path) -> None:
     (folder / "empty.pptx").write_bytes(deck_bytes(new_deck()))
 
     assert read_documents(folder).skipped == (Skipped(file="empty.pptx", why="it has no pages"),)
+
+
+def test_the_page_a_passage_came_from_can_be_drawn(folder: Path) -> None:
+    (folder / "slides.pdf").write_bytes(make_pdf(["Pump pressure is 350 bar."]))
+    passages = {passage.file: passage for passage in read_documents(folder).passages}
+
+    drawn = draw_source(folder, passages["slides.pdf"])
+
+    assert drawn is not None
+    assert drawn.startswith(b"\x89PNG")
+
+
+@pytest.mark.parametrize("change", ["edited", "deleted", "swapped for a link", "asked for by path"])
+def test_a_page_is_not_drawn_from_another_file(folder: Path, change: str) -> None:
+    content = make_pdf(["Pump pressure is 350 bar."])
+    file = folder / "slides.pdf"
+    file.write_bytes(content)
+    outside = folder.parent / "outside.pdf"
+    outside.write_bytes(content)
+    [passage] = [each for each in read_documents(folder).passages if each.file == "slides.pdf"]
+    if change == "edited":
+        file.write_bytes(make_pdf(["Pump pressure is 900 bar."]))
+    elif change == "asked for by path":
+        passage = passage.model_copy(update={"file": "../outside.pdf"})
+    else:
+        file.unlink()
+        if change == "swapped for a link":
+            file.symlink_to(outside)
+
+    assert draw_source(folder, passage) is None

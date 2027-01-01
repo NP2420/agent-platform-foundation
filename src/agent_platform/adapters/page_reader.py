@@ -1,4 +1,4 @@
-"""Gets the text of each page of a file, from a process of its own."""
+"""Gets the text of each page of a file, or a picture of one, from a process of its own."""
 
 import signal
 import subprocess
@@ -27,13 +27,10 @@ def _tidy(text: str) -> str:
     return text.replace("\r\n", "\n").replace("\r", "\n").translate(_TIDY)
 
 
-def read_pages(content: bytes, module: str) -> list[tuple[str, str]]:
-    """The heading and the text of each page, in order, from a module that calls worker.serve.
-
-    Raises UnreadablePagesError if the file can't be read.
-    """
+def _run(content: bytes, module: str, *arguments: str) -> bytes:
+    """What a module writes when it's run as a program with this file as its input."""
     # -P, or a file named json.py in the current folder would run in place of the real one.
-    command = [sys.executable, "-P", "-m", module]
+    command = [sys.executable, "-P", "-m", module, *arguments]
     try:
         done = subprocess.run(command, input=content, capture_output=True, timeout=SECONDS)  # noqa: S603
     except subprocess.TimeoutExpired as exc:
@@ -43,11 +40,27 @@ def read_pages(content: bytes, module: str) -> list[tuple[str, str]]:
         raise KeyboardInterrupt
     if done.returncode == LOCKED:
         raise UnreadablePagesError("it's locked with a password")
+    if done.returncode != 0:
+        # Never the worker's own words: they could quote the document.
+        raise UnreadablePagesError(UNUSABLE)
+    return done.stdout
+
+
+def read_pages(content: bytes, module: str) -> list[tuple[str, str]]:
+    """The heading and the text of each page, in order, from a module that calls worker.serve.
+
+    Raises UnreadablePagesError if the file can't be read.
+    """
     try:
-        if done.returncode == 0:
-            pages = _PAGES.validate_json(done.stdout)
-            return [(_tidy(heading), _tidy(text)) for heading, text in pages]
-    except ValidationError:
-        pass
-    # Never the worker's own words: they could quote the document.
-    raise UnreadablePagesError(UNUSABLE)
+        pages = _PAGES.validate_json(_run(content, module))
+    except ValidationError as exc:
+        raise UnreadablePagesError(UNUSABLE) from exc
+    return [(_tidy(heading), _tidy(text)) for heading, text in pages]
+
+
+def draw_page(content: bytes, page: int) -> bytes:
+    """A PNG picture of one page of a PDF, counting from 1.
+
+    Raises UnreadablePagesError if it can't be drawn.
+    """
+    return _run(content, "agent_platform.adapters.pdf_picture", str(page))

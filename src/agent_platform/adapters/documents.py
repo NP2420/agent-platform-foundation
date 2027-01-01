@@ -9,7 +9,7 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from agent_platform.adapters.page_reader import UnreadablePagesError, read_pages
+from agent_platform.adapters.page_reader import UnreadablePagesError, draw_page, read_pages
 from agent_platform.domain.base import DomainModel
 from agent_platform.domain.passages import Passage
 from agent_platform.retrieval.markdown import split_markdown
@@ -127,6 +127,27 @@ def read_documents(folder: Path) -> Documents:
             continue
         skipped.append(Skipped(file=name.as_posix(), why=why))
     return Documents(passages=tuple(passages), skipped=tuple(skipped), blank=tuple(without_text))
+
+
+def draw_source(folder: Path, passage: Passage) -> bytes | None:
+    """A picture of the PDF page a passage came from.
+
+    None if it isn't from a PDF, or if the file has changed, moved, or can't be read.
+    """
+    if passage.page is None or Path(passage.file).suffix.lower() != ".pdf":
+        return None
+    try:
+        opened = os.open(folder, os.O_RDONLY)
+        try:
+            inside = _location(opened)
+        finally:
+            os.close(opened)
+        content = _read(folder / passage.file, inside)
+        if hashlib.sha256(content).hexdigest() != passage.content_hash:
+            return None
+        return draw_page(content, passage.page)
+    except OSError, _NotAllowedError, UnreadablePagesError:
+        return None
 
 
 def _location(opened: int) -> Path:

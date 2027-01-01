@@ -21,11 +21,15 @@ class LockedError(Exception):
     """The file needs a password."""
 
 
-def serve(read: Callable[[bytes], Sequence[tuple[str, str]]]) -> None:
-    """Reads a file from standard input, and writes the heading and text of its pages as JSON."""
+def set_limits() -> None:
     resource.setrlimit(resource.RLIMIT_AS, (MAX_MEMORY, MAX_MEMORY))
     # A crash would otherwise be able to leave the document's text in a file.
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+
+
+def serve(read: Callable[[bytes], Sequence[tuple[str, str]]]) -> None:
+    """Reads a file from standard input, and writes the heading and text of its pages as JSON."""
+    set_limits()
     try:
         pages = read(sys.stdin.buffer.read())
     except LockedError:
