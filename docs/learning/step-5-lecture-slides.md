@@ -1,6 +1,6 @@
 # Step 5: reading lecture slides, and grading the answers fairly
 
-What the fifth [build step](../project/roadmap.md#build-order) made, and what it taught. It follows [step 4](step-4-the-agent-loop.md). Until here the tool read only Markdown, about this repository. Now it reads PDF and PowerPoint, and is measured on 90 questions about ten real lectures.
+What the fifth [build step](../project/roadmap.md#build-order) made, and what it taught. It follows [step 4](step-4-the-agent-loop.md). Until here the tool read only Markdown, about this repository. Now it reads PDF and PowerPoint, and is measured on 90 questions about twelve real lectures.
 
 ## What happens to a slide
 
@@ -8,7 +8,7 @@ What the fifth [build step](../project/roadmap.md#build-order) made, and what it
 2. **Cut into passages.** A page or a slide is one passage. A long page is cut into several, all with the same page number.
 3. **Search, answer, and check quotes,** exactly as before.
 
-Nothing is saved between questions. The files are read again each time, about 2 seconds for ten lectures. Saved text, a database, and a search index can each come later, when something is too slow without them.
+Nothing is saved between questions. The files are read again each time, a few seconds for twelve lectures. Saved text, a database, and a search index can each come later, when something is too slow without them.
 
 ## Did it work?
 

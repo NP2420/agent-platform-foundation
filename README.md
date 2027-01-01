@@ -33,11 +33,11 @@ Every run is saved: what the model was given, what it said, the exact model and 
 
 ## How good is it?
 
-With a 4-billion-parameter model on a laptop, it passes **65 of 90** questions about ten public lectures, and **36 of 52** about this repository's docs ([lectures](docs/research/research-log.md#2026-12-30-step-5s-measurements-on-lecture-slides), [docs](evals/results/20261229T042646Z_repo-docs_qwen3-4b-q4_K_M.md)).
+With a 4-billion-parameter model on a laptop, it passes **66 of 90** questions about twelve public lectures, and **39 of 52** about this repository's docs ([lectures](docs/research/research-log.md#2026-12-30-step-5s-measurements-on-lecture-slides), [docs](evals/results/20261230T104120Z_repo-docs_qwen3-4b-q4_K_M_new-prompt.md)).
 
-By an AI's reading of all 90 lecture answers, 77 are good and 13 bad. The author checked only the 5 where a second AI disagreed. **11 of the bad ones came with no warning,** and that is the number that matters most. AI wrote and checked those questions too, so a mistake they share stays hidden.
+By an AI's reading of all 90 lecture answers, just before the last change to the prompt, 77 were good and 13 bad. The author checked only the 5 where a second AI disagreed. **11 of the bad ones came with no warning,** and that is the number that matters most. AI wrote and checked those questions too, so a mistake they share stays hidden.
 
-- **Its weakest spot is a question that assumes something false.** It passes 4 of 13 about the docs, and 3 of 9 about the lectures.
+- **Its weakest spot is a question that assumes something false.** It passes 7 of 13 about the docs, and 4 of 9 about the lectures.
 - **Real quotes don't make an answer right.** The check proves the words are in the document, not that they support the answer.
 - **A document can mislead it.** Of four documents with planted instructions, two have fooled it at least once ([first](docs/research/research-log.md#2026-12-28-the-agent-loop-against-the-pipeline), [second](docs/research/research-log.md#2026-12-28-a-third-choice-on-the-answer-form)). The tool can only read files, which limits the damage.
 - **The questions were written for the test.** Nobody has relied on it for real work yet.
