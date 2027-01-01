@@ -32,7 +32,7 @@ _LIMITS = {
     FailureReason.DEADLINE_EXCEEDED: "It took longer than the time limit.",
     FailureReason.BUDGET_EXHAUSTED: "It used up its budget.",
 }
-_SETTINGS = {"num_ctx": "context", "num_predict": "answer limit"}
+_SETTINGS = {"num_ctx": "context", "num_predict": "answer limit", "max_tokens": "answer limit"}
 _DIRECTION_MARKS = frozenset("\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
 
 
@@ -168,7 +168,7 @@ def _print_made_with(events: Sequence[Event]) -> None:
     if details is None:
         model, version, settings = asked.model, "not recorded", "not recorded"
     else:
-        model = f"{asked.model} ({details.digest[:12]})"
+        model = f"{asked.model} ({details.digest[:12]})" if details.digest else asked.model
         version = details.server_version
         settings = ", ".join(f"{_SETTINGS.get(s.name, s.name)} {s.value}" for s in details.settings)
     for name, value in (
@@ -177,7 +177,9 @@ def _print_made_with(events: Sequence[Event]) -> None:
         ("settings", settings),
         ("instructions", asked.prompt_version),
     ):
-        _indented(one_line(value), by=16, first=f"  {name}")
+        # A hosted model doesn't run on Ollama.
+        if value is not None:
+            _indented(one_line(value), by=16, first=f"  {name}")
 
 
 def _print_times(events: Sequence[Event]) -> None:

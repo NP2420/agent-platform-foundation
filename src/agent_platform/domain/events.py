@@ -38,9 +38,10 @@ class Setting(DomainModel):
 class ModelDetails(DomainModel):
     """What a model's name leaves out, and what can change its answers."""
 
-    # Of the model's whole package, so it can change even when the weights didn't.
-    digest: Annotated[str, Field(min_length=1, max_length=200)]
-    server_version: Annotated[str, Field(min_length=1, max_length=100)]
+    # Of the model's whole package, so it can change even when the weights didn't. A hosted
+    # service tells neither its digest nor its version.
+    digest: Annotated[str, Field(min_length=1, max_length=200)] | None = None
+    server_version: Annotated[str, Field(min_length=1, max_length=100)] | None = None
     settings: Annotated[tuple[Setting, ...], Field(max_length=20)]
 
 
@@ -81,7 +82,7 @@ class ModelRequested(EventBase):
     """Saved before the call, so a crash during it still leaves a trace."""
 
     type: Literal[EventType.MODEL_REQUESTED] = EventType.MODEL_REQUESTED
-    schema_version: Annotated[int, Field(ge=1, le=2)] = 2
+    schema_version: Annotated[int, Field(ge=1, le=3)] = 3
     attempt_id: AttemptIdField
     model: ModelName
     prompt_version: Annotated[str, Field(min_length=1, max_length=64)]

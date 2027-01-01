@@ -37,7 +37,7 @@ class Judgement(DomainModel):
     run_digest: str
     started: datetime
     model: str
-    model_digest: str
+    model_digest: str | None
     server_version: str | None
     options: dict[str, int]
     prompt_version: str
