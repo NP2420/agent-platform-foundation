@@ -13,14 +13,19 @@ _FENCE = re.compile(r"\s*(`{3,}(?=[^`]*$)|~{3,})(.*)")
 # These two leave spaces at the end for rstrip. A pattern that also trims them tries every way to
 # split a long run of spaces, and a few thousand can take minutes.
 _HEADING = re.compile(r"#{1,6}\s+(.*)")
-_STATUS = re.compile(r"^(?:- )?\*\*Status:\*\*\s*(\S.*)", re.MULTILINE)
+# On the same line, or wrapped onto the next one, unless that starts something else, such as a list
+# or a bold label.
+_STATUS = re.compile(
+    r"^(?:- )?\*\*Status:\*\*[^\S\n]*(?:\n[^\S\n]*(?![-+*#>|]))?(\S.*)", re.MULTILINE
+)
 
 
 def split_markdown(file: str, source: str, content_hash: str | None = None) -> list[Passage]:
-    status = _STATUS.search(source)
     # Each heading, with the lines under it.
     heading, lines, fence = Path(file).stem, list[str](), ""
     sections = [(heading, lines)]
+    # The lines, with code blocks blanked out: a status in one is only an example.
+    outside: list[str] = []
 
     for line in source.splitlines():
         # A "#" inside a code block is a comment, not a heading.
@@ -31,6 +36,7 @@ def split_markdown(file: str, source: str, content_hash: str | None = None) -> l
             # Only a bare marker of the same kind, at least as long, closes a block.
             elif marker.group(1).startswith(fence) and not marker.group(2).strip():
                 fence = ""
+        outside.append("" if fence else line)
 
         if found:
             # A heading may end in "#" marks that aren't part of its name.
@@ -40,6 +46,7 @@ def split_markdown(file: str, source: str, content_hash: str | None = None) -> l
         else:
             lines.append(line)
 
+    status = _STATUS.search("\n".join(outside))
     return [
         Passage(
             file=file,
