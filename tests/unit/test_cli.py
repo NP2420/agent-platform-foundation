@@ -12,11 +12,12 @@ from pdfs import make_pdf
 from slides import add_slide, deck_bytes, new_deck
 from typer.testing import CliRunner, Result
 
-from agent_platform import cli
+from agent_platform import asking, cli
 from agent_platform.adapters import documents
 from agent_platform.application.ports import ModelError, ModelReply, ModelUsage
 from agent_platform.application.recording import record_run
-from agent_platform.cli import MAX_QUESTION, RUNS, app
+from agent_platform.asking import MAX_QUESTION
+from agent_platform.cli import RUNS, app
 from agent_platform.domain.answers import Draft
 from agent_platform.domain.events import ModelDetails, Setting
 from agent_platform.domain.evidence import Quote
@@ -473,7 +474,7 @@ def test_a_question_that_takes_too_long_is_stopped(
         raise AssertionError("the time limit didn't stop it")
 
     monkeypatch.setattr(OllamaModel, "draft", never)
-    monkeypatch.setattr(cli, "record_run", partial(record_run, seconds=0.01))
+    monkeypatch.setattr(asking, "record_run", partial(record_run, seconds=0.01))
     asked = CliRunner().invoke(app, ["ask", "pump pressure?", "--docs", str(docs)])
     shown = show()
 
