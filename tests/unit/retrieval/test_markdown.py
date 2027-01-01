@@ -86,9 +86,13 @@ def test_a_very_long_heading_or_status_is_cut_short() -> None:
     assert passage.status == "s" * 1_024
 
 
-@pytest.mark.parametrize("start", ["# Limits", "**Status:** Accepted"], ids=["heading", "status"])
-def test_a_long_run_of_spaces_cannot_freeze_the_search(start: str) -> None:
-    source = f"{start}{' ' * 100_000}end\nText.\n"
+@pytest.mark.parametrize(
+    ("start", "end"),
+    [("# Limits", "end"), ("**Status:** Accepted", "end"), ("**Status:**", "\n")],
+    ids=["heading", "status", "blank status"],
+)
+def test_a_long_run_of_spaces_cannot_freeze_the_search(start: str, end: str) -> None:
+    source = f"{start}{' ' * 100_000}{end}\nText.\n"
     started = time.perf_counter()
     split_markdown("guide.md", source)
 
@@ -104,8 +108,44 @@ def test_marks_that_close_a_heading_are_left_out(line: str, heading: str) -> Non
     assert [p.heading for p in split_markdown("guide.md", f"{line}\nText.\n")] == [heading]
 
 
-def test_a_blank_status_is_no_status() -> None:
-    assert [p.status for p in split_markdown("guide.md", "Text.\n**Status:** \n")] == [None]
+@pytest.mark.parametrize(
+    "after",
+    [
+        "",
+        "\n",
+        "\n\nThe next paragraph.\n",
+        "\n```\nCode\n```\nText.\n",
+        "\n- **Date:** 2026-12-01\n",
+        "\n## Decision\nUse it.\n",
+    ],
+)
+def test_a_blank_status_is_no_status(after: str) -> None:
+    passages = split_markdown("guide.md", f"Text.\n**Status:** {after}")
+
+    assert [p.status for p in passages] == [None] * len(passages)
+
+
+@pytest.mark.parametrize("source", ["**Status:**\nReplaced\n", "- **Status:**\n  Replaced\n"])
+def test_a_status_can_wrap_onto_the_next_line(source: str) -> None:
+    assert split_markdown("guide.md", source)[0].status == "Replaced"
+
+
+def test_a_status_in_the_middle_of_a_sentence_is_not_one() -> None:
+    assert split_markdown("guide.md", "Write **Status:** Open here.\n")[0].status is None
+
+
+def test_a_status_in_a_code_block_is_an_example() -> None:
+    source = "Start with this:\n```markdown\n**Status:** Superseded\n```\n"
+
+    assert split_markdown("guide.md", source)[0].status is None
+    [passage] = split_markdown("guide.md", f"{source}**Status:** Accepted\n")
+    assert passage.status == "Accepted"
+
+
+def test_the_first_status_is_the_documents() -> None:
+    [passage] = split_markdown("guide.md", "**Status:** Accepted\n**Status:** Open\n")
+
+    assert passage.status == "Accepted"
 
 
 def test_spaces_after_a_status_are_left_out() -> None:
