@@ -25,7 +25,8 @@ class Run(DomainModel):
 
     started: datetime
     model: str
-    model_digest: str
+    # None from a hosted service, which doesn't tell.
+    model_digest: str | None = None
     # Not saved before 2026-12-29.
     server_version: str | None = None
     options: dict[str, int]
@@ -116,7 +117,7 @@ def report(run: Run) -> str:
         "## Settings",
         "",
         f"- Started: {run.started:%Y-%m-%d %H:%M} UTC",
-        f"- Model digest: {run.model_digest[:12]}",
+        f"- Model digest: {(run.model_digest or 'not recorded')[:12]}",
         f"- Ollama: {run.server_version or 'not recorded'}",
         f"- Options: {', '.join(f'{name} {value}' for name, value in run.options.items())}",
         f"- Prompt: {run.prompt_version}",

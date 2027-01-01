@@ -531,6 +531,24 @@ def test_a_run_from_before_the_details_were_saved_still_opens(
     ) in shown.stdout
 
 
+def test_a_model_that_is_not_on_this_computer_shows_no_ollama_version(
+    monkeypatch: pytest.MonkeyPatch, docs: Path
+) -> None:
+    async def details(self: OllamaModel) -> ModelDetails:
+        return ModelDetails(settings=(Setting(name="max_tokens", value=1000),))
+
+    monkeypatch.setattr(OllamaModel, "details", details)
+    ask(monkeypatch, docs, FINE)
+
+    assert (
+        "\nMADE WITH\n"
+        "  model         qwen3:4b-q4_K_M\n"
+        "  settings      answer limit 1000\n"
+        f"  instructions  {PROMPT_VERSION}\n"
+    ) in show().stdout
+    assert '"schema_version":3' in the_file("events.jsonl").read_text(encoding="utf-8")
+
+
 def test_an_answer_without_quotes_has_no_empty_section(
     monkeypatch: pytest.MonkeyPatch, docs: Path
 ) -> None:
