@@ -1,11 +1,18 @@
+import io
 import time
 from pathlib import Path
 
 import pytest
 from pdfs import make_pdf
+from PIL import Image
 
 from agent_platform.adapters import page_reader
-from agent_platform.adapters.page_reader import UNUSABLE, UnreadablePagesError, read_pages
+from agent_platform.adapters.page_reader import (
+    UNUSABLE,
+    UnreadablePagesError,
+    draw_page,
+    read_pages,
+)
 
 PDF = "agent_platform.adapters.pdf"
 SERVE = "from agent_platform.adapters.worker import serve\n"
@@ -121,3 +128,21 @@ def test_line_ends_and_split_words_are_tidied_in_headings_and_text(worker: Path)
     worker.write_text(SERVE + "serve(lambda content: [('Self\\ufffeattention\\r', 'a\\r\\nb')])")
 
     assert read_pages(b"", "misbehaving") == [("Self-attention\n", "a\nb")]
+
+
+def test_a_page_of_a_pdf_is_drawn_at_one_size() -> None:
+    content = make_pdf(["", "Pump pressure is 350 bar."])
+
+    pages = [Image.open(io.BytesIO(draw_page(content, page))) for page in (1, 2)]
+
+    # The longest side is fixed, because a page can claim to be any size.
+    assert [page.size for page in pages] == [(1237, 1600)] * 2
+    blank, written = (page.convert("L").getextrema() for page in pages)
+    assert blank == (255, 255)
+    assert written != blank
+
+
+@pytest.mark.parametrize(("content", "page"), [(make_pdf(["x"]), 2), (b"not a PDF", 1)])
+def test_a_page_that_cannot_be_drawn_says_so(content: bytes, page: int) -> None:
+    with pytest.raises(UnreadablePagesError):
+        draw_page(content, page)
