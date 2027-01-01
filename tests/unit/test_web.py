@@ -154,8 +154,10 @@ def test_the_page_loads_only_files_that_the_server_has() -> None:
 
 
 def test_text_is_never_added_to_the_page_as_html() -> None:
-    script = get("/page.js").text
+    script, page = get("/page.js").text, get("/").text.lower()
 
     assert not re.search(r"innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(", script)
     # The browser refuses code or styles inside the page itself, so any there would do nothing.
-    assert not re.search(r"<script>|<style|style=|\son\w+=", get("/").text)
+    assert "<script>" not in page
+    assert "<style" not in page
+    assert not re.search(r"\s(style|on\w+)\s*=", page)
