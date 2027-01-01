@@ -29,7 +29,7 @@ Polyglot does not mean microservices. Another language becomes a separate compon
 
 ## Persistence
 
-**Accepted:** PostgreSQL 18, from M2.1. Until then, runs are local files and the search index is one SQLite file ([ADR 0025](../adr/0025-lecture-slides-and-search-without-a-database.md)). Driver: psycopg 3, sync and async; M2.1's workload benchmark compares it with asyncpg. **Proposed:** SQLAlchemy 2.x and Alembic.
+**Accepted:** PostgreSQL 18, from M2.1. Until then, runs are local files, and the search index is rebuilt in memory. The SQLite file planned for embeddings wasn't needed, because keyword search stayed ([ADR 0025](../adr/0025-lecture-slides-and-search-without-a-database.md)). Driver: psycopg 3, sync and async; M2.1's workload benchmark compares it with asyncpg. **Proposed:** SQLAlchemy 2.x and Alembic.
 
 **Retrieval:** pypdfium2 for PDF text and python-pptx for PowerPoint; embedding candidates nomic-embed-text and Qwen3-Embedding-0.6B; reranker candidates bge-reranker-v2-m3 and Qwen3-Reranker-0.6B. All registered with licences and digests.
 

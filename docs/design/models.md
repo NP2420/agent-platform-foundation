@@ -1,6 +1,6 @@
 # Models: Gateway, Profiles, and Evaluation
 
-**Status:** The provider abstraction and configurable profiles are accepted; one profile (`primary`) for now. Both tool-call methods, no automatic fallback, the licence registry, and pinned digests are accepted (2026-11-27). Model IDs, profile assignments, and routing policy stay open until benchmarked.
+**Status:** The provider abstraction and configurable profiles are accepted; one profile (`primary`) for now. Both tool-call methods, no automatic fallback, the licence registry, and pinned digests are accepted (2026-11-27). Routing policy stays open until benchmarked. Built so far: one adapter for Ollama, with `qwen3:4b-q4_K_M` as the default model. Profiles, the registry, the digest check, retries, and tool calls aren't built; each run records the digest it used.
 
 ## Goals
 
@@ -28,11 +28,11 @@ A profile is a named role mapped to a provider and model in configuration. Miles
 profiles:
   primary:
     provider: ollama
-    model: nemotron-3-nano:4b
-    num_ctx: 16384
+    model: qwen3:4b-q4_K_M
+    num_ctx: 8192
 providers:
   ollama:    { base_url: ${OLLAMA_BASE_URL} }
-  anthropic: { api_key: ${ANTHROPIC_API_KEY}, monthly_limit_usd: 10 }
+  hosted:    { base_url: ${HOSTED_BASE_URL}, api_key: ${HOSTED_API_KEY} }
 ```
 
 More profiles (for example `fast`, `summarizer`, `evaluator`) are added only when a measured need appears: a task category that one model handles too slowly, too expensively, or too poorly. Automatic routing between profiles comes later still.
@@ -45,12 +45,12 @@ Profiles reference a model by tag **and** digest. At startup, and before an eval
 
 ## Tool-call methods
 
-Two ways to get tool calls out of a model, both implemented in M1.4 behind the same adapter contract:
+Two ways to get tool calls out of a model, behind the same adapter contract. Neither is built, because milestone 1's model never calls a tool:
 
 - **Native tool calling:** tool definitions go in the provider's tool field, and calls come back in its structured tool-call format.
 - **Schema-constrained JSON:** the model is asked for one JSON object matching a schema that covers every allowed action (tool calls, `ask_user`, final answer), with the server's structured-output constraint where the provider supports one.
 
-Each profile names its method. Small local models differ in which method they handle reliably, so the choice is made per model by the M1.7–M1.9 eval, never assumed. Either way, the result is an untrusted proposal that is validated before policy sees it.
+Each profile names its method. Small local models differ in which method they handle reliably, so the choice is made per model by an eval, never assumed. In a [trial](../research/research-log.md#2026-12-28-can-the-local-model-search-again), the default model almost never searched again with native calls. Either way, the result is an untrusted proposal that is validated before policy sees it.
 
 ## Request and response
 
@@ -82,15 +82,15 @@ Windows-hosted Ollama, reached from WSL at `http://127.0.0.1:11434` over mirrore
 
 Capabilities to verify against each exact model tag and Ollama version: text generation and streaming, tool calls including malformed arguments, how parallel tool calls are represented, JSON-schema output, resource use and latency, and behaviour on timeout and server restart.
 
-**Current candidates.** Numbers and caveats are in the [benchmark record](../research/2026-11-25-ollama-model-benchmarks.md).
+**Models screened first.** Numbers and caveats are in the [benchmark record](../research/2026-11-25-ollama-model-benchmarks.md).
 
-| Model | Role under evaluation |
+| Model | Role |
 |---|---|
-| `qwen3:4b-q4_K_M` | Candidate. Fully on GPU only up to 8K context on this card. |
-| `nemotron-3-nano:4b` | Candidate. Fully on GPU through 32K context. |
-| `qwen3:8b` | Quality reference. Partly offloads to CPU on this GPU. |
+| `qwen3:4b-q4_K_M` | The default. Fully on GPU only up to 8K context on this card, which is what it's given. |
+| `nemotron-3-nano:4b` | Not adopted. It passed [13 of 40](../../evals/results/20261226T052054Z_repo-docs_nemotron-3-nano-4b.md) questions about this repository, against [27](../../evals/results/20261226T051815Z_repo-docs_qwen3-4b-q4_K_M.md) for Qwen3 4B on the same day. Fully on GPU through 32K context. |
+| `qwen3:8b` | Tried as the answering model, and [not adopted](../research/research-log.md#2026-12-28-a-bigger-local-model). It judges saved answers. Partly offloads to CPU on this GPU. |
 
-No profile is assigned yet. Resource fit now favours Nemotron at agent-realistic context lengths; output quality is untested, so that is not a selection.
+What the default must keep up is in the [service objectives](service-objectives.md).
 
 ## Evaluation plan
 
