@@ -47,7 +47,7 @@ class RunFiles:
 
     def save_content(self, content: RunContent) -> None:
         path = _content_file(self._folder, content.run_id)
-        self._write(path, content.model_dump_json(indent=2) + "\n", _replace)
+        self._write(path, content.model_dump_json(indent=2) + "\n", replace_file)
 
     def _write(self, path: Path, text: str, write: Callable[[Path, str], None]) -> None:
         # After one failure, later events would leave a gap in the history.
@@ -65,7 +65,7 @@ class RunFiles:
         self._folder.mkdir(mode=0o700, parents=True, exist_ok=True)
         ignore = self._folder / ".gitignore"
         if not ignore.exists():
-            _replace(ignore, "*\n")
+            replace_file(ignore, "*\n")
 
 
 def _append(path: Path, text: str) -> None:
@@ -73,7 +73,7 @@ def _append(path: Path, text: str) -> None:
         file.write(text)
 
 
-def _replace(path: Path, text: str) -> None:
+def replace_file(path: Path, text: str) -> None:
     """Swaps in a finished file. A full disk, or killing the program, can't damage the old one."""
     unfinished = path.with_name(f"{path.name}.tmp")
     try:

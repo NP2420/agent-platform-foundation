@@ -93,18 +93,17 @@ def _files(folder: Path) -> Iterator[Path]:
             yield path
 
 
-def read_documents(folder: Path) -> Documents:
-    """Every passage in the folder, and the files that couldn't be used."""
+def read_documents(folder: Path, inside: Path | None = None) -> Documents:
+    """Every passage in the folder, and the files that couldn't be used.
+
+    Only files that really are in `inside` are read: the folder itself, unless it was checked
+    earlier. A link that has replaced it since then leads somewhere else.
+    """
     try:
-        opened = os.open(folder, os.O_RDONLY)
+        inside = inside or real_folder(folder)
     except OSError:
         # It's gone, or its files can't be listed.
         return Documents(passages=(), skipped=())
-    try:
-        # Not folder.resolve(): a Windows drive could spell the same folder in another case.
-        inside = _location(opened)
-    finally:
-        os.close(opened)
     passages: list[Passage] = []
     skipped: list[Skipped] = []
     without_text: list[Blank] = []
@@ -137,17 +136,33 @@ def draw_source(folder: Path, passage: Passage) -> bytes | None:
     if passage.page is None or Path(passage.file).suffix.lower() != ".pdf":
         return None
     try:
-        opened = os.open(folder, os.O_RDONLY)
-        try:
-            inside = _location(opened)
-        finally:
-            os.close(opened)
-        content = _read(folder / passage.file, inside)
+        content = _read(folder / passage.file, real_folder(folder))
         if hashlib.sha256(content).hexdigest() != passage.content_hash:
             return None
         return draw_page(content, passage.page)
     except OSError, _NotAllowedError, UnreadablePagesError:
         return None
+
+
+def passed_over(path: Path) -> bool:
+    """Whether a folder at this path inside the chosen folder is never read."""
+    hidden = any(part.startswith(".") for part in path.parts)
+    return hidden or (path != Path() and _suggests_secrets(path))
+
+
+def document_names(folder: Path) -> list[str]:
+    """The documents that would be read, without opening them."""
+    return [path.relative_to(folder).as_posix() for path in _files(folder)]
+
+
+def real_folder(folder: Path) -> Path:
+    """Where a folder really is. Raises OSError if it can't be opened."""
+    opened = os.open(folder, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        # Not folder.resolve(): a Windows drive could spell the same folder in another case.
+        return _location(opened)
+    finally:
+        os.close(opened)
 
 
 def _location(opened: int) -> Path:

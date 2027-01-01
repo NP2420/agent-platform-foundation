@@ -62,6 +62,18 @@ def test_a_folder_that_links_out_is_not_searched(folder: Path) -> None:
     assert texts(folder) == ["The limit is 350 bar."]
 
 
+def test_a_folder_replaced_by_a_link_after_it_was_checked_is_not_read(folder: Path) -> None:
+    checked = folder.resolve()
+    private = folder.with_name("moved")
+    folder.rename(private)
+    folder.symlink_to(private)
+
+    assert read_documents(folder).passages
+    found = read_documents(folder, inside=checked)
+    assert found.passages == ()
+    assert "links to a file outside the folder" in found.skipped[0].why
+
+
 def test_a_link_that_stays_inside_is_read(folder: Path) -> None:
     (folder / "again.md").symlink_to("pump.md")
 
