@@ -1,0 +1,139 @@
+import asyncio
+import json
+from collections.abc import Awaitable, Callable
+
+import httpx
+import pytest
+from fakes import SequentialIds
+
+from agent_platform.application.ports import ModelError
+from agent_platform.asking import MAX_QUESTION
+from agent_platform.domain.answers import Answer, AnswerStatus
+from agent_platform.domain.ids import RunId
+from agent_platform.web.app import Reply, create_app
+
+HOME = "http://localhost:8000"
+ANSWER = Answer(status=AnswerStatus.ANSWERED, text="350 bar.", quotes=(), passages=())
+REPLY = Reply(run_id=RunId(SequentialIds().new_id()), answer=ANSWER)
+
+
+async def fine(question: str) -> Reply:
+    return REPLY
+
+
+async def never(question: str) -> Reply:
+    raise AssertionError("this question should have been refused")
+
+
+def ask(
+    answer: Callable[[str], Awaitable[Reply]],
+    question: object = "What is the limit?",
+    base: str = HOME,
+    origin: str | None = HOME,
+) -> httpx.Response:
+    async def run() -> httpx.Response:
+        transport = httpx.ASGITransport(create_app(answer), raise_app_exceptions=False)
+        async with httpx.AsyncClient(transport=transport, base_url=base) as client:
+            headers = {"content-type": "application/json"}
+            if origin is not None:
+                headers["origin"] = origin
+            # Not json=, which can't send half of a character pair.
+            sent = json.dumps({"question": question})
+            return await client.post("/ask", content=sent, headers=headers)
+
+    return asyncio.run(run())
+
+
+@pytest.mark.parametrize("home", [HOME, "http://127.0.0.1:9000"])
+def test_a_question_gets_the_answer_and_its_run(home: str) -> None:
+    reply = ask(fine, base=home, origin=home)
+
+    assert reply.status_code == 200
+    assert Reply.model_validate_json(reply.content) == REPLY
+
+
+@pytest.mark.parametrize(
+    "origin",
+    ["https://evil.example", "http://localhost:3000", "https://localhost:8000", "null", None],
+)
+def test_a_question_from_another_site_is_refused(origin: str | None) -> None:
+    assert ask(never, origin=origin).status_code == 403
+
+
+@pytest.mark.parametrize("name", ["evil.example", "localhost.evil.example", "192.168.1.5"])
+def test_a_site_that_borrows_this_address_is_refused(name: str) -> None:
+    """The site's own name is all that gives away DNS rebinding. Its origin matches."""
+    base = f"http://{name}:8000"
+
+    assert ask(never, base=base, origin=base).status_code == 400
+
+
+@pytest.mark.parametrize("question", ["", "  ", "x" * (MAX_QUESTION + 1), "\ud800", 5, None])
+def test_what_cannot_be_asked_is_refused_with_a_reason(question: object) -> None:
+    reply = ask(never, question)
+
+    assert reply.status_code == 422
+    assert reply.json()["error"]
+
+
+def test_a_failure_is_explained() -> None:
+    async def fail(question: str) -> Reply:
+        raise ModelError("Can't reach Ollama")
+
+    reply = ask(fail)
+
+    assert (reply.status_code, reply.json()) == (502, {"error": "Can't reach Ollama"})
+
+
+def test_an_unexpected_error_says_nothing_of_the_documents() -> None:
+    async def crash(question: str) -> Reply:
+        raise RuntimeError("The limit is 350 bar.")
+
+    reply = ask(crash)
+
+    assert reply.status_code == 500
+    assert "350" not in reply.json()["error"]
+    assert reply.headers["cache-control"] == "no-store"
+
+
+def test_every_reply_tells_the_browser_to_run_and_keep_nothing() -> None:
+    for reply in (ask(fine), ask(never, origin=None), ask(never, "")):
+        assert reply.headers["content-security-policy"].startswith("default-src 'none'")
+        assert "unsafe" not in reply.headers["content-security-policy"]
+        assert reply.headers["cache-control"] == "no-store"
+
+
+def test_one_question_is_answered_at_a_time() -> None:
+    async def run() -> tuple[int, int, int]:
+        started, finish = asyncio.Event(), asyncio.Event()
+
+        async def slow(question: str) -> Reply:
+            started.set()
+            await finish.wait()
+            return REPLY
+
+        transport = httpx.ASGITransport(create_app(slow))
+        async with httpx.AsyncClient(transport=transport, base_url=HOME) as client:
+
+            async def post() -> int:
+                sent = {"question": "What is the limit?"}
+                reply = await client.post("/ask", json=sent, headers={"origin": HOME})
+                return reply.status_code
+
+            first = asyncio.create_task(post())
+            await started.wait()
+            second = await post()
+            finish.set()
+            return await first, second, await post()
+
+    assert asyncio.run(run()) == (200, 409, 200)
+
+
+@pytest.mark.parametrize("path", ["/docs", "/redoc", "/openapi.json"])
+def test_the_framework_adds_no_pages_of_its_own(path: str) -> None:
+    async def run() -> int:
+        transport = httpx.ASGITransport(create_app(never))
+        async with httpx.AsyncClient(transport=transport, base_url=HOME) as client:
+            return (await client.get(path)).status_code
+
+    assert asyncio.run(run()) == 404
