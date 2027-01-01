@@ -7,12 +7,14 @@ license = "Apache-2.0"
 license-files = ["LICENSE"]
 requires-python = ">=3.15,<3.16"
 dependencies = [
+    "fastapi>=0.160,<1",
     "httpx>=0.29,<1",
     "pillow>=13,<14",
     "pydantic>=2.14,<3",
     "pypdfium2>=5.16,<6",
     "python-pptx>=1.0.2,<2",
     "typer>=0.29,<1",
+    "uvicorn>=0.50,<1",
 ]
 
 [project.scripts]
