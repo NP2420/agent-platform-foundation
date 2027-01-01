@@ -1,5 +1,6 @@
 import asyncio
 import json
+import re
 from collections.abc import Awaitable, Callable
 
 import httpx
@@ -129,11 +130,32 @@ def test_one_question_is_answered_at_a_time() -> None:
     assert asyncio.run(run()) == (200, 409, 200)
 
 
-@pytest.mark.parametrize("path", ["/docs", "/redoc", "/openapi.json"])
-def test_the_framework_adds_no_pages_of_its_own(path: str) -> None:
-    async def run() -> int:
+def get(path: str) -> httpx.Response:
+    async def run() -> httpx.Response:
         transport = httpx.ASGITransport(create_app(never))
         async with httpx.AsyncClient(transport=transport, base_url=HOME) as client:
-            return (await client.get(path)).status_code
+            return await client.get(path)
 
-    assert asyncio.run(run()) == 404
+    return asyncio.run(run())
+
+
+@pytest.mark.parametrize("path", ["/docs", "/redoc", "/openapi.json"])
+def test_the_framework_adds_no_pages_of_its_own(path: str) -> None:
+    assert get(path).status_code == 404
+
+
+def test_the_page_loads_only_files_that_the_server_has() -> None:
+    page = get("/")
+    asked_for = re.findall(r'(?:src|href)="([^"]*)"', page.text)
+
+    assert page.headers["content-type"].startswith("text/html")
+    assert asked_for == ["/page.css", "/page.js"]
+    assert [get(path).status_code for path in asked_for] == [200, 200]
+
+
+def test_text_is_never_added_to_the_page_as_html() -> None:
+    script = get("/page.js").text
+
+    assert not re.search(r"innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(", script)
+    # The browser refuses code or styles inside the page itself, so any there would do nothing.
+    assert not re.search(r"<script>|<style|style=|\son\w+=", get("/").text)

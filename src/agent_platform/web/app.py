@@ -8,10 +8,11 @@ Any website open in the browser can send requests here, so two things are checke
 
 import asyncio
 from collections.abc import Awaitable, Callable
+from pathlib import Path
 
 from fastapi import FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from starlette.middleware.base import RequestResponseEndpoint
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
@@ -21,6 +22,7 @@ from agent_platform.domain.answers import Answer
 from agent_platform.domain.base import DomainModel
 from agent_platform.domain.ids import RunId
 
+_FILES = {"/": "page.html", "/page.css": "page.css", "/page.js": "page.js"}
 HOSTS = ("127.0.0.1", "localhost")
 _HEADERS = {
     # Nothing in an answer or a document can load or run anything, even if it's shown wrongly.
@@ -81,6 +83,12 @@ def create_app(answer: Callable[[str], Awaitable[Reply]]) -> FastAPI:
     @app.exception_handler(RequestValidationError)
     async def unreadable(request: Request, exc: RequestValidationError) -> Response:
         return _error(422, "that isn't a question this page can send")
+
+    @app.get("/")
+    @app.get("/page.css")
+    @app.get("/page.js")
+    def page(request: Request) -> Response:
+        return FileResponse(Path(__file__).with_name(_FILES[request.url.path]))
 
     @app.post("/ask")
     async def ask(sent: Question) -> Response:
