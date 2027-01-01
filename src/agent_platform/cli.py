@@ -1,40 +1,44 @@
 """The `agent` command: reads arguments, runs the pipeline, prints the result."""
 
 import asyncio
-import unicodedata
 from pathlib import Path
 from typing import Annotated
 
+import httpx
 import typer
 from pydantic import TypeAdapter, ValidationError
 
 from agent_platform.adapters.documents import Blank, read_documents
 from agent_platform.adapters.run_files import (
-    NoRunFiles,
-    RunFiles,
     UnreadableRunError,
     delete_old_content,
     newest_run,
     read_content,
     read_events,
 )
-from agent_platform.adapters.system import SystemClock, Uuid7Factory
+from agent_platform.adapters.system import SystemClock
 from agent_platform.application.ports import NothingToSearchError, RunError
-from agent_platform.application.recording import RecordedModel, RunLog, record_run
+from agent_platform.asking import Asking, question_problem
 from agent_platform.display import fail, one_line, print_answer, print_run, warn
-from agent_platform.domain.answers import Answer
 from agent_platform.domain.events import BrokenHistoryError, ModelName, replay
 from agent_platform.domain.ids import InvalidIdError, parse_run_id
 from agent_platform.domain.runs import IllegalTransitionError
-from agent_platform.models.ollama import DEFAULT_ADDRESS, OllamaModel, connect, ollama_address
-from agent_platform.models.prompt import PROMPT_VERSION
+from agent_platform.models.ollama import DEFAULT_ADDRESS, ollama_address
 from agent_platform.retrieval.ranking import KeywordSearch
 
 app = typer.Typer(no_args_is_help=True)
 
-# Search and the prompt are sized for a question, not a pasted document.
-MAX_QUESTION = 2_000
 RUNS = Path(".data/runs")
+
+
+_Docs = Annotated[
+    Path,
+    typer.Option(
+        exists=True, file_okay=False, help="Folder of Markdown, PDF, and PowerPoint files."
+    ),
+]
+_Model = Annotated[str, typer.Option(envvar="AGENT_MODEL")]
+_OllamaUrl = Annotated[str, typer.Option(envvar="OLLAMA_BASE_URL")]
 
 
 @app.callback()
@@ -65,6 +69,20 @@ def _load(folder: Path) -> KeywordSearch:
     return KeywordSearch(documents.passages)
 
 
+def _checked_address(model: str, ollama_url: str) -> httpx.URL:
+    """Ollama's address, once both options are known to be usable."""
+    try:
+        TypeAdapter(ModelName).validate_python(model)
+    except ValidationError as exc:
+        why = "a model's name can't be empty, very long, or unreadable"
+        raise typer.BadParameter(why, param_hint="--model or AGENT_MODEL") from exc
+    try:
+        return ollama_address(ollama_url)
+    except ValueError as exc:
+        hint = "--ollama-url or OLLAMA_BASE_URL"
+        raise typer.BadParameter(str(exc), param_hint=hint) from exc
+
+
 def _delete_old_content(clock: SystemClock) -> None:
     stuck = delete_old_content(RUNS, clock.now())
     if stuck:
@@ -75,53 +93,27 @@ def _delete_old_content(clock: SystemClock) -> None:
 @app.command()
 def ask(
     question: str,
-    docs: Annotated[
-        Path,
-        typer.Option(
-            exists=True, file_okay=False, help="Folder of Markdown, PDF, and PowerPoint files."
-        ),
-    ] = Path("docs"),
-    model: Annotated[str, typer.Option(envvar="AGENT_MODEL")] = "qwen3:4b-q4_K_M",
-    ollama_url: Annotated[str, typer.Option(envvar="OLLAMA_BASE_URL")] = DEFAULT_ADDRESS,
+    docs: _Docs = Path("docs"),
+    model: _Model = "qwen3:4b-q4_K_M",
+    ollama_url: _OllamaUrl = DEFAULT_ADDRESS,
     save: Annotated[
         bool, typer.Option(help=f"Keep the question and answer in {RUNS} for 90 days.")
     ] = True,
 ) -> None:
     """Answer one question from the documents in a folder."""
-    if not question.strip():
-        raise typer.BadParameter("the question is empty")
-    if len(question) > MAX_QUESTION:
-        raise typer.BadParameter(f"keep the question to {MAX_QUESTION:,} characters")
-    if any(unicodedata.category(c) == "Cs" for c in question):
-        raise typer.BadParameter("the question has characters that aren't readable text")
-    try:
-        TypeAdapter(ModelName).validate_python(model)
-    except ValidationError as exc:
-        why = "a model's name can't be empty, very long, or unreadable"
-        raise typer.BadParameter(why, param_hint="--model or AGENT_MODEL") from exc
-    try:
-        address = ollama_address(ollama_url)
-    except ValueError as exc:
-        hint = "--ollama-url or OLLAMA_BASE_URL"
-        raise typer.BadParameter(str(exc), param_hint=hint) from exc
+    if problem := question_problem(question):
+        raise typer.BadParameter(problem)
+    address = _checked_address(model, ollama_url)
 
-    clock = SystemClock()
-    _delete_old_content(clock)
-    files = RunFiles(RUNS) if save else NoRunFiles()
-    log = RunLog(files, clock, Uuid7Factory())
-
-    async def run() -> Answer:
-        async with connect(address) as client:
-            recorded = RecordedModel(OllamaModel(client, model), log, model, PROMPT_VERSION)
-            return await record_run(question, lambda: _load(docs), recorded, log)
-
+    _delete_old_content(SystemClock())
+    asking = Asking(RUNS if save else None)
     try:
-        answer = asyncio.run(run())
+        answer = asyncio.run(asking.ask(question, lambda: _load(docs), address, model))
     except RunError as exc:
         fail(str(exc))
     finally:
-        if files.problem is not None:
-            warn(f"This run wasn't fully saved: {files.problem}.")
+        if asking.not_saved is not None:
+            warn(f"This run wasn't fully saved: {asking.not_saved}.")
     print_answer(answer)
 
 
