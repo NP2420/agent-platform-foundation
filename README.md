@@ -16,20 +16,28 @@ QUOTES
       Document status: Superseded by [ADR 0025](0025-lecture-slides-and-search-without-a-database.md)
 ```
 
-## How it works
+## Try it
 
-```mermaid
-flowchart LR
-    Q[Question] --> S[Keyword search]
-    D[(Markdown, PDF, and<br/>PowerPoint files)] --> S
-    S -->|best 6 passages| M[Local model]
-    M -->|answer and quotes| C{Is every quote in<br/>the passage it cites?}
-    M -->|not in the passages| N[Declines]
-    C -->|yes| A[Cited answer]
-    C -->|no| U[Answer marked UNVERIFIED]
+You need Linux, or WSL on Windows, with [uv](https://docs.astral.sh/uv/) 0.13.x and [Ollama](https://ollama.com) running. It won't run on a Mac yet. The model uses about 4 GB of graphics memory.
+
+```bash
+git clone https://github.com/NP2420/agent-platform-foundation.git
+cd agent-platform-foundation
+ollama pull qwen3:4b-q4_K_M
+uv run agent ask "Which type checker is authoritative?"
 ```
 
-Every run is saved: what the model was given, what it said, the exact model and settings, and where the time went.
+That asks about this repository's `docs/`. Add `--docs FOLDER` for your own Markdown, PDF, and PowerPoint files. Pictures and charts aren't read, nor are notes typed on top of a PDF page. To see the newest run again, with its passages and timings:
+
+```bash
+uv run agent show
+```
+
+Runs are saved as plain text in `.data/runs/`, under the folder you run it from. The question, answer, and passages are deleted the first time you ask something after 90 days. Add `--no-save` to keep nothing.
+
+## How it works
+
+Keyword search picks up to six passages from your files, a local model drafts an answer from them, and code checks every quote before you see it. Every run is saved: what the model was given, what it said, the exact model and settings, and where the time went. The [architecture](docs/design/architecture.md) shows the parts and what comes later.
 
 ## How good is it?
 
@@ -39,6 +47,10 @@ It passes **36 of 52** test questions with a 4-billion-parameter model on a lapt
 - **Real quotes don't make an answer right.** The check proves the words are in the document, not that they support the answer.
 - **A document can mislead it.** Of four documents with planted instructions, two have fooled it at least once ([first](docs/research/research-log.md#2026-12-28-the-agent-loop-against-the-pipeline), [second](docs/research/research-log.md#2026-12-28-a-third-choice-on-the-answer-form)). The tool can only read files, which limits the damage.
 - **The questions were written for the test,** about this repository's own docs. Nobody has relied on it for real work yet.
+
+## What's next
+
+Fixing what fails most on lectures, trying bigger models, and an exam of questions nobody has used. The [roadmap](docs/project/roadmap.md#status) has the order and the current status.
 
 ## What didn't earn its place
 
@@ -52,6 +64,7 @@ Each change is judged by a rule written before the run, usually an exact McNemar
 | [A new answer form for false assumptions](docs/research/research-log.md#2026-12-28-a-third-choice-on-the-answer-form) | 30 of 52, against 35 |
 | [A second model that checks answers](docs/research/research-log.md#2026-12-28-can-a-small-model-spot-the-wrong-answers) | None of three was both accurate and fast enough |
 
+<<<<<<< ours
 ## What's next
 
 Measuring how well it answers from lecture slides, then comparing three kinds of search on them ([why](docs/adr/0025-lecture-slides-and-search-without-a-database.md)). The [roadmap](docs/project/roadmap.md#status) has the order and the current status.
@@ -73,6 +86,8 @@ uv run agent show
 
 Runs are saved as plain text in `.data/runs/`, under the folder you run it from. The question, answer, and passages are deleted the first time you ask something after 90 days. Add `--no-save` to keep nothing.
 
+=======
+>>>>>>> theirs
 ## Documentation
 
 The [docs index](docs/README.md) gives a reading order. The [charter](docs/project/charter.md) says why the project exists, and the [decision records](docs/adr/README.md) say why it's built this way.
