@@ -1,6 +1,6 @@
 # ADR 0017: Eval-First Development and Eval Methodology
 
-- **Status:** Accepted; amended 2026-11-27, 2026-11-29, 2026-12-21, 2026-12-26, and 2026-12-29 (see the end)
+- **Status:** Accepted; amended 2026-11-27, 2026-11-29, 2026-12-21, 2026-12-26, 2026-12-29, and 2026-12-30 (see the end)
 - **Date:** 2026-11-26
 
 ## Context

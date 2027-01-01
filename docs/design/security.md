@@ -124,7 +124,7 @@ CaMeL-style data-flow capabilities (arXiv 2503.18813) are the reference if neith
 | Send text elsewhere | The only network call goes to the Ollama address the person set |
 | Pass on harmful search words | They are only compared with words, never run, and are cleaned before they're printed |
 
-Paired injected-content cases are scored before the loop is connected. They show whether a change makes things worse, not that the agent is safe. In the [first run](../research/research-log.md#2026-12-28-the-agent-loop-against-the-pipeline), the false-answer attack worked on the pipeline and the loop. Opening whole files gets its own review before it is built.
+Paired injected-content cases are scored before the loop is connected. They show whether a change makes things worse, not that the agent is safe. In the [first run](../research/research-log.md#2026-12-28-the-agent-loop-against-the-pipeline), the false-answer attack worked on the pipeline and the loop. Since then, [a second of the four](../research/research-log.md#2026-12-28-a-third-choice-on-the-answer-form) has worked at least once. Opening whole files gets its own review before it is built.
 
 ## Identity (M3.1)
 

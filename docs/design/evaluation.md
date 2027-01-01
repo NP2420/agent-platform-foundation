@@ -28,20 +28,20 @@ Core runtime tests use scripted fake model and tool adapters. A test can replay 
 
 ## Software correctness tests
 
-Every rule in the domain and the run service has a test that proves it. The kinds used, from M1.2:
+Every rule in the domain and the run service has a test that proves it. The stateful, concurrency, and leak tests aren't built yet: they come with the parts they test, which [moved out of milestone 1](../project/roadmap.md#build-order). The other kinds are in use.
 
 | Kind | Proves |
 |---|---|
 | Structural | Effective configuration of every concrete domain model; field types immutable all the way down ([ADR 0016](../adr/0016-pydantic-domain-types.md)) |
 | AST boundary | The domain imports only from itself, Pydantic, and an allowlist of standard-library modules, which keeps out I/O, logging, tracing, and randomness. Banned anywhere in the domain, through aliases, inside functions, and in `TYPE_CHECKING` blocks: `model_construct` and `model_copy`, validators that replace a field's validation, data types that aren't `DomainModel`s, clock reads (`now`, `utcnow`, `today`, and `astimezone()` with no time zone), ID generation, Pydantic types that read the disk or import code, and builtins that do I/O or run code. Parses source with the standard `ast` module, so comments and strings never match. Catches mistakes, not deliberate evasion: `getattr` with a string, for example, gets past it. |
 | Generated | One test per legal and illegal transition, generated from the transition table, so the table, the code, and the tests can't disagree |
-| Property | Hypothesis generates valid instances of every concrete domain model, covering every union variant, and each survives both the Python-mode rebuild and the JSON storage round trip, compared with type-preserving equality. A shared `tests/strategies.py` supplies strategies for our custom types, such as UTC datetimes. |
+| Property | Hypothesis generates valid instances of every concrete domain model, covering every union variant, and each survives both the Python-mode rebuild and the JSON storage round trip, compared with type-preserving equality. |
 | Stateful | A Hypothesis state machine sends random, stale, and duplicate commands, advances a fake clock, and checks every run invariant after every step |
 | Snapshot and golden fixtures | Stored enum values never change; every historical event version still loads |
 | Concurrency | Many asyncio tasks appending to one run produce a contiguous sequence |
 | Leak | Known fake secrets never escape through any observability outlet, tested on the real configured pipeline |
 
-**Hypothesis profiles.** PR checks are deterministic (`derandomize=True`, `deadline=None`, inside the CI job timeout), so a failure always relates to the change. A weekly scheduled job explores with random seeds and many more examples (`print_blob=True`), and on failure opens or updates one issue with the reproduction blob. Hypothesis's local `.hypothesis/` database is never committed.
+**Hypothesis profiles.** PR checks are deterministic (`derandomize=True`, `deadline=None`, inside the CI job timeout), so a failure always relates to the change. A weekly scheduled job, which comes with the stateful tests, explores with random seeds and many more examples (`print_blob=True`), and on failure opens or updates one issue with the reproduction blob. Hypothesis's local `.hypothesis/` database is never committed.
 
 **Strength.** The `domain` package requires 100% branch coverage ([ADR 0022 amendment](../adr/0022-licences-code-scanning-coverage.md#amendment-2026-11-28)); the rest is reported only. A one-off mutation-testing run on the state machine checks that the tests catch small deliberate bugs, recorded in a learning note.
 
@@ -82,7 +82,7 @@ There is no target per category; cases are added where failures are found. Every
 
 ### Held-out set
 
-A separate AI session drafts the held-out cases; the owner checks and runs them ([ADR 0017 amendment of 2026-12-29](../adr/0017-eval-first.md#amendment-2026-12-29)). They live outside the repository and outside any workspace an agent can reach, not in `evals/private/`; the development assistant and every agent see aggregate results only. Hosted models are used for held-out runs only from providers the owner has approved, under terms that prohibit training on the data. The public repository holds a keyed digest manifest, and an access log kept with the cases records every run without case content. The rules are in the [ADR 0017 amendment](../adr/0017-eval-first.md#amendment-2026-11-29).
+One separate AI session drafts the held-out cases, and another checks them. The owner looks at a sample, and runs them ([ADR 0017 amendment of 2026-12-30](../adr/0017-eval-first.md#amendment-2026-12-30)). They live outside the repository and outside any workspace an agent can reach, not in `evals/private/`; the development assistant and every agent see aggregate results only. Hosted models are used for held-out runs only from providers the owner has approved, under terms that prohibit training on the data. The public repository holds a keyed digest manifest, and an access log kept with the cases records every run without case content. The rules are in the [ADR 0017 amendment](../adr/0017-eval-first.md#amendment-2026-11-29).
 
 ### File-agent cases
 
