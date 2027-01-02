@@ -67,7 +67,7 @@ class TimeLimitError(RunError):
     def __init__(self, seconds: float) -> None:
         super().__init__(
             f"stopped, because this took longer than {seconds:g} seconds; "
-            "a very large folder, a large model, or a stuck Ollama can cause it",
+            "a very large folder, a large model, or a stuck model server can cause it",
             "deadline_exceeded",
         )
 

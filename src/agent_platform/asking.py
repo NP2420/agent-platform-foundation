@@ -5,12 +5,15 @@ from collections.abc import Callable
 from pathlib import Path
 
 import httpx
+from pydantic import SecretStr
 
 from agent_platform.adapters.run_files import NoRunFiles, RunFiles
 from agent_platform.adapters.system import SystemClock, Uuid7Factory
-from agent_platform.application.ports import PassageSearch
+from agent_platform.application.answering import HOSTED_PASSAGES, MAX_PASSAGES
+from agent_platform.application.ports import DescribedModel, PassageSearch
 from agent_platform.application.recording import RecordedModel, RunLog, record_run
 from agent_platform.domain.answers import Answer
+from agent_platform.models.hosted import RECORDED_NAME, HostedModel, connect_hosted
 from agent_platform.models.ollama import OllamaModel, connect
 from agent_platform.models.prompt import PROMPT_VERSION
 
@@ -47,5 +50,26 @@ class Asking:
     ) -> Answer:
         """Raises RunError if there is no answer to show."""
         async with connect(address) as client:
-            recorded = RecordedModel(OllamaModel(client, model), self._log, model, PROMPT_VERSION)
-            return await record_run(question, load, recorded, self._log)
+            return await self._ask(question, load, OllamaModel(client, model), model, MAX_PASSAGES)
+
+    async def ask_hosted(
+        self, question: str, load: Callable[[], PassageSearch], key: SecretStr
+    ) -> Answer:
+        """Sends the question and the passages to Purdue, so only for documents that are public.
+
+        Raises RunError if there is no answer to show.
+        """
+        async with connect_hosted(key) as client:
+            model = HostedModel(client)
+            return await self._ask(question, load, model, RECORDED_NAME, HOSTED_PASSAGES)
+
+    async def _ask(
+        self,
+        question: str,
+        load: Callable[[], PassageSearch],
+        model: DescribedModel,
+        name: str,
+        passages: int,
+    ) -> Answer:
+        recorded = RecordedModel(model, self._log, name, PROMPT_VERSION)
+        return await record_run(question, load, recorded, self._log, passages=passages)

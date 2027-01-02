@@ -1,6 +1,6 @@
 # Models: Gateway, Profiles, and Evaluation
 
-**Status:** The provider abstraction and configurable profiles are accepted; one profile (`primary`) for now. Both tool-call methods, no automatic fallback, the licence registry, and pinned digests are accepted (2026-11-27). Routing policy stays open until benchmarked. Built so far: an adapter for Ollama, with `qwen3:4b-q4_K_M` as the default model, and one for Purdue's GenAI Studio, with `qwen3.8:27b`, which no command uses yet. Only the second retries. Profiles, the registry, the digest check, and tool calls aren't built; each run records the digest it used, if the server tells it.
+**Status:** The provider abstraction and configurable profiles are accepted; one profile (`primary`) for now. Both tool-call methods, no automatic fallback, the licence registry, and pinned digests are accepted (2026-11-27). Routing policy stays open until benchmarked. Built so far: an adapter for Ollama, with `qwen3:4b-q4_K_M` as the default model, and one for Purdue's GenAI Studio, with `qwen3.8:27b`, used by `agent ask --hosted`. Only the second retries. Profiles, the registry, the digest check, and tool calls aren't built; each run records the digest it used, if the server tells it.
 
 ## Goals
 

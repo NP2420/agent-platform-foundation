@@ -120,7 +120,7 @@ Case format, dev / held-out test / regression splits, code-based scoring (citati
 
 ### M1.4: Model adapters
 
-Provider-neutral contract; Ollama, one hosted, and fake adapters; schema-constrained JSON; timeouts, bounded retries with jitter, normalised errors, per-call tokens, cost, and latency. Model registry with licences, and profiles pinned by digest. Recorded responses in CI; a live suite run in WSL. Prompts as versioned files. The hosted adapter comes in step 6, for the chat API that Purdue and Groq share. The Phase 0 screening tests T1–T4, run by hand in PowerShell, become a scripted suite on the real adapter, and the reruns carried over from model screening run there.
+Provider-neutral contract; Ollama, one hosted, and fake adapters; schema-constrained JSON; timeouts, bounded retries with jitter, normalised errors, per-call tokens, cost, and latency. Model registry with licences, and profiles pinned by digest. Recorded responses in CI; a live suite run in WSL. Prompts as versioned files. The hosted adapter is built for Purdue, and `agent ask --hosted` uses it for folders marked as public; Groq is the backup if Purdue goes away. The Phase 0 screening tests T1–T4, run by hand in PowerShell, become a scripted suite on the real adapter, and the reruns carried over from model screening run there.
 **Exit:** contract tests pass on recordings and live against each real provider.
 
 ### M1.5: Threat model and safe reading
