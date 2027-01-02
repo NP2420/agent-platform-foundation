@@ -1,6 +1,7 @@
 """The `agent` command: reads arguments, runs the pipeline, prints the result."""
 
 import asyncio
+import os
 from pathlib import Path
 from typing import Annotated
 
@@ -8,7 +9,8 @@ import httpx
 import typer
 from pydantic import TypeAdapter, ValidationError
 
-from agent_platform.adapters.documents import Blank, read_documents
+from agent_platform.adapters.documents import Blank, document_names, read_documents
+from agent_platform.adapters.public_folders import PublicFolders, PublicFoldersError
 from agent_platform.adapters.run_files import (
     UnreadableRunError,
     delete_old_content,
@@ -29,6 +31,17 @@ from agent_platform.retrieval.ranking import KeywordSearch
 app = typer.Typer(no_args_is_help=True)
 
 RUNS = Path(".data/runs")
+
+
+def settings_folder() -> Path:
+    # An empty or relative one would mean the current folder, which can be a downloaded one.
+    chosen = Path(os.environ.get("XDG_CONFIG_HOME", ""))
+    return (chosen if chosen.is_absolute() else Path.home() / ".config") / "agent-platform"
+
+
+PUBLIC_FOLDERS = settings_folder() / "public-folders.json"
+# Enough to recognise a folder by.
+SHOWN_NAMES = 20
 
 
 _Docs = Annotated[
@@ -137,3 +150,54 @@ def show(
     except (UnreadableRunError, BrokenHistoryError, IllegalTransitionError) as exc:
         fail(str(exc))
     print_run(events, state, content)
+
+
+@app.command()
+def public(
+    folder: Path,
+    remove: Annotated[bool, typer.Option("--remove", help="Take the mark away again.")] = False,
+) -> None:
+    """Mark a folder as public, so its text may be sent to a hosted model."""
+    folders = PublicFolders(PUBLIC_FOLDERS)
+    try:
+        if remove:
+            _unmark(folders, folder)
+            return
+        # Found once, so the folder that is shown is the one that is marked.
+        real = folders.locate(folder)
+        shown = one_line(str(real))
+        if folders.covers(real):
+            typer.echo(f"{shown} is already marked as public.")
+            return
+        if not _agreed(real, shown):
+            typer.echo("Nothing was marked.")
+            raise typer.Exit(1)
+        folders.add(real)
+    except PublicFoldersError as exc:
+        fail(one_line(str(exc)))
+    typer.echo(f"{shown} is marked as public. To undo it, add --remove.")
+
+
+def _unmark(folders: PublicFolders, folder: Path) -> None:
+    shown = one_line(str(folder))
+    if not folders.remove(folder):
+        fail(f"{shown} isn't marked itself")
+    covered = folder.exists() and folders.covers(folders.locate(folder))
+    still = " It's still inside another marked folder." if covered else ""
+    typer.echo(f"{shown} is no longer marked.{still}")
+
+
+def _agreed(real: Path, shown: str) -> bool:
+    names = document_names(real)
+    if not names:
+        fail(f"found no .md, .pdf, or .pptx files in {shown}")
+    typer.echo(f"{shown} holds {len(names)} document{'s' if len(names) > 1 else ''}:")
+    for name in names[:SHOWN_NAMES]:
+        typer.echo(f"  {one_line(name)}")
+    if len(names) > SHOWN_NAMES:
+        typer.echo(f"  and {len(names) - SHOWN_NAMES} more")
+    typer.echo(
+        "Once it's marked, text from this folder can be sent to a hosted model. That includes "
+        "anything you add to it later."
+    )
+    return typer.confirm("Is everything in it public?")
