@@ -1,8 +1,11 @@
 """The `agent` command: reads arguments, runs the pipeline, prints the result."""
 
 import asyncio
+import errno
 import os
 import shlex
+import socket
+from contextlib import suppress
 from functools import partial
 from pathlib import Path
 from typing import Annotated
@@ -192,6 +195,18 @@ def ask(
     print_answer(answer)
 
 
+def _listen(port: int) -> socket.socket:
+    """Takes the port, on this computer only. Anyone who can reach the page can read the documents,
+    so the address is never an option.
+    """
+    try:
+        return socket.create_server((HOSTS[0], port))
+    except OSError as exc:
+        taken = exc.errno == errno.EADDRINUSE
+        why = "is already in use" if taken else f"can't be used: {exc.strerror}"
+        fail(f"port {port} {why}; choose another with --port")
+
+
 @app.command()
 def web(
     docs: _Docs = Path("docs"),
@@ -206,6 +221,7 @@ def web(
         search = _load(docs)
     except NothingToSearchError as exc:
         fail(str(exc))
+    listening = _listen(port)
 
     async def answer(question: str) -> Reply:
         asking = Asking(RUNS)
@@ -222,16 +238,16 @@ def web(
             return None
         return draw_source(docs, passages[number - 1])
 
-    typer.echo(f"Open http://localhost:{port} in your browser. Ctrl+C stops it.")
-    # Never an option: anyone who can reach the page can read the documents.
-    # Ctrl+C gives an answer that is still being written three seconds.
-    uvicorn.run(
+    # Not "localhost", which another program can have taken for IPv6.
+    typer.echo(f"Open http://{HOSTS[0]}:{port} in your browser. Ctrl+C stops it.")
+    config = uvicorn.Config(
         create_app(answer, picture, partial(save_mark, RUNS)),
-        host=HOSTS[0],
-        port=port,
         log_level="error",
+        # Ctrl+C gives an answer that is still being written three seconds.
         timeout_graceful_shutdown=3,
     )
+    with suppress(KeyboardInterrupt), listening:
+        uvicorn.Server(config).run(sockets=[listening])
 
 
 @app.command()
