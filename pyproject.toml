@@ -74,6 +74,7 @@ select = [
     "DTZ",      # times without a time zone
     "ERA",      # commented-out code
     "TD003",    # a TODO with no issue link
+    "PLC0415",  # an import inside a function
 ]
 
 [tool.ruff.lint.per-file-ignores]
