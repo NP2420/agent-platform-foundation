@@ -102,6 +102,16 @@ def test_a_file_in_the_current_folder_is_never_run(
     assert read_pages(make_pdf(["Safe"]), PDF) == [("Page 1", "Safe")]
 
 
+def test_the_reader_never_sees_a_key(worker: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("HOSTED_API_KEY", "7741")
+    worker.write_text(f"import os\n{SERVE}serve(lambda content: [('', str(dict(os.environ)))])")
+
+    [(_, seen)] = read_pages(b"", "misbehaving")
+    # It can see what it was given, so the key's absence means something.
+    assert "PYTHONPATH" in seen
+    assert "7741" not in seen
+
+
 def test_ctrl_c_stops_the_program_and_never_blames_the_file(worker: Path) -> None:
     worker.write_text("import os, signal; os.kill(os.getpid(), signal.SIGINT)")
 

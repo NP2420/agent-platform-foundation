@@ -1,5 +1,6 @@
 """Gets the text of each page of a file, or a picture of one, from a process of its own."""
 
+import os
 import signal
 import subprocess
 import sys
@@ -10,6 +11,9 @@ from agent_platform.adapters.worker import LOCKED
 
 # Thousands of pages take one or two.
 SECONDS = 10.0
+# Where Python and its libraries are found, if that was set. The program that reads a file gets
+# nothing else, so a key isn't handed to it. It could still find one: it runs as the same user.
+_KEPT = ("PYTHONPATH", "LD_LIBRARY_PATH")
 _PAGES = TypeAdapter(list[tuple[str, str]])
 # Every control character but a tab and a line break. PDFium writes U+FFFE for a hyphen that ends
 # a line.
@@ -31,8 +35,16 @@ def _run(content: bytes, module: str, *arguments: str) -> bytes:
     """What a module writes when it's run as a program with this file as its input."""
     # -P, or a file named json.py in the current folder would run in place of the real one.
     command = [sys.executable, "-P", "-m", module, *arguments]
+    environment = {name: os.environ[name] for name in _KEPT if name in os.environ}
     try:
-        done = subprocess.run(command, input=content, capture_output=True, timeout=SECONDS)  # noqa: S603
+        done = subprocess.run(  # noqa: S603
+            command,
+            input=content,
+            capture_output=True,
+            timeout=SECONDS,
+            check=False,
+            env=environment,
+        )
     except subprocess.TimeoutExpired as exc:
         raise UnreadablePagesError(f"reading it took longer than {SECONDS:g} seconds") from exc
     if done.returncode == -signal.SIGINT:
