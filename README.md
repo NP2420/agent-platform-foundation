@@ -27,7 +27,13 @@ ollama pull qwen3:4b-q4_K_M
 uv run agent ask "Which type checker is authoritative?"
 ```
 
-That asks about this repository's `docs/`. Add `--docs FOLDER` for your own Markdown, PDF, and PowerPoint files. Pictures and charts aren't read, nor are notes typed on top of a PDF page. To see the newest run again, with its passages and timings:
+That asks about this repository's `docs/`. Add `--docs FOLDER` for your own Markdown, PDF, and PowerPoint files. Pictures and charts aren't read, nor are notes typed on top of a PDF page. To ask in the browser instead, where each quote opens the page it came from:
+
+```bash
+uv run agent web --docs FOLDER
+```
+
+Only your own computer can open that page. The files are read when it starts, so start it again after changing them. To see the newest run again, with its passages and timings:
 
 ```bash
 uv run agent show

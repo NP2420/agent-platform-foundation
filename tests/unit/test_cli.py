@@ -7,7 +7,9 @@ from collections.abc import Iterator, Sequence
 from functools import partial
 from pathlib import Path
 
+import httpx
 import pytest
+from fastapi import FastAPI
 from pdfs import make_pdf
 from pydantic import SecretStr
 from slides import add_slide, deck_bytes, new_deck
@@ -917,3 +919,56 @@ def test_control_codes_in_a_question_are_not_replayed(
     content.write_text(text, encoding="utf-8")
 
     assert show().stdout.startswith("QUESTION\n  pump[2K?\n")
+
+
+def test_the_page_is_only_for_this_computer(monkeypatch: pytest.MonkeyPatch, docs: Path) -> None:
+    served: list[dict[str, object]] = []
+
+    def run(app: object, **options: object) -> None:
+        served.append(options)
+
+    monkeypatch.setattr("uvicorn.run", run)
+
+    result = CliRunner().invoke(app, ["web", "--docs", str(docs), "--port", "9000"])
+
+    assert result.exit_code == 0
+    assert "http://localhost:9000" in result.stdout
+    assert [(each["host"], each["port"]) for each in served] == [("127.0.0.1", 9000)]
+
+
+def test_the_page_answers_like_the_command_and_saves_the_run(
+    monkeypatch: pytest.MonkeyPatch, docs: Path
+) -> None:
+    async def draft(self: OllamaModel, question: str, passages: Sequence[Passage]) -> ModelReply:
+        return ModelReply(draft=FINE, usage=USAGE)
+
+    replies: list[httpx.Response] = []
+
+    def run(served: FastAPI, **options: object) -> None:
+        async def ask_twice() -> None:
+            # Read once, when the server starts.
+            (docs / "pump.md").unlink()
+            transport = httpx.ASGITransport(served)
+            origin = "http://localhost:8000"
+            async with httpx.AsyncClient(transport=transport, base_url=origin) as client:
+                for _ in range(2):
+                    sent = {"question": "pump pressure?"}
+                    replies.append(await client.post("/ask", json=sent, headers={"origin": origin}))
+
+        asyncio.run(ask_twice())
+
+    monkeypatch.setattr(OllamaModel, "draft", draft)
+    monkeypatch.setattr("uvicorn.run", run)
+
+    assert CliRunner().invoke(app, ["web", "--docs", str(docs)]).exit_code == 0
+    bodies = [reply.json() for reply in replies]
+    assert [body["answer"]["text"] for body in bodies] == [FINE.text] * 2
+    assert {body["run_id"] for body in bodies} == {
+        file.name.removesuffix(".content.json") for file in RUNS.glob("*.content.json")
+    }
+
+
+def test_the_page_needs_something_to_search(tmp_path: Path) -> None:
+    result = CliRunner().invoke(app, ["web", "--docs", str(tmp_path)])
+
+    assert (result.exit_code, result.stderr) == (1, NOTHING)

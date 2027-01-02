@@ -178,6 +178,43 @@ def ask(
 
 
 @app.command()
+def web(
+    docs: _Docs = Path("docs"),
+    model: _Model = "qwen3:4b-q4_K_M",
+    ollama_url: _OllamaUrl = DEFAULT_ADDRESS,
+    port: Annotated[int, typer.Option(min=1024, max=65_535)] = 8000,
+) -> None:
+    """Ask questions in the browser, on this computer only. The documents are read once."""
+    # Imported here, because the other commands don't need a web server.
+    import uvicorn
+
+    from agent_platform.web.app import HOSTS, Reply, create_app
+
+    address = _checked_address(model, ollama_url)
+    _delete_old_content(SystemClock())
+    try:
+        search = _load(docs)
+    except NothingToSearchError as exc:
+        fail(str(exc))
+
+    async def answer(question: str) -> Reply:
+        asking = Asking(RUNS)
+        answered = await asking.ask(question, lambda: search, address, model)
+        return Reply(run_id=asking.run_id, answer=answered, not_saved=asking.not_saved)
+
+    typer.echo(f"Open http://localhost:{port} in your browser. Ctrl+C stops it.")
+    # Never an option: anyone who can reach the page can read the documents.
+    # Ctrl+C gives an answer that is still being written three seconds.
+    uvicorn.run(
+        create_app(answer),
+        host=HOSTS[0],
+        port=port,
+        log_level="error",
+        timeout_graceful_shutdown=3,
+    )
+
+
+@app.command()
 def show(
     run_id: Annotated[str | None, typer.Argument(help="The newest run, if left out.")] = None,
 ) -> None:
