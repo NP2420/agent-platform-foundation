@@ -1,6 +1,7 @@
 """Gets a drafted answer from a model served by Ollama."""
 
 from collections.abc import Sequence
+from ipaddress import ip_address
 from typing import Annotated, Any
 
 import httpx
@@ -69,6 +70,11 @@ class _Tags(BaseModel):
     models: list[_Tag]
 
 
+class _Shown(BaseModel):
+    # Where the model really runs, if that isn't the server we asked.
+    remote_host: str = ""
+
+
 class _Version(BaseModel):
     version: str = Field(min_length=1, max_length=100)
 
@@ -95,6 +101,16 @@ def ollama_address(text: str) -> httpx.URL:
     return address
 
 
+def is_this_computer(address: httpx.URL) -> bool:
+    host = address.host.removesuffix(".")
+    try:
+        number = ip_address(host)
+    except ValueError:
+        return host == "localhost"
+    # Linux takes 0.0.0.0 as this computer too.
+    return number.is_loopback or number.is_unspecified
+
+
 def connect(address: httpx.URL) -> httpx.AsyncClient:
     # The first call also loads the model into memory. Proxy settings are ignored, so documents
     # only ever go to the address given.
@@ -119,6 +135,7 @@ class OllamaModel:
     def __init__(self, client: httpx.AsyncClient, model: str) -> None:
         self._client = client
         self._model = model
+        self._runs_here = False
 
     async def draft(self, question: str, passages: Sequence[Passage]) -> ModelReply:
         user = user_message(question, passages)
@@ -162,6 +179,7 @@ class OllamaModel:
     async def _chat(
         self, system: str, user: str, schema: dict[str, Any], options: dict[str, int]
     ) -> _Reply:
+        await self._refuse_cloud_models()
         request: dict[str, Any] = {
             "model": self._model,
             "stream": False,
@@ -177,7 +195,32 @@ class OllamaModel:
         }
         return await self._call("POST", "/api/chat", _Reply, request)
 
+    async def _refuse_cloud_models(self) -> None:
+        """Raises ModelError if Ollama would pass the text on to another company's computers.
+
+        Called before any text is sent. A local name can stand for a cloud model, so the server is
+        asked too, once.
+        """
+        if self._runs_here:
+            return
+        # How Ollama itself recognises one: "gemma4:cloud", or "gpt-oss:120b-cloud".
+        _, colon, tag = self._model.lower().rpartition(":")
+        tag = tag.strip()
+        elsewhere = colon != "" and "/" not in tag and (tag == "cloud" or tag.endswith("-cloud"))
+        if not elsewhere:
+            shown = await self._call("POST", "/api/show", _Shown, {"model": self._model})
+            elsewhere = shown.remote_host != ""
+        if elsewhere:
+            raise ModelError(
+                f"{self._model} runs in Ollama's cloud, not on your own server, so nothing was "
+                "sent; choose another model",
+                "cloud_model",
+                ErrorClass.INVALID,
+            )
+        self._runs_here = True
+
     async def details(self) -> ModelDetails:
+        await self._refuse_cloud_models()
         digest = await self._digest()
         server = await self._call("GET", "/api/version", _Version)
         settings = tuple(Setting(name=name, value=value) for name, value in OPTIONS.items())

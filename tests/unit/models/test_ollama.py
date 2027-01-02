@@ -21,7 +21,13 @@ from agent_platform.domain.events import ModelDetails, Setting
 from agent_platform.domain.evidence import Quote
 from agent_platform.domain.passages import Passage
 from agent_platform.domain.runs import ErrorClass
-from agent_platform.models.ollama import OPTIONS, OllamaModel, connect, ollama_address
+from agent_platform.models.ollama import (
+    OPTIONS,
+    OllamaModel,
+    connect,
+    is_this_computer,
+    ollama_address,
+)
 from agent_platform.models.prompt import REPLY_SCHEMA, SEARCH_PROMPT, SEARCH_SCHEMA
 
 PASSAGES = [
@@ -41,10 +47,20 @@ DRAFT = {"quotes": [{"passage": 1, "text": "350 bar"}], "answered": True, "text"
 Handler = Callable[[httpx.Request], httpx.Response]
 
 
+def serving(handler: Handler, shown: object = None) -> httpx.MockTransport:
+    """A server that knows the model, and leaves every other request to the handler."""
+
+    def answer(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/api/show":
+            return httpx.Response(200, json=shown or {})
+        return handler(request)
+
+    return httpx.MockTransport(answer)
+
+
 def draft(handler: Handler, base_url: str = "http://ollama") -> ModelReply:
     async def run() -> ModelReply:
-        transport = httpx.MockTransport(handler)
-        async with httpx.AsyncClient(base_url=base_url, transport=transport) as client:
+        async with httpx.AsyncClient(base_url=base_url, transport=serving(handler)) as client:
             model: AnswerModel = OllamaModel(client, "small-model")
             return await model.draft("What is the limit?", PASSAGES)
 
@@ -207,6 +223,80 @@ def test_a_password_in_the_address_is_never_shown() -> None:
     assert str(caught.value) == "Can't reach Ollama at ollama:1234"
 
 
+def sent_to(name: str, shown: object, status: int = 200) -> tuple[list[str], ModelError | None]:
+    """The requests made while asking this model twice, and the last error."""
+    paths: list[str] = []
+
+    def answer(request: httpx.Request) -> httpx.Response:
+        paths.append(request.url.path)
+        if request.url.path == "/api/show":
+            return httpx.Response(status, json=shown)
+        return replying(DRAFT)(request)
+
+    async def run() -> ModelError | None:
+        transport, error = httpx.MockTransport(answer), None
+        async with httpx.AsyncClient(base_url="http://ollama", transport=transport) as client:
+            model = OllamaModel(client, name)
+            for _ in range(2):
+                try:
+                    await model.draft("What is the limit?", PASSAGES)
+                except ModelError as exc:
+                    error = exc
+        return error
+
+    return paths, asyncio.run(run())
+
+
+@pytest.mark.parametrize(
+    "name", ["gemma4:cloud", "gpt-oss:120b-cloud", "Gemma4:31B-Cloud ", "gemma4: cloud"]
+)
+def test_a_cloud_model_is_refused_by_its_name(name: str) -> None:
+    paths, error = sent_to(name, {})
+
+    assert paths == []
+    assert error is not None
+    assert (error.code, error.error_class) == ("cloud_model", ErrorClass.INVALID)
+    assert "nothing was sent" in str(error)
+
+
+def test_a_cloud_model_under_a_local_name_is_sent_no_text() -> None:
+    paths, error = sent_to("my-model", {"remote_host": "https://ollama.com:443"})
+
+    assert paths == ["/api/show"] * 2
+    assert error is not None
+    assert error.code == "cloud_model"
+
+
+def test_nothing_is_sent_if_the_server_cannot_say_where_a_model_runs() -> None:
+    paths, error = sent_to("my-model", {"error": "busy"}, status=500)
+
+    assert paths == ["/api/show"] * 2
+    assert error is not None
+
+
+@pytest.mark.parametrize("name", ["small-model", "cloud", "my-cloud", "host:5000/my-cloud"])
+def test_a_local_model_is_looked_up_once(name: str) -> None:
+    assert sent_to(name, {"details": {}}) == (["/api/show", "/api/chat", "/api/chat"], None)
+
+
+@pytest.mark.parametrize(
+    ("address", "here"),
+    [
+        ("http://127.0.0.1:11434", True),
+        ("http://127.0.0.2", True),
+        ("http://localhost:11434", True),
+        ("http://[::1]:11434", True),
+        ("http://localhost.:11434", True),
+        ("http://0.0.0.0:11434", True),
+        ("http://192.168.1.20:11434", False),
+        ("https://ollama.com", False),
+        ("http://localhost.example.com", False),
+    ],
+)
+def test_an_address_on_this_computer_is_recognised(address: str, here: bool) -> None:
+    assert is_this_computer(ollama_address(address)) is here
+
+
 def details(name: str, version: str = '{"version": "0.40.18"}') -> ModelDetails:
     tags = {
         "models": [
@@ -232,6 +322,11 @@ def test_the_details_say_exactly_what_will_answer(name: str) -> None:
     settings = tuple(Setting(name=name, value=value) for name, value in OPTIONS.items())
 
     assert details(name) == ModelDetails(digest="222", server_version="0.40.18", settings=settings)
+
+
+def test_a_cloud_model_has_no_details() -> None:
+    with pytest.raises(ModelError, match="nothing was sent"):
+        details("gemma4:cloud")
 
 
 def test_a_model_that_was_never_pulled_has_no_details() -> None:
@@ -279,8 +374,9 @@ def test_the_connection_waits_a_while_and_uses_no_proxy() -> None:
 
 def next_search(handler: Handler) -> NextSearch:
     async def run() -> NextSearch:
-        transport = httpx.MockTransport(handler)
-        async with httpx.AsyncClient(base_url="http://ollama", transport=transport) as client:
+        async with httpx.AsyncClient(
+            base_url="http://ollama", transport=serving(handler)
+        ) as client:
             model: SearchModel = OllamaModel(client, "small-model")
             return await model.next_search("What is the limit?", ["limit", "bar"], PASSAGES)
 
@@ -360,8 +456,9 @@ class Form(BaseModel):
 
 def fill_in(handler: Handler) -> Form:
     async def run() -> Form:
-        transport = httpx.MockTransport(handler)
-        async with httpx.AsyncClient(base_url="http://ollama", transport=transport) as client:
+        async with httpx.AsyncClient(
+            base_url="http://ollama", transport=serving(handler)
+        ) as client:
             return await OllamaModel(client, "m").fill_in("S", "U", {"type": "object"}, Form)
 
     return asyncio.run(run())

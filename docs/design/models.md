@@ -70,7 +70,7 @@ The model can suggest delegation; the router and policy decide whether another m
 
 | Provider | Role | Notes |
 |---|---|---|
-| Ollama | Default, local | Free, private; limited to models that fit 6 GB of VRAM |
+| Ollama | Default, local | Free, private; limited to models that fit 6 GB of VRAM. Ollama's cloud models are refused, because text would leave the computer without `--hosted` |
 | Hosted, through the chat API that Purdue and Groq share | Optional, free | Public documents only. Purdue is built: 20 requests a minute, so a call is tried up to 3 times within 50 seconds. It gives no digest or dated model ID, so a model that changes there can't be noticed. Its address is fixed in the code, so text and the key can't be sent elsewhere by a wrong setting |
 | Fake | Tests | Scripted responses and errors; no network |
 

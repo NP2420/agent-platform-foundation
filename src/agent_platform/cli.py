@@ -36,7 +36,7 @@ from agent_platform.domain.events import BrokenHistoryError, ModelName, replay
 from agent_platform.domain.ids import InvalidIdError, RunId, parse_run_id
 from agent_platform.domain.runs import IllegalTransitionError
 from agent_platform.models.hosted import hosted_key
-from agent_platform.models.ollama import DEFAULT_ADDRESS, ollama_address
+from agent_platform.models.ollama import DEFAULT_ADDRESS, is_this_computer, ollama_address
 from agent_platform.retrieval.ranking import KeywordSearch
 lazy from agent_platform.web.app import HOSTS, Reply, create_app
 
@@ -102,10 +102,15 @@ def _checked_address(model: str, ollama_url: str) -> httpx.URL:
         why = "a model's name can't be empty, very long, or unreadable"
         raise typer.BadParameter(why, param_hint="--model or AGENT_MODEL") from exc
     try:
-        return ollama_address(ollama_url)
+        address = ollama_address(ollama_url)
     except ValueError as exc:
         hint = "--ollama-url or OLLAMA_BASE_URL"
         raise typer.BadParameter(str(exc), param_hint=hint) from exc
+    if not is_this_computer(address):
+        open_to_all = ", without encryption" if address.scheme == "http" else ""
+        where = one_line(address.host)
+        warn(f"Your question and passages will be sent to the Ollama at {where}{open_to_all}.")
+    return address
 
 
 def _hosted_key() -> SecretStr:
