@@ -44,6 +44,7 @@ def elsewhere(tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.Monk
     monkeypatch.setenv("COLUMNS", "1000")
     monkeypatch.setenv("TERM", "xterm")
     monkeypatch.chdir(tmp_path_factory.mktemp("cwd"))
+    monkeypatch.setattr(cli, "PUBLIC_FOLDERS", tmp_path_factory.mktemp("settings") / "public.json")
 
     async def details(self: OllamaModel) -> ModelDetails:
         return DETAILS
@@ -424,6 +425,91 @@ def test_a_question_with_broken_characters_is_refused(docs: Path) -> None:
 
     assert result.exit_code == 2
     assert not RUNS.exists()
+
+
+def public(folder: Path, *options: str, typed: str | None = None) -> Result:
+    return CliRunner().invoke(app, ["public", str(folder), *options], input=typed)
+
+
+def test_a_folder_is_marked_once_its_documents_were_shown(docs: Path) -> None:
+    for number in range(20):
+        (docs / f"{number}.md").touch()
+    result = public(docs, typed="y\n")
+
+    assert result.exit_code == 0
+    assert f"{docs} holds 21 documents:\n  0.md\n" in result.stdout
+    assert "\n  and 1 more\n" in result.stdout
+    assert "already" in public(docs).stdout
+
+
+@pytest.mark.parametrize("typed", ["\n", "n\n", ""], ids=["enter", "no", "nothing"])
+def test_a_folder_is_not_marked_without_a_yes(docs: Path, typed: str) -> None:
+    assert public(docs, typed=typed).exit_code == 1
+    assert "already" not in public(docs, typed="n\n").stdout
+
+
+def test_a_mark_is_taken_away(docs: Path) -> None:
+    inside = docs / "inside"
+    inside.mkdir()
+    (inside / "a.md").touch()
+    public(inside, typed="y\n")
+    public(docs, typed="y\n")
+
+    assert "still inside another marked folder" in public(inside, "--remove").stdout
+    assert public(docs, "--remove").stdout == f"{docs} is no longer marked.\n"
+    assert "isn't marked itself" in public(docs, "--remove").stderr
+
+
+def test_a_folder_without_documents_is_not_marked(tmp_path: Path) -> None:
+    result = public(tmp_path, typed="y\n")
+
+    assert result.exit_code == 1
+    assert "found no .md, .pdf, or .pptx files" in result.stderr
+
+
+def test_a_damaged_list_of_marks_is_an_error(docs: Path) -> None:
+    cli.PUBLIC_FOLDERS.write_text("?", encoding="utf-8")
+    result = public(docs, typed="y\n")
+
+    assert (result.exit_code, "is damaged" in result.stderr) == (1, True)
+
+
+def test_a_link_is_shown_as_the_folder_it_leads_to(
+    monkeypatch: pytest.MonkeyPatch, docs: Path, tmp_path_factory: pytest.TempPathFactory
+) -> None:
+    link = tmp_path_factory.mktemp("links") / "current"
+    link.symlink_to(docs)
+
+    def moved(question: str) -> bool:
+        link.unlink()
+        link.symlink_to(docs.parent)
+        return True
+
+    monkeypatch.setattr("typer.confirm", moved)
+
+    assert f"{docs} is marked as public" in public(link).stdout
+    assert json.loads(cli.PUBLIC_FOLDERS.read_bytes()) == [str(docs)]
+
+
+def test_the_mark_of_a_deleted_folder_can_be_taken_away(docs: Path) -> None:
+    inside = docs / "inside"
+    inside.mkdir()
+    (inside / "a.md").touch()
+    public(inside, typed="y\n")
+    (inside / "a.md").unlink()
+    inside.rmdir()
+
+    assert public(inside, "--remove").exit_code == 0
+    assert "can't be opened" in public(inside).stderr
+
+
+@pytest.mark.parametrize("value", ["", "settings"])
+def test_marks_are_never_looked_for_in_the_current_folder(
+    monkeypatch: pytest.MonkeyPatch, value: str
+) -> None:
+    monkeypatch.setenv("XDG_CONFIG_HOME", value)
+
+    assert cli.settings_folder() == Path.home() / ".config/agent-platform"
 
 
 @pytest.fixture
