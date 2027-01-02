@@ -176,6 +176,36 @@ def test_text_is_never_added_to_the_page_as_html() -> None:
     assert not re.search(r"\s(style|on\w+)\s*=", page)
 
 
+def test_a_screen_reader_is_not_told_every_second() -> None:
+    statuses = re.findall(r'<(?:span|p) id="(\w+)" role="status"></', get("/").text)
+
+    # What is inside one of these is read out each time it changes.
+    assert statuses == ["state", "marked"]
+    # One that is hidden, as show() does with an empty one, may not be read out when it returns.
+    script = get("/page.js").text
+    assert not re.search(r'show\("(state|marked)"', script)
+    assert re.findall(r'const tick = .*?find\("(\w+)"\)', script) == ["seconds"]
+
+
+def _brightness(colour: str) -> float:
+    parts = [int(colour[i : i + 2], 16) / 255 for i in (1, 3, 5)]
+    red, green, blue = (p / 12.92 if p <= 0.04045 else ((p + 0.055) / 1.055) ** 2.4 for p in parts)
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+
+
+def test_the_outline_of_a_box_can_be_seen() -> None:
+    """WCAG 2.2 asks for a contrast of 3 to 1: https://www.w3.org/TR/WCAG22/#non-text-contrast."""
+    css = get("/page.css").text
+    found = re.findall(r"--(\w+): light-dark\((#\w{6}), (#\w{6})\)", css)
+    colours = {name: (light, dark) for name, light, dark in found}
+
+    assert re.search(r"textarea, input, button \{[^}]*border: 1px solid var\(--edge\)", css)
+    for around in ("paper", "card"):
+        for edge, behind in zip(colours["edge"], colours[around], strict=True):
+            dark, light = sorted(map(_brightness, (edge, behind)))
+            assert (light + 0.05) / (dark + 0.05) >= 3
+
+
 def test_a_page_is_asked_for_by_run_and_passage() -> None:
     asked: list[tuple[RunId, int]] = []
 

@@ -103,7 +103,7 @@ function showReply(question, { run_id, answer, not_saved }) {
   find("mark").hidden = Boolean(not_saved);
   find("mark").reset();
   find("mark").dataset.run = run_id;
-  show("marked", "");
+  find("marked").textContent = "";
   find("reply").hidden = false;
   find("quotes").querySelector("button")?.click();
 }
@@ -129,23 +129,24 @@ find("form").addEventListener("submit", async (event) => {
   if (find("send").disabled) return;
   const question = find("question").value;
   const started = Date.now();
-  const tick = () => {
-    const seconds = Math.round((Date.now() - started) / 1000);
-    show("progress", `Searching, answering, and checking the quotes… ${seconds} s`);
-  };
+  const elapsed = () => `${Math.round((Date.now() - started) / 1000)} s`;
+  const tick = () => { find("seconds").textContent = elapsed(); };
   const timer = setInterval(tick, 1000);
   tick();
+  find("state").textContent = "Searching, answering, and checking the quotes…";
   find("send").disabled = true;
   find("reply").hidden = true;
   find("source").hidden = true;
-  let problem = "";
+  let result;
   try {
     showReply(question, await send("/ask", { question }));
+    result = `Done in ${elapsed()}.`;
   } catch (error) {
-    problem = reason(error);
+    result = reason(error);
   }
   clearInterval(timer);
-  show("progress", problem);
+  find("seconds").textContent = "";
+  find("state").textContent = result;
   find("send").disabled = false;
 });
 
@@ -164,7 +165,7 @@ find("mark").addEventListener("submit", async (event) => {
   }
   for (const button of buttons) button.disabled = false;
   // Another question may have been asked meanwhile.
-  if (run === find("mark").dataset.run) show("marked", result);
+  if (run === find("mark").dataset.run) find("marked").textContent = result;
 });
 
 find("question").addEventListener("keydown", (event) => {
