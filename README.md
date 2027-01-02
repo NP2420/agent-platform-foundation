@@ -35,6 +35,18 @@ uv run agent show
 
 Runs are saved as plain text in `.data/runs/`, under the folder you run it from. The question, answer, and passages are deleted the first time you ask something after 90 days. Add `--no-save` to keep nothing.
 
+### With a bigger model
+
+If you have a key for Purdue's GenAI Studio, a 27-billion-parameter model there can answer instead. **This sends your question and the passages to Purdue,** so it only works for a folder you've marked as public:
+
+```bash
+uv run agent public docs
+export HOSTED_API_KEY="$(cat path/to/your/key)"
+uv run agent ask "Which type checker is authoritative?" --hosted
+```
+
+The mark covers everything in the folder, also what you add later. `agent public docs --remove` takes it away. Without `--hosted`, nothing goes to Purdue.
+
 ## How it works
 
 Keyword search picks up to six passages from your files, a local model drafts an answer from them, and code checks every quote before you see it. Every run is saved: what the model was given, what it said, the exact model and settings, and where the time went. The [architecture](docs/design/architecture.md) shows the parts and what comes later.

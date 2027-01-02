@@ -8,6 +8,8 @@ from agent_platform.domain.evidence import Quote, find_passage, quote_problem
 from agent_platform.domain.passages import Passage
 
 MAX_PASSAGES = 6
+# A bigger model uses more of them well. They still have to fit MAX_CHARACTERS.
+HOSTED_PASSAGES = 15
 # About 6,000 tokens, to fit num_ctx in models/ollama.py: a longer prompt is refused.
 MAX_CHARACTERS = 20_000
 

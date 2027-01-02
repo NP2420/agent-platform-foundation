@@ -5,7 +5,7 @@ from collections.abc import Callable, Sequence
 from datetime import datetime
 from typing import TypedDict
 
-from agent_platform.application.answering import answer_question
+from agent_platform.application.answering import MAX_PASSAGES, answer_question
 from agent_platform.application.ports import (
     Clock,
     DescribedModel,
@@ -152,6 +152,8 @@ async def record_run(
     model: RecordedModel,
     log: RunLog,
     seconds: float = TIME_LIMIT,
+    *,
+    passages: int = MAX_PASSAGES,
 ) -> Answer:
     """Answers the question, leaving a history that says how the run ended.
 
@@ -166,7 +168,7 @@ async def record_run(
             search = load()
             # Loading can't be interrupted, so a limit that passed meanwhile takes effect here.
             await asyncio.sleep(0.001)
-            answer = await answer_question(question, search, model)
+            answer = await answer_question(question, search, model, passages)
         log.store.save_content(RunContent(run_id=log.run_id, question=question, answer=answer))
     except asyncio.CancelledError, KeyboardInterrupt:
         # Ctrl+C. The second kind is a second press, while the first waits for reading to end.

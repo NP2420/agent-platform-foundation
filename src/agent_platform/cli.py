@@ -2,12 +2,14 @@
 
 import asyncio
 import os
+import shlex
+from functools import partial
 from pathlib import Path
 from typing import Annotated
 
 import httpx
 import typer
-from pydantic import TypeAdapter, ValidationError
+from pydantic import SecretStr, TypeAdapter, ValidationError
 
 from agent_platform.adapters.documents import Blank, document_names, read_documents
 from agent_platform.adapters.public_folders import PublicFolders, PublicFoldersError
@@ -25,6 +27,7 @@ from agent_platform.display import fail, one_line, print_answer, print_run, warn
 from agent_platform.domain.events import BrokenHistoryError, ModelName, replay
 from agent_platform.domain.ids import InvalidIdError, parse_run_id
 from agent_platform.domain.runs import IllegalTransitionError
+from agent_platform.models.hosted import hosted_key
 from agent_platform.models.ollama import DEFAULT_ADDRESS, ollama_address
 from agent_platform.retrieval.ranking import KeywordSearch
 
@@ -67,12 +70,12 @@ def _pages(blank: Blank) -> str:
     return f"{kind}{'s' if len(numbers) > 1 else ''} {shown}{more}"
 
 
-def _load(folder: Path) -> KeywordSearch:
+def _load(folder: Path, inside: Path | None = None) -> KeywordSearch:
     """Search over every document in the folder. A file that can't be used is named on stderr.
 
     Raises NothingToSearchError if they hold no text.
     """
-    documents = read_documents(folder)
+    documents = read_documents(folder, inside)
     for skipped in documents.skipped:
         warn(f"Skipped {one_line(skipped.file)}: {skipped.why}.")
     for blank in documents.blank:
@@ -96,6 +99,32 @@ def _checked_address(model: str, ollama_url: str) -> httpx.URL:
         raise typer.BadParameter(str(exc), param_hint=hint) from exc
 
 
+def _hosted_key() -> SecretStr:
+    # Not an option: the shell would save the key in its history.
+    try:
+        return hosted_key(os.environ.get("HOSTED_API_KEY", ""))
+    except ValueError as exc:
+        fail(f"--hosted needs your key in HOSTED_API_KEY: {exc}")
+
+
+def _public_folder(folder: Path) -> Path:
+    """Where the folder really is. Stops if nobody marked it as public."""
+    folders = PublicFolders(PUBLIC_FOLDERS)
+    try:
+        real = folders.locate(folder)
+        covered = folders.covers(real)
+    except PublicFoldersError as exc:
+        fail(one_line(str(exc)))
+    if not covered:
+        shown = one_line(str(real))
+        command = one_line(shlex.join(["uv", "run", "agent", "public", str(real)]))
+        fail(
+            f"{shown} isn't marked as public, so nothing was read or sent. "
+            f"If everything in it is public, run: {command}"
+        )
+    return real
+
+
 def _delete_old_content(clock: SystemClock) -> None:
     stuck = delete_old_content(RUNS, clock.now())
     if stuck:
@@ -105,6 +134,7 @@ def _delete_old_content(clock: SystemClock) -> None:
 
 @app.command()
 def ask(
+    context: typer.Context,
     question: str,
     docs: _Docs = Path("docs"),
     model: _Model = "qwen3:4b-q4_K_M",
@@ -112,16 +142,33 @@ def ask(
     save: Annotated[
         bool, typer.Option(help=f"Keep the question and answer in {RUNS} for 90 days.")
     ] = True,
+    hosted: Annotated[
+        bool,
+        typer.Option(
+            "--hosted",
+            help="Use the bigger model at Purdue. Sends your question and the passages there, so "
+            "it needs a folder marked with `agent public`.",
+        ),
+    ] = False,
 ) -> None:
     """Answer one question from the documents in a folder."""
     if problem := question_problem(question):
         raise typer.BadParameter(problem)
-    address = _checked_address(model, ollama_url)
+    asking = Asking(RUNS if save else None)
+    if hosted:
+        sources = map(context.get_parameter_source, ("model", "ollama_url"))
+        # Settings for the local model may stay in the environment.
+        if any(source is not None and source.name == "COMMANDLINE" for source in sources):
+            raise typer.BadParameter("--hosted can't be used with --model or --ollama-url")
+        folder, key = _public_folder(docs), _hosted_key()
+        ask_it = partial(asking.ask_hosted, question, lambda: _load(folder, inside=folder), key)
+    else:
+        address = _checked_address(model, ollama_url)
+        ask_it = partial(asking.ask, question, lambda: _load(docs), address, model)
 
     _delete_old_content(SystemClock())
-    asking = Asking(RUNS if save else None)
     try:
-        answer = asyncio.run(asking.ask(question, lambda: _load(docs), address, model))
+        answer = asyncio.run(ask_it())
     except RunError as exc:
         fail(str(exc))
     finally:

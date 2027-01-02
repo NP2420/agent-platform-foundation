@@ -18,6 +18,8 @@ from agent_platform.models.prompt import REPLY_SCHEMA, SYSTEM_PROMPT, user_messa
 # Not a setting: documents and the key only ever go here.
 ADDRESS = "https://genai.rcac.purdue.edu/api"
 MODEL = "qwen3.8:27b"
+# What a saved run calls it, so it can't be mistaken for a model on this computer.
+RECORDED_NAME = f"purdue/{MODEL}"
 OPTIONS: dict[str, int] = {"temperature": 0, "seed": 42, "max_tokens": 1000}
 
 TRIES = 3

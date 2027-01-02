@@ -9,11 +9,13 @@ from pathlib import Path
 
 import pytest
 from pdfs import make_pdf
+from pydantic import SecretStr
 from slides import add_slide, deck_bytes, new_deck
 from typer.testing import CliRunner, Result
 
 from agent_platform import asking, cli
 from agent_platform.adapters import documents
+from agent_platform.application.answering import HOSTED_PASSAGES, MAX_PASSAGES
 from agent_platform.application.ports import ModelError, ModelReply, ModelUsage
 from agent_platform.application.recording import record_run
 from agent_platform.asking import MAX_QUESTION
@@ -22,6 +24,7 @@ from agent_platform.domain.answers import Draft
 from agent_platform.domain.events import ModelDetails, Setting
 from agent_platform.domain.evidence import Quote
 from agent_platform.domain.passages import Passage
+from agent_platform.models.hosted import HostedModel
 from agent_platform.models.ollama import OPTIONS, OllamaModel
 from agent_platform.models.prompt import PROMPT_VERSION
 
@@ -510,6 +513,139 @@ def test_marks_are_never_looked_for_in_the_current_folder(
     monkeypatch.setenv("XDG_CONFIG_HOME", value)
 
     assert cli.settings_folder() == Path.home() / ".config/agent-platform"
+
+
+@pytest.fixture
+def sent(monkeypatch: pytest.MonkeyPatch) -> list[Sequence[Passage]]:
+    """The passages of each call to the hosted model. The local one must not be asked."""
+    calls: list[Sequence[Passage]] = []
+
+    async def draft(self: HostedModel, question: str, passages: Sequence[Passage]) -> ModelReply:
+        calls.append(passages)
+        return ModelReply(draft=FINE, usage=ModelUsage(prompt_tokens=1_650, answer_tokens=185))
+
+    monkeypatch.setattr(HostedModel, "draft", draft)
+    monkeypatch.setattr(OllamaModel, "draft", None)
+    monkeypatch.setenv("HOSTED_API_KEY", "sk-very-secret")
+    return calls
+
+
+def ask_hosted(docs: Path, *options: str) -> Result:
+    command = ["ask", "pump pressure?", "--docs", str(docs), "--hosted", *options]
+    return CliRunner().invoke(app, command)
+
+
+def test_a_marked_folder_can_be_asked_about_with_the_hosted_model(
+    docs: Path, sent: list[Sequence[Passage]]
+) -> None:
+    for number in range(HOSTED_PASSAGES):
+        (docs / f"{number}.md").write_text(f"# Pump {number}\nThe pump.\n", encoding="utf-8")
+    public(docs, typed="y\n")
+    result = ask_hosted(docs)
+
+    assert result.exit_code == 0
+    assert "  350 bar.\n" in result.stdout
+    assert [len(passages) for passages in sent] == [HOSTED_PASSAGES]
+    assert (
+        "\nMADE WITH\n"
+        "  model         purdue/qwen3.8:27b\n"
+        "  settings      temperature 0, seed 42, answer limit 1000\n"
+    ) in show().stdout
+    for file in RUNS.iterdir():
+        assert "sk-very-secret" not in file.read_text(encoding="utf-8")
+
+
+def test_an_unmarked_folder_is_refused_before_it_is_read(
+    monkeypatch: pytest.MonkeyPatch, docs: Path, sent: list[Sequence[Passage]]
+) -> None:
+    monkeypatch.setattr(cli, "read_documents", None)
+    monkeypatch.delenv("HOSTED_API_KEY")
+    result = ask_hosted(docs)
+
+    assert result.exit_code == 1
+    assert "isn't marked as public, so nothing was read or sent" in result.stderr
+    assert f"uv run agent public {docs}" in result.stderr
+    assert sent == []
+
+
+def test_a_link_from_a_marked_folder_does_not_get_round_the_mark(
+    docs: Path, tmp_path_factory: pytest.TempPathFactory, sent: list[Sequence[Passage]]
+) -> None:
+    marked = tmp_path_factory.mktemp("marked")
+    (marked / "a.md").write_text("# Pump\nPublic.\n", encoding="utf-8")
+    (marked / "link").symlink_to(docs)
+    (marked / "pump.md").symlink_to(docs / "pump.md")
+    public(marked, typed="y\n")
+
+    assert ask_hosted(marked / "link").exit_code == 1
+    assert sent == []
+    assert ask_hosted(marked).exit_code == 0
+    assert [[passage.file for passage in passages] for passages in sent] == [["a.md"]]
+
+
+@pytest.mark.parametrize("key", ["", "sk-v\u00e9ry-secret"], ids=["none", "damaged"])
+def test_a_missing_or_damaged_key_is_an_error(
+    monkeypatch: pytest.MonkeyPatch, docs: Path, sent: list[Sequence[Passage]], key: str
+) -> None:
+    public(docs, typed="y\n")
+    monkeypatch.setenv("HOSTED_API_KEY", key)
+    result = ask_hosted(docs)
+
+    assert result.exit_code == 1
+    assert "HOSTED_API_KEY" in result.stderr
+    assert "secret" not in result.stderr
+    assert sent == []
+
+
+def test_a_local_model_cannot_be_chosen_for_the_hosted_service(
+    monkeypatch: pytest.MonkeyPatch, docs: Path, sent: list[Sequence[Passage]]
+) -> None:
+    public(docs, typed="y\n")
+
+    for option, value in (("--model", "another"), ("--ollama-url", "http://elsewhere")):
+        assert ask_hosted(docs, option, value).exit_code == 2
+    assert sent == []
+    monkeypatch.setenv("AGENT_MODEL", "another")
+    assert ask_hosted(docs).exit_code == 0
+
+
+def test_damaged_marks_stop_the_hosted_model(docs: Path, sent: list[Sequence[Passage]]) -> None:
+    cli.PUBLIC_FOLDERS.write_text("?", encoding="utf-8")
+
+    assert "is damaged" in ask_hosted(docs).stderr
+    assert sent == []
+
+
+def test_a_folder_swapped_for_a_link_after_the_check_is_not_sent(
+    monkeypatch: pytest.MonkeyPatch, docs: Path, sent: list[Sequence[Passage]]
+) -> None:
+    marked = docs / "marked"
+    marked.mkdir()
+    (marked / "a.md").write_text("# Pump\nPublic.\n", encoding="utf-8")
+    public(marked, typed="y\n")
+    key = cli.hosted_key
+
+    def swap(text: str) -> SecretStr:
+        (marked / "a.md").unlink()
+        marked.rmdir()
+        marked.symlink_to(docs)
+        return key(text)
+
+    monkeypatch.setattr(cli, "hosted_key", swap)
+
+    assert "nothing to search" in ask_hosted(marked).stderr
+    assert sent == []
+
+
+def test_the_local_model_still_gets_fewer_passages(
+    monkeypatch: pytest.MonkeyPatch, docs: Path
+) -> None:
+    for number in range(HOSTED_PASSAGES):
+        (docs / f"{number}.md").write_text(f"# Pump {number}\nThe pump.\n", encoding="utf-8")
+    ask(monkeypatch, docs, FINE)
+    answer = json.loads(the_file("content.json").read_text(encoding="utf-8"))["answer"]
+
+    assert len(answer["passages"]) == MAX_PASSAGES
 
 
 @pytest.fixture
