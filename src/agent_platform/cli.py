@@ -11,6 +11,9 @@ import httpx
 import typer
 from pydantic import SecretStr, TypeAdapter, ValidationError
 
+# Loaded when the page is opened: every other command would start about twice as slowly.
+lazy import uvicorn
+
 from agent_platform.adapters.documents import Blank, document_names, read_documents
 from agent_platform.adapters.public_folders import PublicFolders, PublicFoldersError
 from agent_platform.adapters.run_files import (
@@ -30,6 +33,7 @@ from agent_platform.domain.runs import IllegalTransitionError
 from agent_platform.models.hosted import hosted_key
 from agent_platform.models.ollama import DEFAULT_ADDRESS, ollama_address
 from agent_platform.retrieval.ranking import KeywordSearch
+lazy from agent_platform.web.app import HOSTS, Reply, create_app
 
 app = typer.Typer(no_args_is_help=True)
 
@@ -175,6 +179,38 @@ def ask(
         if asking.not_saved is not None:
             warn(f"This run wasn't fully saved: {asking.not_saved}.")
     print_answer(answer)
+
+
+@app.command()
+def web(
+    docs: _Docs = Path("docs"),
+    model: _Model = "qwen3:4b-q4_K_M",
+    ollama_url: _OllamaUrl = DEFAULT_ADDRESS,
+    port: Annotated[int, typer.Option(min=1024, max=65_535)] = 8000,
+) -> None:
+    """Ask questions in the browser, on this computer only. The documents are read once."""
+    address = _checked_address(model, ollama_url)
+    _delete_old_content(SystemClock())
+    try:
+        search = _load(docs)
+    except NothingToSearchError as exc:
+        fail(str(exc))
+
+    async def answer(question: str) -> Reply:
+        asking = Asking(RUNS)
+        answered = await asking.ask(question, lambda: search, address, model)
+        return Reply(run_id=asking.run_id, answer=answered, not_saved=asking.not_saved)
+
+    typer.echo(f"Open http://localhost:{port} in your browser. Ctrl+C stops it.")
+    # Never an option: anyone who can reach the page can read the documents.
+    # Ctrl+C gives an answer that is still being written three seconds.
+    uvicorn.run(
+        create_app(answer),
+        host=HOSTS[0],
+        port=port,
+        log_level="error",
+        timeout_graceful_shutdown=3,
+    )
 
 
 @app.command()
