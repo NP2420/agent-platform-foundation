@@ -2,15 +2,17 @@ import asyncio
 import json
 import os
 import re
+import socket
 import subprocess
 import sys
 import time
-from collections.abc import Iterator, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from functools import partial
 from pathlib import Path
 
 import httpx
 import pytest
+import uvicorn
 from fastapi import FastAPI
 from pdfs import make_pdf
 from pydantic import SecretStr
@@ -940,19 +942,53 @@ def test_control_codes_in_a_question_are_not_replayed(
     assert show().stdout.startswith("QUESTION\n  pump[2K?\n")
 
 
+def free_port() -> int:
+    with socket.create_server(("127.0.0.1", 0)) as server:
+        return server.getsockname()[1]
+
+
+def serve(
+    monkeypatch: pytest.MonkeyPatch, docs: Path, use: Callable[[FastAPI], None], port: int
+) -> Result:
+    """Starts the page, with `use` in place of the server's own loop."""
+
+    def run(server: uvicorn.Server, sockets: list[socket.socket]) -> None:
+        # Nothing but this computer may reach the page.
+        assert [each.getsockname() for each in sockets] == [("127.0.0.1", port)]
+        assert isinstance(server.config.app, FastAPI)
+        use(server.config.app)
+
+    monkeypatch.setattr(uvicorn.Server, "run", run)
+    return CliRunner().invoke(app, ["web", "--docs", str(docs), "--port", str(port)])
+
+
 def test_the_page_is_only_for_this_computer(monkeypatch: pytest.MonkeyPatch, docs: Path) -> None:
-    served: list[dict[str, object]] = []
+    served: list[FastAPI] = []
+    port = free_port()
 
-    def run(app: object, **options: object) -> None:
-        served.append(options)
-
-    monkeypatch.setattr("uvicorn.run", run)
-
-    result = CliRunner().invoke(app, ["web", "--docs", str(docs), "--port", "9000"])
+    result = serve(monkeypatch, docs, served.append, port)
 
     assert result.exit_code == 0
-    assert "http://localhost:9000" in result.stdout
-    assert [(each["host"], each["port"]) for each in served] == [("127.0.0.1", 9000)]
+    assert result.stdout == f"Open http://127.0.0.1:{port} in your browser. Ctrl+C stops it.\n"
+    assert len(served) == 1
+
+
+def test_ctrl_c_is_an_ordinary_way_to_stop(monkeypatch: pytest.MonkeyPatch, docs: Path) -> None:
+    def stop(served: FastAPI) -> None:
+        raise KeyboardInterrupt
+
+    assert serve(monkeypatch, docs, stop, free_port()).exit_code == 0
+
+
+def test_a_port_that_is_taken_is_explained(monkeypatch: pytest.MonkeyPatch, docs: Path) -> None:
+    served: list[FastAPI] = []
+    with socket.create_server(("127.0.0.1", 0)) as other:
+        port = other.getsockname()[1]
+        result = serve(monkeypatch, docs, served.append, port)
+
+    # Nothing may say that the page is open.
+    assert (result.exit_code, result.stdout, served) == (1, "", [])
+    assert result.stderr == (f"Error: port {port} is already in use; choose another with --port\n")
 
 
 def test_the_page_answers_like_the_command_and_saves_the_run(
@@ -963,7 +999,7 @@ def test_the_page_answers_like_the_command_and_saves_the_run(
 
     replies: list[httpx.Response] = []
 
-    def run(served: FastAPI, **options: object) -> None:
+    def use(served: FastAPI) -> None:
         async def ask_twice() -> None:
             # Read once, when the server starts.
             (docs / "pump.md").unlink()
@@ -977,9 +1013,7 @@ def test_the_page_answers_like_the_command_and_saves_the_run(
         asyncio.run(ask_twice())
 
     monkeypatch.setattr(OllamaModel, "draft", draft)
-    monkeypatch.setattr("uvicorn.run", run)
-
-    assert CliRunner().invoke(app, ["web", "--docs", str(docs)]).exit_code == 0
+    assert serve(monkeypatch, docs, use, free_port()).exit_code == 0
     bodies = [reply.json() for reply in replies]
     assert [body["answer"]["text"] for body in bodies] == [FINE.text] * 2
     assert {body["run_id"] for body in bodies} == {
@@ -1004,7 +1038,7 @@ def test_the_page_shows_only_the_sources_of_a_saved_run(
     run_id = saved.name.removesuffix(".content.json")
     replies: list[int] = []
 
-    def run(served: FastAPI, **options: object) -> None:
+    def use(served: FastAPI) -> None:
         async def look() -> None:
             transport = httpx.ASGITransport(served)
             async with httpx.AsyncClient(transport=transport, base_url="http://localhost") as page:
@@ -1014,9 +1048,7 @@ def test_the_page_shows_only_the_sources_of_a_saved_run(
 
         asyncio.run(look())
 
-    monkeypatch.setattr("uvicorn.run", run)
-
-    assert CliRunner().invoke(app, ["web", "--docs", str(tmp_path)]).exit_code == 0
+    assert serve(monkeypatch, tmp_path, use, free_port()).exit_code == 0
     assert asked.exit_code == 0
     assert replies == [200, 404, 404, 404]
 
@@ -1028,7 +1060,7 @@ def test_a_mark_given_on_the_page_is_saved_beside_the_run(
     [saved] = RUNS.glob("*.content.json")
     run_id = saved.name.removesuffix(".content.json")
 
-    def run(served: FastAPI, **options: object) -> None:
+    def use(served: FastAPI) -> None:
         async def give() -> None:
             home = "http://localhost"
             transport = httpx.ASGITransport(served)
@@ -1038,9 +1070,7 @@ def test_a_mark_given_on_the_page_is_saved_beside_the_run(
 
         asyncio.run(give())
 
-    monkeypatch.setattr("uvicorn.run", run)
-
-    assert CliRunner().invoke(app, ["web", "--docs", str(docs)]).exit_code == 0
+    assert serve(monkeypatch, docs, use, free_port()).exit_code == 0
     assert "It's 351." in (RUNS / f"{run_id}.mark.json").read_text(encoding="utf-8")
 
 
