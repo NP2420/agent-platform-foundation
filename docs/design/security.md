@@ -118,6 +118,7 @@ CaMeL-style data-flow capabilities (arXiv 2503.18813) are the reference if neith
 | A document tells the model to | What limits it |
 |---|---|
 | Give a false answer | Quotes are checked and the source is shown. A false document with real quotes still gets through |
+| Follow words a person can't see | Invisible characters are taken out when a file is read, except two that join letters in some languages, and a file with them in its name is skipped. Words in white or tiny letters in a PDF, and comments in Markdown, are still read |
 | Keep searching | A limit on searches and on time |
 | Read other files | Search covers only the chosen folder, without hidden files, or links to them or out of the folder. Each file is checked once it is open, so swapping it for a link in between doesn't help. A hard link can't be told apart from the file itself, so one placed in the folder is read |
 | Fill the memory | A file over 10 MB is skipped. There is no limit on the whole folder yet |

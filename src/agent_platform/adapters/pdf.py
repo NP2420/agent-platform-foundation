@@ -18,7 +18,9 @@ def _text(document: pypdfium2.PdfDocument, index: int) -> str:
     except pypdfium2.PdfiumError:
         # One damaged page must not lose the others. It's reported as having no text.
         return ""
-    return _HIDDEN.sub("", text)
+    # Some fonts store the hyphen they draw as U+00AD. Everywhere else that one is invisible, and
+    # taken out, which would turn "10-15" into "1015".
+    return _HIDDEN.sub("", text).replace("\u00ad", "-")
 
 
 def read_pdf(content: bytes) -> list[tuple[str, str]]:

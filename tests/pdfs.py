@@ -2,9 +2,16 @@
 
 from collections.abc import Sequence
 
+# Says which characters a font's codes stand for. The hyphen, code AD, is called U+00AD.
+_MEANINGS = b"""begincmap 1 begincodespacerange <00> <FF> endcodespacerange
+2 beginbfrange <20> <7E> <0020> <AD> <AD> <00AD> endbfrange endcmap"""
 
-def make_pdf(pages: Sequence[str], *, locked: bool = False) -> bytes:
-    """A PDF with one page for each text. A line break starts a new line on the page."""
+
+def make_pdf(pages: Sequence[str], *, locked: bool = False, soft_hyphens: bool = False) -> bytes:
+    """A PDF with one page for each text. A line break starts a new line on the page.
+
+    With soft_hyphens, U+00AD in the text is drawn as a hyphen, and keeps that code.
+    """
     kids = " ".join(f"{4 + 2 * n} 0 R" for n in range(len(pages)))
     objects = [
         b"<< /Type /Catalog /Pages 2 0 R >>",
@@ -19,6 +26,12 @@ def make_pdf(pages: Sequence[str], *, locked: bool = False) -> bytes:
             f"/Resources << /Font << /F1 3 0 R >> >> >>".encode(),
             b"<< /Length %d >>\nstream\n%s\nendstream" % (len(drawn), drawn),
         ]
+    if soft_hyphens:
+        objects[2] = (
+            b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding "
+            b"/ToUnicode %d 0 R >>" % (len(objects) + 1)
+        )
+        objects.append(b"<< /Length %d >>\nstream\n%s\nendstream" % (len(_MEANINGS), _MEANINGS))
     trailer = f"/Size {len(objects) + 1} /Root 1 0 R"
     if locked:
         # Check values that no password matches.
