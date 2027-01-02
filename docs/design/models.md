@@ -1,6 +1,6 @@
 # Models: Gateway, Profiles, and Evaluation
 
-**Status:** The provider abstraction and configurable profiles are accepted; one profile (`primary`) for now. Both tool-call methods, no automatic fallback, the licence registry, and pinned digests are accepted (2026-11-27). Routing policy stays open until benchmarked. Built so far: an adapter for Ollama, with `qwen3:4b-q4_K_M` as the default model, and one for Purdue's GenAI Studio, with `qwen3.8:27b`, which no command uses yet. Profiles, the registry, the digest check, retries, and tool calls aren't built; each run records the digest it used, if the server tells it.
+**Status:** The provider abstraction and configurable profiles are accepted; one profile (`primary`) for now. Both tool-call methods, no automatic fallback, the licence registry, and pinned digests are accepted (2026-11-27). Routing policy stays open until benchmarked. Built so far: an adapter for Ollama, with `qwen3:4b-q4_K_M` as the default model, and one for Purdue's GenAI Studio, with `qwen3.8:27b`, which no command uses yet. Only the second retries. Profiles, the registry, the digest check, and tool calls aren't built; each run records the digest it used, if the server tells it.
 
 ## Goals
 
@@ -71,7 +71,7 @@ The model can suggest delegation; the router and policy decide whether another m
 | Provider | Role | Notes |
 |---|---|---|
 | Ollama | Default, local | Free, private; limited to models that fit 6 GB of VRAM |
-| Hosted, through the chat API that Purdue and Groq share | Optional, free | Public documents only. Purdue is built: at most 20 requests a minute, and no retries yet. It gives no digest or dated model ID, so a model that changes there can't be noticed. Its address is fixed in the code, so text and the key can't be sent elsewhere by a wrong setting |
+| Hosted, through the chat API that Purdue and Groq share | Optional, free | Public documents only. Purdue is built: 20 requests a minute, so a call is tried up to 3 times within 50 seconds. It gives no digest or dated model ID, so a model that changes there can't be noticed. Its address is fixed in the code, so text and the key can't be sent elsewhere by a wrong setting |
 | Fake | Tests | Scripted responses and errors; no network |
 
 Every call records input and output tokens, latency, and cost (computed from a configured price table for hosted models; zero for local). Runs enforce token and spend budgets ([runtime spec](runtime.md#budgets)). API keys come from the environment and never appear in logs, traces, or the repository.
