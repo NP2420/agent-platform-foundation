@@ -16,7 +16,8 @@
           <textarea id="question" rows="2" maxlength="2000" required autofocus></textarea>
           <button id="send">Ask</button>
         </form>
-        <p id="progress" role="status"></p>
+        <!-- The seconds are left out of the status, or a screen reader would read out each one. -->
+        <p id="progress"><span id="state" role="status"></span> <span id="seconds"></span></p>
         <article id="reply" hidden>
           <h2 id="asked"></h2>
           <p id="warning"></p>

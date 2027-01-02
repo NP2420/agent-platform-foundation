@@ -5,6 +5,7 @@
   --ink: light-dark(#1d1e20, #ececea);
   --quiet: light-dark(#5d6066, #a3a7ad);
   --line: light-dark(#dcdad3, #36393e);
+  --edge: light-dark(#85827a, #73777e);
   --accent: light-dark(#1f5fa8, #8ab8f0);
   --marked: light-dark(#ffe9a3, #6a5413);
   --alarm: light-dark(#9a3b12, #f0a27d);
@@ -24,7 +25,7 @@ h3 { font-size: 0.85rem; color: var(--quiet); font-weight: 600; margin-top: 1.5r
 form { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem 0.75rem; }
 #mark { grid-template-columns: 1fr auto auto; margin-top: 1.5rem; }
 label { grid-column: 1 / -1; color: var(--quiet); font-size: 0.85rem; }
-textarea, input, button { font: inherit; color: inherit; border: 1px solid var(--line); border-radius: 0.5rem; }
+textarea, input, button { font: inherit; color: inherit; border: 1px solid var(--edge); border-radius: 0.5rem; }
 textarea, input { background: var(--card); padding: 0.6rem 0.75rem; resize: vertical; min-width: 0; }
 #mark button { padding: 0 1rem; }
 button { cursor: pointer; background: var(--card); }
@@ -37,7 +38,8 @@ button { cursor: pointer; background: var(--card); }
 #warning { color: var(--alarm); font-weight: 600; margin-top: 0.5rem; }
 #quotes { list-style: none; padding: 0; display: grid; gap: 0.5rem; margin-top: 0.5rem; }
 #quotes button, .unchecked { width: 100%; text-align: left; padding: 0.7rem 0.9rem; }
-#quotes button[aria-pressed="true"] { border-color: var(--accent); }
+/* Thicker too, because the colours alone are hard to tell apart. */
+#quotes button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 #quotes q { display: block; overflow-wrap: anywhere; }
 #quotes span { color: var(--quiet); font-size: 0.85rem; }
 .unchecked { border: 1px dashed var(--alarm); border-radius: 0.5rem; }
