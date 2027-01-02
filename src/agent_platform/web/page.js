@@ -99,15 +99,24 @@ function showReply(question, { run_id, answer, not_saved }) {
   find("quotes-title").hidden = quotes.length === 0;
   show("run", not_saved ? `This run wasn't fully saved: ${not_saved}.` : `Saved as run ${run_id}`);
   find("reply").dataset.status = answer.status;
+  // Nothing can be marked if nothing was saved.
+  find("mark").hidden = Boolean(not_saved);
+  find("mark").reset();
+  find("mark").dataset.run = run_id;
+  show("marked", "");
   find("reply").hidden = false;
   find("quotes").querySelector("button")?.click();
 }
 
-async function ask(question) {
-  const response = await fetch("/ask", {
+// The browser's own words for a server that's gone say nothing useful.
+const reason = (error) =>
+  error instanceof TypeError ? "The server has stopped. Start it again." : error.message;
+
+async function send(address, body) {
+  const response = await fetch(address, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ question }),
+    body: JSON.stringify(body),
   });
   const reply = await response.json();
   if (!response.ok) throw new Error(reply.error);
@@ -131,14 +140,31 @@ find("form").addEventListener("submit", async (event) => {
   find("source").hidden = true;
   let problem = "";
   try {
-    showReply(question, await ask(question));
+    showReply(question, await send("/ask", { question }));
   } catch (error) {
-    // The browser's own words for a server that's gone say nothing useful.
-    problem = error instanceof TypeError ? "The server has stopped. Start it again." : error.message;
+    problem = reason(error);
   }
   clearInterval(timer);
   show("progress", problem);
   find("send").disabled = false;
+});
+
+find("mark").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const run = find("mark").dataset.run;
+  const good = event.submitter?.value === "good";
+  const buttons = find("mark").querySelectorAll("button");
+  // A second click could reach the server first, and the wrong mark would stay.
+  for (const button of buttons) button.disabled = true;
+  let result = `Marked as ${good ? "good" : "bad"}. Only this computer has it.`;
+  try {
+    await send(`/mark/${run}`, { good, note: find("note").value });
+  } catch (error) {
+    result = `Not saved: ${reason(error)}`;
+  }
+  for (const button of buttons) button.disabled = false;
+  // Another question may have been asked meanwhile.
+  if (run === find("mark").dataset.run) show("marked", result);
 });
 
 find("question").addEventListener("keydown", (event) => {

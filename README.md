@@ -39,7 +39,7 @@ Only your own computer can open that page. The files are read when it starts, so
 uv run agent show
 ```
 
-Runs are saved as plain text in `.data/runs/`, under the folder you run it from. The question, answer, and passages are deleted the first time you ask something after 90 days. Add `--no-save` to keep nothing.
+Runs are saved as plain text in `.data/runs/`, under the folder you run it from. The question, answer, and passages, and any Good or Bad you gave on the page, are deleted the first time you ask something after 90 days. Add `--no-save` to keep nothing.
 
 ### With a bigger model
 

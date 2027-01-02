@@ -3,10 +3,12 @@
 from collections.abc import Callable
 from datetime import datetime, timedelta
 from pathlib import Path
+from typing import Annotated
 
-from pydantic import TypeAdapter, ValidationError
+from pydantic import Field, TypeAdapter, ValidationError
 
 from agent_platform.application.ports import RunContent
+from agent_platform.domain.base import DomainModel
 from agent_platform.domain.events import Event
 from agent_platform.domain.ids import InvalidIdError, RunId, parse_run_id
 
@@ -66,6 +68,24 @@ class RunFiles:
         ignore = self._folder / ".gitignore"
         if not ignore.exists():
             replace_file(ignore, "*\n")
+
+
+class Mark(DomainModel):
+    """What the person thought of an answer. Bad ones become draft questions for the evals."""
+
+    good: bool
+    note: Annotated[str, Field(max_length=2_000)] = ""
+
+
+def save_mark(folder: Path, run_id: RunId, mark: Mark) -> str | None:
+    """Saves it beside the question and answer, over any earlier mark. The reason if it can't."""
+    if not _content_file(folder, run_id).is_file():
+        return "this question and answer are no longer saved"
+    try:
+        replace_file(folder / f"{run_id}.mark.json", mark.model_dump_json() + "\n")
+    except OSError as exc:
+        return exc.strerror or "the file can't be written"
+    return None
 
 
 def _append(path: Path, text: str) -> None:
@@ -131,15 +151,19 @@ def read_content(folder: Path, run_id: RunId) -> RunContent | None:
 
 
 def delete_old_content(folder: Path, now: datetime) -> list[Path]:
-    """Deletes questions and answers past their lifetime, and returns any that wouldn't go.
+    """Deletes questions, answers, and marks past their lifetime, and returns any that wouldn't go.
 
     The events stay.
     """
     stuck: list[Path] = []
-    # The last star finds an unfinished copy, which holds the same private text.
-    for file in sorted(folder.glob("*.content.json*")):
+    # The last star finds an unfinished copy, which holds the same private text. Marks come last,
+    # so one whose answer has just been deleted goes too, even if it was given later.
+    for file in [*sorted(folder.glob("*.content.json*")), *sorted(folder.glob("*.mark.json*"))]:
         try:
-            if file.stat().st_mtime < (now - CONTENT_LIFETIME).timestamp():
+            old = file.stat().st_mtime < (now - CONTENT_LIFETIME).timestamp()
+            run, kind, *_ = file.name.split(".")
+            alone = kind == "mark" and not file.with_name(f"{run}.content.json").exists()
+            if old or alone:
                 file.unlink()
         except FileNotFoundError:
             # Another run deleted it first.

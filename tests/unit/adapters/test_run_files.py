@@ -11,11 +11,13 @@ from pydantic import TypeAdapter
 
 from agent_platform.adapters.run_files import (
     CONTENT_LIFETIME,
+    Mark,
     RunFiles,
     delete_old_content,
     newest_run,
     read_content,
     read_events,
+    save_mark,
 )
 from agent_platform.application.ports import RunContent
 from agent_platform.domain.events import Event, RunAccepted, RunStarted
@@ -205,3 +207,36 @@ def test_there_may_be_nothing_to_delete_yet(folder: Path) -> None:
     folder.mkdir(parents=True)
     (folder / "gone.content.json").symlink_to("nowhere")
     assert delete_old_content(folder, NOW) == []
+
+
+def test_a_mark_is_kept_beside_its_run_and_deleted_with_it(folder: Path) -> None:
+    mark = Mark(good=False, note="It's 351.")
+    RunFiles(folder).save_content(CONTENT)
+
+    assert save_mark(folder, RUN, Mark(good=True)) is None
+    assert save_mark(folder, RUN, mark) is None
+    file = folder / f"{RUN}.mark.json"
+    assert Mark.model_validate_json(file.read_bytes()) == mark
+
+    assert delete_old_content(folder, NOW) == []
+    assert file.exists()
+
+    # The mark itself is new.
+    make_old(folder / f"{RUN}.content.json")
+    assert delete_old_content(folder, NOW) == []
+    assert not file.exists()
+
+
+def test_a_run_that_was_not_saved_cannot_be_marked(folder: Path) -> None:
+    RunFiles(folder).save_content(CONTENT)
+    unknown = RunId(_ids.new_id())
+
+    assert save_mark(folder, unknown, Mark(good=True)) is not None
+    assert not list(folder.glob("*.mark.json*"))
+
+
+def test_a_mark_that_cannot_be_written_says_why(folder: Path) -> None:
+    RunFiles(folder).save_content(CONTENT)
+    (folder / f"{RUN}.mark.json").mkdir()
+
+    assert save_mark(folder, RUN, Mark(good=True)) == "Is a directory"

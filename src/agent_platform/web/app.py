@@ -17,6 +17,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from starlette.middleware.base import RequestResponseEndpoint
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from agent_platform.adapters.run_files import Mark
 from agent_platform.application.ports import RunError
 from agent_platform.asking import question_problem
 from agent_platform.domain.answers import Answer
@@ -71,7 +72,7 @@ async def _unexpected(request: Request, exc: Exception) -> Response:
 
 
 async def _unreadable(request: Request, exc: RequestValidationError) -> Response:
-    return _error(422, "that isn't a question this page can send")
+    return _error(422, "that isn't something this page can send")
 
 
 async def _unknown_run(request: Request, exc: InvalidIdError) -> Response:
@@ -79,17 +80,22 @@ async def _unknown_run(request: Request, exc: InvalidIdError) -> Response:
 
 
 def create_app(
-    answer: Callable[[str], Awaitable[Reply]], picture: Callable[[RunId, int], bytes | None]
+    answer: Callable[[str], Awaitable[Reply]],
+    picture: Callable[[RunId, int], bytes | None],
+    mark: Callable[[RunId, Mark], str | None],
 ) -> FastAPI:
     """`answer` raises RunError if there is no answer to show.
 
-    `picture` draws the page that a run's passage came from, or gives None if it can't.
+    `picture` draws the page that a run's passage came from, or gives None if it can't. `mark`
+    saves what the person thought of an answer, or gives the reason if it can't.
     """
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     # The model answers one question at a time, and a second would only use up its time limit.
     busy = asyncio.Lock()
     # Drawing a page can take a lot of memory.
     drawing = threading.Lock()
+    # Two marks for one answer would write the same unfinished file.
+    marking = threading.Lock()
 
     app.middleware("http")(_guard)
     # Added last, so it runs first.
@@ -114,6 +120,15 @@ def create_app(
         if drawn is None:
             return _error(404, "there is no picture of this page")
         return Response(drawn, media_type="image/png")
+
+    @app.post("/mark/{run_id}")
+    def save_mark(run_id: str, sent: Mark) -> Response:
+        wanted = parse_run_id(run_id)
+        with marking:
+            problem = mark(wanted, sent)
+        if problem is not None:
+            return _error(404, problem)
+        return JSONResponse({})
 
     @app.post("/ask")
     async def ask(sent: Question) -> Response:

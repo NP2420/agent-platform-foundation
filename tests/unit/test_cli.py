@@ -1021,6 +1021,29 @@ def test_the_page_shows_only_the_sources_of_a_saved_run(
     assert replies == [200, 404, 404, 404]
 
 
+def test_a_mark_given_on_the_page_is_saved_beside_the_run(
+    monkeypatch: pytest.MonkeyPatch, docs: Path
+) -> None:
+    ask(monkeypatch, docs, FINE)
+    [saved] = RUNS.glob("*.content.json")
+    run_id = saved.name.removesuffix(".content.json")
+
+    def run(served: FastAPI, **options: object) -> None:
+        async def give() -> None:
+            home = "http://localhost"
+            transport = httpx.ASGITransport(served)
+            async with httpx.AsyncClient(transport=transport, base_url=home) as page:
+                sent = {"good": False, "note": "It's 351."}
+                await page.post(f"/mark/{run_id}", json=sent, headers={"origin": home})
+
+        asyncio.run(give())
+
+    monkeypatch.setattr("uvicorn.run", run)
+
+    assert CliRunner().invoke(app, ["web", "--docs", str(docs)]).exit_code == 0
+    assert "It's 351." in (RUNS / f"{run_id}.mark.json").read_text(encoding="utf-8")
+
+
 def test_the_page_needs_something_to_search(tmp_path: Path) -> None:
     result = CliRunner().invoke(app, ["web", "--docs", str(tmp_path)])
 
