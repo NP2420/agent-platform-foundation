@@ -1,12 +1,15 @@
 import asyncio
 import json
 import re
+import threading
+import time
 from collections.abc import Awaitable, Callable
 
 import httpx
 import pytest
 from fakes import SequentialIds
 
+from agent_platform.adapters.run_files import Mark
 from agent_platform.application.ports import ModelError
 from agent_platform.asking import MAX_QUESTION
 from agent_platform.domain.answers import Answer, AnswerStatus
@@ -30,6 +33,10 @@ def no_picture(run_id: RunId, passage: int) -> bytes | None:
     return None
 
 
+def no_mark(run_id: RunId, mark: Mark) -> str | None:
+    return "the disk is full"
+
+
 def ask(
     answer: Callable[[str], Awaitable[Reply]],
     question: object = "What is the limit?",
@@ -37,7 +44,9 @@ def ask(
     origin: str | None = HOME,
 ) -> httpx.Response:
     async def run() -> httpx.Response:
-        transport = httpx.ASGITransport(create_app(answer, no_picture), raise_app_exceptions=False)
+        transport = httpx.ASGITransport(
+            create_app(answer, no_picture, no_mark), raise_app_exceptions=False
+        )
         async with httpx.AsyncClient(transport=transport, base_url=base) as client:
             headers = {"content-type": "application/json"}
             if origin is not None:
@@ -117,7 +126,7 @@ def test_one_question_is_answered_at_a_time() -> None:
             await finish.wait()
             return REPLY
 
-        transport = httpx.ASGITransport(create_app(slow, no_picture))
+        transport = httpx.ASGITransport(create_app(slow, no_picture, no_mark))
         async with httpx.AsyncClient(transport=transport, base_url=HOME) as client:
 
             async def post() -> int:
@@ -136,7 +145,7 @@ def test_one_question_is_answered_at_a_time() -> None:
 
 def get(path: str, picture: Callable[[RunId, int], bytes | None] = no_picture) -> httpx.Response:
     async def run() -> httpx.Response:
-        transport = httpx.ASGITransport(create_app(never, picture))
+        transport = httpx.ASGITransport(create_app(never, picture, no_mark))
         async with httpx.AsyncClient(transport=transport, base_url=HOME) as client:
             return await client.get(path)
 
@@ -185,3 +194,71 @@ def test_a_page_is_asked_for_by_run_and_passage() -> None:
 )
 def test_a_page_without_a_picture_is_an_ordinary_answer(path: str) -> None:
     assert get(f"/source/{path}").status_code in (404, 422)
+
+
+def post_marks(
+    save: Callable[[RunId, Mark], str | None], path: str, *sent: object, origin: str = HOME
+) -> list[httpx.Response]:
+    """Sends them all at once."""
+
+    async def run() -> list[httpx.Response]:
+        transport = httpx.ASGITransport(create_app(never, no_picture, save))
+        async with httpx.AsyncClient(transport=transport, base_url=HOME) as client:
+            headers = {"origin": origin}
+            return await asyncio.gather(
+                *(client.post(path, json=each, headers=headers) for each in sent)
+            )
+
+    return asyncio.run(run())
+
+
+def mark(path: str, sent: object, origin: str = HOME) -> tuple[int, list[tuple[RunId, Mark]]]:
+    kept: list[tuple[RunId, Mark]] = []
+
+    def keep(run_id: RunId, given: Mark) -> str | None:
+        kept.append((run_id, given))
+        return None
+
+    [reply] = post_marks(keep, path, sent, origin=origin)
+    return reply.status_code, kept
+
+
+def test_an_answer_can_be_marked() -> None:
+    sent = {"good": False, "note": "It's 351."}
+
+    assert mark(f"/mark/{REPLY.run_id}", sent) == (
+        200,
+        [(REPLY.run_id, Mark(good=False, note="It's 351."))],
+    )
+
+
+def test_a_mark_that_cannot_be_used_is_refused() -> None:
+    good = {"good": True}
+
+    assert mark("/mark/not-a-run", good) == (404, [])
+    assert mark(f"/mark/{REPLY.run_id}", {"good": "maybe"}) == (422, [])
+    assert mark(f"/mark/{REPLY.run_id}", {"good": True, "note": "x" * 2_001}) == (422, [])
+    assert mark(f"/mark/{REPLY.run_id}", good, origin="https://evil.example") == (403, [])
+
+
+def test_a_mark_that_was_not_saved_says_why() -> None:
+    [reply] = post_marks(no_mark, f"/mark/{REPLY.run_id}", {"good": True})
+
+    assert (reply.status_code, reply.json()) == (404, {"error": "the disk is full"})
+
+
+def test_one_mark_is_saved_at_a_time() -> None:
+    saving = threading.Lock()
+    overlapped: list[bool] = []
+
+    def save(run_id: RunId, given: Mark) -> str | None:
+        free = saving.acquire(blocking=False)
+        overlapped.append(not free)
+        time.sleep(0.05)
+        if free:
+            saving.release()
+        return None
+
+    post_marks(save, f"/mark/{REPLY.run_id}", {"good": True}, {"good": False}, {"good": True})
+
+    assert overlapped == [False] * 3

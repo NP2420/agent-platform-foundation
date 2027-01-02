@@ -22,14 +22,16 @@ h1 { font-size: 1.5rem; margin-bottom: 1.25rem; }
 h2 { font-size: 1.05rem; }
 h3 { font-size: 0.85rem; color: var(--quiet); font-weight: 600; margin-top: 1.5rem; }
 form { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem 0.75rem; }
+#mark { grid-template-columns: 1fr auto auto; margin-top: 1.5rem; }
 label { grid-column: 1 / -1; color: var(--quiet); font-size: 0.85rem; }
-textarea, button { font: inherit; color: inherit; border: 1px solid var(--line); border-radius: 0.5rem; }
-textarea { background: var(--card); padding: 0.6rem 0.75rem; resize: vertical; }
+textarea, input, button { font: inherit; color: inherit; border: 1px solid var(--line); border-radius: 0.5rem; }
+textarea, input { background: var(--card); padding: 0.6rem 0.75rem; resize: vertical; min-width: 0; }
+#mark button { padding: 0 1rem; }
 button { cursor: pointer; background: var(--card); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 #send { background: var(--accent); color: var(--paper); border-color: transparent; padding: 0 1.5rem; }
 #send:disabled { opacity: 0.5; cursor: default; }
-#progress, #source-note, #run { color: var(--quiet); font-size: 0.85rem; margin-top: 0.75rem; }
+#progress, #source-note, #marked, #run { color: var(--quiet); font-size: 0.85rem; margin-top: 0.75rem; }
 #reply { margin-top: 1.5rem; }
 #answer { font-size: 1.1rem; margin-top: 0.5rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 #warning { color: var(--alarm); font-weight: 600; margin-top: 0.5rem; }

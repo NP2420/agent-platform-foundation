@@ -27,6 +27,7 @@ from agent_platform.adapters.run_files import (
     newest_run,
     read_content,
     read_events,
+    save_mark,
 )
 from agent_platform.adapters.system import SystemClock
 from agent_platform.application.ports import NothingToSearchError, RunError
@@ -225,7 +226,7 @@ def web(
     # Never an option: anyone who can reach the page can read the documents.
     # Ctrl+C gives an answer that is still being written three seconds.
     uvicorn.run(
-        create_app(answer, picture),
+        create_app(answer, picture, partial(save_mark, RUNS)),
         host=HOSTS[0],
         port=port,
         log_level="error",
