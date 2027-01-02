@@ -35,6 +35,15 @@ _SECRET = re.compile(
     # 1Password puts an account code after these words.
     r"|\bemergency kit\b"
 )
+# The characters that show nothing (Unicode's Default_Ignorable_Code_Point). A model reads them, so
+# they can hide instructions from a person. Two stay: U+200C and U+200D join letters in Persian and
+# Indian languages.
+_INVISIBLE = re.compile(
+    "[\\u00ad\\u034f\\u061c\\u115f\\u1160\\u17b4\\u17b5\\u180b-\\u180f\\u200b\\u200e\\u200f\\u202a-\\u202e"
+    "\\u2060-\\u206f\\u3164\\ufe00-\\ufe0f\\ufeff\\uffa0\\ufff0-\\ufff8\\U0001bca0-\\U0001bca3"
+    "\\U0001d173-\\U0001d17a\\U000e0000-\\U000e0fff]"
+)
+HIDDEN_IN_NAME = "its name has characters that nobody can see; rename it"
 NAME_SUGGESTS_SECRETS = "its name suggests passwords or keys; rename it if it's safe to read"
 
 
@@ -70,9 +79,15 @@ class _NotAllowedError(Exception):
 
 def _split(file: str, content: bytes) -> tuple[list[Passage], tuple[int, ...]]:
     """The passages in a file, and the numbers of its pages that have no text."""
+    # The model is shown the name too. U+FE0F only gives an emoji its colour.
+    if _INVISIBLE.search(file.replace("\ufe0f", "")):
+        raise _NotAllowedError(HIDDEN_IN_NAME)
     content_hash = hashlib.sha256(content).hexdigest()
     if reader := _PAGED.get(Path(file).suffix.lower()):
-        pages = read_pages(content, reader)
+        pages = [
+            (_INVISIBLE.sub("", heading), _INVISIBLE.sub("", text))
+            for heading, text in read_pages(content, reader)
+        ]
         if not pages:
             raise _NotAllowedError("it has no pages")
         blank = tuple(number for number, (_, text) in enumerate(pages, start=1) if not text.strip())
@@ -81,7 +96,7 @@ def _split(file: str, content: bytes) -> tuple[list[Passage], tuple[int, ...]]:
         return split_pages(file, pages, content_hash), blank
     # Every kind of line break, the way opening it as text would.
     text = content.decode("utf-8-sig").replace("\r\n", "\n").replace("\r", "\n")
-    return split_markdown(file, text, content_hash), ()
+    return split_markdown(file, _INVISIBLE.sub("", text), content_hash), ()
 
 
 def _files(folder: Path) -> Iterator[Path]:
