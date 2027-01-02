@@ -2,6 +2,8 @@ import asyncio
 import json
 import os
 import re
+import subprocess
+import sys
 import time
 from collections.abc import Iterator, Sequence
 from functools import partial
@@ -966,6 +968,14 @@ def test_the_page_answers_like_the_command_and_saves_the_run(
     assert {body["run_id"] for body in bodies} == {
         file.name.removesuffix(".content.json") for file in RUNS.glob("*.content.json")
     }
+
+
+def test_the_other_commands_start_without_the_web_server() -> None:
+    program = "import sys, agent_platform.cli; print({'uvicorn', 'fastapi'} & set(sys.modules))"
+    command = [sys.executable, "-c", program]
+    done = subprocess.run(command, capture_output=True, text=True)  # noqa: S603
+
+    assert (done.returncode, done.stdout) == (0, "set()\n")
 
 
 def test_the_page_needs_something_to_search(tmp_path: Path) -> None:

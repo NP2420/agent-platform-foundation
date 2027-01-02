@@ -11,6 +11,9 @@ import httpx
 import typer
 from pydantic import SecretStr, TypeAdapter, ValidationError
 
+# Loaded when the page is opened: every other command would start about twice as slowly.
+lazy import uvicorn
+
 from agent_platform.adapters.documents import Blank, document_names, read_documents
 from agent_platform.adapters.public_folders import PublicFolders, PublicFoldersError
 from agent_platform.adapters.run_files import (
@@ -30,6 +33,7 @@ from agent_platform.domain.runs import IllegalTransitionError
 from agent_platform.models.hosted import hosted_key
 from agent_platform.models.ollama import DEFAULT_ADDRESS, ollama_address
 from agent_platform.retrieval.ranking import KeywordSearch
+lazy from agent_platform.web.app import HOSTS, Reply, create_app
 
 app = typer.Typer(no_args_is_help=True)
 
@@ -185,11 +189,6 @@ def web(
     port: Annotated[int, typer.Option(min=1024, max=65_535)] = 8000,
 ) -> None:
     """Ask questions in the browser, on this computer only. The documents are read once."""
-    # Imported here, because the other commands don't need a web server.
-    import uvicorn
-
-    from agent_platform.web.app import HOSTS, Reply, create_app
-
     address = _checked_address(model, ollama_url)
     _delete_old_content(SystemClock())
     try:
