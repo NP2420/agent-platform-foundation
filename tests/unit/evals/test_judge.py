@@ -44,7 +44,8 @@ def prompt(case: Case, answer: str) -> str:
     sent: list[Any] = []
 
     def handler(request: httpx.Request) -> httpx.Response:
-        sent.append(json.loads(request.content))
+        if request.url.path == "/api/chat":
+            sent.append(json.loads(request.content))
         return httpx.Response(200, json={"message": {"content": "{}"}})
 
     judged(case, answer, handler)

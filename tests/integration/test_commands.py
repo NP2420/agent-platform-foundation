@@ -55,6 +55,9 @@ class _Handler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:
         assert isinstance(self.server, FakeOllama)
         body = self.rfile.read(int(self.headers["Content-Length"]))
+        if self.path == "/api/show":
+            self._reply({"details": {}})
+            return
         self.server.chats.append(json.loads(body))
         if not self.server.may_answer.is_set():
             self.server.may_answer.wait(60)

@@ -534,6 +534,23 @@ def sent(monkeypatch: pytest.MonkeyPatch) -> list[Sequence[Passage]]:
     return calls
 
 
+@pytest.mark.parametrize(
+    ("address", "said"),
+    [
+        ("http://192.168.1.20:11434", " at 192.168.1.20, without encryption."),
+        ("https://models.example.com", " at models.example.com."),
+        ("http://127.0.0.1:11434", None),
+    ],
+    ids=["in the open", "encrypted", "this computer"],
+)
+def test_a_person_is_told_when_text_leaves_this_computer(
+    monkeypatch: pytest.MonkeyPatch, docs: Path, address: str, said: str | None
+) -> None:
+    told = f"Your question and passages will be sent to the Ollama{said}\n" if said else ""
+
+    assert ask(monkeypatch, docs, FINE, "--ollama-url", address).stderr == told
+
+
 def ask_hosted(docs: Path, *options: str) -> Result:
     command = ["ask", "pump pressure?", "--docs", str(docs), "--hosted", *options]
     return CliRunner().invoke(app, command)
