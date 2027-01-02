@@ -20,13 +20,24 @@ function quotedPart(text, quote) {
   return text.match(new RegExp(whole, "iu"));
 }
 
-function openSource(passage, quote, button) {
+// Only pages of a PDF have a picture. Without one, the text below it is enough.
+function showPicture(run, number, passage) {
+  const picture = find("source-picture");
+  picture.hidden = true;
+  picture.onload = () => { picture.hidden = false; };
+  picture.alt = `Picture of ${sourceName(passage)}`;
+  picture.removeAttribute("src");
+  if (/\.pdf$/i.test(passage.file)) picture.src = `/source/${run}/${number}`;
+}
+
+function openSource(run, passages, quote, button) {
+  const passage = passages[quote.passage - 1];
   document.querySelectorAll("#quotes button").forEach((each) => {
     each.setAttribute("aria-pressed", each === button);
   });
   show("source-title", sourceName(passage));
   show("source-status", passage.status ? `Document status: ${passage.status}` : "");
-  const found = quotedPart(passage.text, quote);
+  const found = quotedPart(passage.text, quote.text);
   const start = found ? found.index : passage.text.length;
   const end = found ? start + found[0].length : start;
   const mark = document.createElement("mark");
@@ -34,7 +45,7 @@ function openSource(passage, quote, button) {
   show("source-note", found ? "" : "The quote is on this page, but its exact place can't be shown.");
   find("source-text").replaceChildren(passage.text.slice(0, start), mark, passage.text.slice(end));
   find("source").hidden = false;
-  mark.scrollIntoView({ block: "nearest" });
+  showPicture(run, quote.passage, passage);
 }
 
 const PROBLEMS = {
@@ -43,7 +54,7 @@ const PROBLEMS = {
   empty: "the quote is empty",
 };
 
-function quoteItem({ quote, problem }, passages) {
+function quoteItem(run, { quote, problem }, passages) {
   const item = document.createElement("li");
   const words = document.createElement("q");
   words.textContent = quote.text;
@@ -66,7 +77,7 @@ function quoteItem({ quote, problem }, passages) {
     status.textContent = `Document status: ${passage.status}`;
     button.append(status);
   }
-  button.addEventListener("click", () => openSource(passage, quote.text, button));
+  button.addEventListener("click", () => openSource(run, passages, quote, button));
   item.append(button);
   return item;
 }
@@ -84,7 +95,7 @@ function showReply(question, { run_id, answer, not_saved }) {
   show("answer", declined && answer.text ? `This isn't checked: ${answer.text}` : answer.text);
   // Quotes beside "no answer" would look like proof of something.
   const quotes = declined ? [] : answer.quotes;
-  find("quotes").replaceChildren(...quotes.map((each) => quoteItem(each, answer.passages)));
+  find("quotes").replaceChildren(...quotes.map((each) => quoteItem(run_id, each, answer.passages)));
   find("quotes-title").hidden = quotes.length === 0;
   show("run", not_saved ? `This run wasn't fully saved: ${not_saved}.` : `Saved as run ${run_id}`);
   find("reply").dataset.status = answer.status;

@@ -14,7 +14,12 @@ from pydantic import SecretStr, TypeAdapter, ValidationError
 # Loaded when the page is opened: every other command would start about twice as slowly.
 lazy import uvicorn
 
-from agent_platform.adapters.documents import Blank, document_names, read_documents
+from agent_platform.adapters.documents import (
+    Blank,
+    document_names,
+    draw_source,
+    read_documents,
+)
 from agent_platform.adapters.public_folders import PublicFolders, PublicFoldersError
 from agent_platform.adapters.run_files import (
     UnreadableRunError,
@@ -28,7 +33,7 @@ from agent_platform.application.ports import NothingToSearchError, RunError
 from agent_platform.asking import Asking, question_problem
 from agent_platform.display import fail, one_line, print_answer, print_run, warn
 from agent_platform.domain.events import BrokenHistoryError, ModelName, replay
-from agent_platform.domain.ids import InvalidIdError, parse_run_id
+from agent_platform.domain.ids import InvalidIdError, RunId, parse_run_id
 from agent_platform.domain.runs import IllegalTransitionError
 from agent_platform.models.hosted import hosted_key
 from agent_platform.models.ollama import DEFAULT_ADDRESS, ollama_address
@@ -201,11 +206,21 @@ def web(
         answered = await asking.ask(question, lambda: search, address, model)
         return Reply(run_id=asking.run_id, answer=answered, not_saved=asking.not_saved)
 
+    def picture(run_id: RunId, number: int) -> bytes | None:
+        try:
+            content = read_content(RUNS, run_id)
+        except UnreadableRunError:
+            return None
+        passages = content.answer.passages if content and content.answer else ()
+        if not 1 <= number <= len(passages):
+            return None
+        return draw_source(docs, passages[number - 1])
+
     typer.echo(f"Open http://localhost:{port} in your browser. Ctrl+C stops it.")
     # Never an option: anyone who can reach the page can read the documents.
     # Ctrl+C gives an answer that is still being written three seconds.
     uvicorn.run(
-        create_app(answer),
+        create_app(answer, picture),
         host=HOSTS[0],
         port=port,
         log_level="error",

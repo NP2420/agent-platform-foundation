@@ -26,6 +26,10 @@ async def never(question: str) -> Reply:
     raise AssertionError("this question should have been refused")
 
 
+def no_picture(run_id: RunId, passage: int) -> bytes | None:
+    return None
+
+
 def ask(
     answer: Callable[[str], Awaitable[Reply]],
     question: object = "What is the limit?",
@@ -33,7 +37,7 @@ def ask(
     origin: str | None = HOME,
 ) -> httpx.Response:
     async def run() -> httpx.Response:
-        transport = httpx.ASGITransport(create_app(answer), raise_app_exceptions=False)
+        transport = httpx.ASGITransport(create_app(answer, no_picture), raise_app_exceptions=False)
         async with httpx.AsyncClient(transport=transport, base_url=base) as client:
             headers = {"content-type": "application/json"}
             if origin is not None:
@@ -113,7 +117,7 @@ def test_one_question_is_answered_at_a_time() -> None:
             await finish.wait()
             return REPLY
 
-        transport = httpx.ASGITransport(create_app(slow))
+        transport = httpx.ASGITransport(create_app(slow, no_picture))
         async with httpx.AsyncClient(transport=transport, base_url=HOME) as client:
 
             async def post() -> int:
@@ -130,9 +134,9 @@ def test_one_question_is_answered_at_a_time() -> None:
     assert asyncio.run(run()) == (200, 409, 200)
 
 
-def get(path: str) -> httpx.Response:
+def get(path: str, picture: Callable[[RunId, int], bytes | None] = no_picture) -> httpx.Response:
     async def run() -> httpx.Response:
-        transport = httpx.ASGITransport(create_app(never))
+        transport = httpx.ASGITransport(create_app(never, picture))
         async with httpx.AsyncClient(transport=transport, base_url=HOME) as client:
             return await client.get(path)
 
@@ -161,3 +165,23 @@ def test_text_is_never_added_to_the_page_as_html() -> None:
     assert "<script>" not in page
     assert "<style" not in page
     assert not re.search(r"\s(style|on\w+)\s*=", page)
+
+
+def test_a_page_is_asked_for_by_run_and_passage() -> None:
+    asked: list[tuple[RunId, int]] = []
+
+    def picture(run_id: RunId, passage: int) -> bytes:
+        asked.append((run_id, passage))
+        return b"PNG"
+
+    reply = get(f"/source/{REPLY.run_id}/2", picture)
+
+    assert (reply.content, reply.headers["content-type"]) == (b"PNG", "image/png")
+    assert asked == [(REPLY.run_id, 2)]
+
+
+@pytest.mark.parametrize(
+    "path", ["not-a-run/1", f"{REPLY.run_id}/x", "..%2f..%2f.env/1", f"{REPLY.run_id}/1"]
+)
+def test_a_page_without_a_picture_is_an_ordinary_answer(path: str) -> None:
+    assert get(f"/source/{path}").status_code in (404, 422)

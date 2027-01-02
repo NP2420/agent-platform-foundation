@@ -43,5 +43,6 @@ button { cursor: pointer; background: var(--card); }
 #quotes .status { display: block; }
 aside { background: var(--card); border: 1px solid var(--line); border-radius: 0.75rem; padding: 1.25rem; }
 #source-status { color: var(--alarm); font-size: 0.85rem; }
+#source-picture { display: block; width: 100%; margin-top: 0.75rem; border: 1px solid var(--line); }
 #source-text { margin-top: 0.75rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 mark { background: var(--marked); color: inherit; border-radius: 0.2rem; }

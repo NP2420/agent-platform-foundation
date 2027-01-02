@@ -7,6 +7,7 @@ Any website open in the browser can send requests here, so two things are checke
 """
 
 import asyncio
+import threading
 from collections.abc import Awaitable, Callable
 from pathlib import Path
 
@@ -20,7 +21,7 @@ from agent_platform.application.ports import RunError
 from agent_platform.asking import question_problem
 from agent_platform.domain.answers import Answer
 from agent_platform.domain.base import DomainModel
-from agent_platform.domain.ids import RunId
+from agent_platform.domain.ids import InvalidIdError, RunId, parse_run_id
 
 _FILES = {"/": "page.html", "/page.css": "page.css", "/page.js": "page.js"}
 HOSTS = ("127.0.0.1", "localhost")
@@ -51,6 +52,17 @@ def _error(status: int, message: str) -> JSONResponse:
     return JSONResponse({"error": message}, status)
 
 
+async def _guard(request: Request, call_next: RequestResponseEndpoint) -> Response:
+    # Browsers always say where a POST comes from, and a page can't change it.
+    own = f"http://{request.headers.get('host')}"
+    if request.method != "GET" and request.headers.get("origin") != own:
+        response: Response = _error(403, "questions are only taken from this page")
+    else:
+        response = await call_next(request)
+    response.headers.update(_HEADERS)
+    return response
+
+
 async def _unexpected(request: Request, exc: Exception) -> Response:
     # The guard is skipped here. The error itself is printed where the server runs.
     response = _error(500, "something went wrong; the terminal has the details")
@@ -58,37 +70,50 @@ async def _unexpected(request: Request, exc: Exception) -> Response:
     return response
 
 
-def create_app(answer: Callable[[str], Awaitable[Reply]]) -> FastAPI:
-    """`answer` raises RunError if there is no answer to show."""
+async def _unreadable(request: Request, exc: RequestValidationError) -> Response:
+    return _error(422, "that isn't a question this page can send")
+
+
+async def _unknown_run(request: Request, exc: InvalidIdError) -> Response:
+    return _error(404, "there is no such run")
+
+
+def create_app(
+    answer: Callable[[str], Awaitable[Reply]], picture: Callable[[RunId, int], bytes | None]
+) -> FastAPI:
+    """`answer` raises RunError if there is no answer to show.
+
+    `picture` draws the page that a run's passage came from, or gives None if it can't.
+    """
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     # The model answers one question at a time, and a second would only use up its time limit.
     busy = asyncio.Lock()
+    # Drawing a page can take a lot of memory.
+    drawing = threading.Lock()
 
-    @app.middleware("http")
-    async def guard(request: Request, call_next: RequestResponseEndpoint) -> Response:
-        # Browsers always say where a POST comes from, and a page can't change it.
-        own = f"http://{request.headers.get('host')}"
-        if request.method != "GET" and request.headers.get("origin") != own:
-            response: Response = _error(403, "questions are only taken from this page")
-        else:
-            response = await call_next(request)
-        response.headers.update(_HEADERS)
-        return response
-
+    app.middleware("http")(_guard)
     # Added last, so it runs first.
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=HOSTS, www_redirect=False)
 
     app.exception_handler(Exception)(_unexpected)
-
-    @app.exception_handler(RequestValidationError)
-    async def unreadable(request: Request, exc: RequestValidationError) -> Response:
-        return _error(422, "that isn't a question this page can send")
+    app.exception_handler(RequestValidationError)(_unreadable)
+    app.exception_handler(InvalidIdError)(_unknown_run)
 
     @app.get("/")
     @app.get("/page.css")
     @app.get("/page.js")
     def page(request: Request) -> Response:
         return FileResponse(Path(__file__).with_name(_FILES[request.url.path]))
+
+    # By run and passage number, never by file name, so nothing else can be asked for.
+    @app.get("/source/{run_id}/{passage}")
+    def source(run_id: str, passage: int) -> Response:
+        wanted = parse_run_id(run_id)
+        with drawing:
+            drawn = picture(wanted, passage)
+        if drawn is None:
+            return _error(404, "there is no picture of this page")
+        return Response(drawn, media_type="image/png")
 
     @app.post("/ask")
     async def ask(sent: Question) -> Response:

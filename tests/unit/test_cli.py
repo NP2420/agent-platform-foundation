@@ -978,6 +978,32 @@ def test_the_other_commands_start_without_the_web_server() -> None:
     assert (done.returncode, done.stdout) == (0, "set()\n")
 
 
+def test_the_page_shows_only_the_sources_of_a_saved_run(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    (tmp_path / "pump.pdf").write_bytes(make_pdf(["Pump pressure is 350 bar."]))
+    asked = ask(monkeypatch, tmp_path, FINE)
+    [saved] = RUNS.glob("*.content.json")
+    run_id = saved.name.removesuffix(".content.json")
+    replies: list[int] = []
+
+    def run(served: FastAPI, **options: object) -> None:
+        async def look() -> None:
+            transport = httpx.ASGITransport(served)
+            async with httpx.AsyncClient(transport=transport, base_url="http://localhost") as page:
+                unknown = "019c0000-0000-7000-8000-000000000000"
+                for path in (f"{run_id}/1", f"{run_id}/0", f"{run_id}/2", f"{unknown}/1"):
+                    replies.append((await page.get(f"/source/{path}")).status_code)
+
+        asyncio.run(look())
+
+    monkeypatch.setattr("uvicorn.run", run)
+
+    assert CliRunner().invoke(app, ["web", "--docs", str(tmp_path)]).exit_code == 0
+    assert asked.exit_code == 0
+    assert replies == [200, 404, 404, 404]
+
+
 def test_the_page_needs_something_to_search(tmp_path: Path) -> None:
     result = CliRunner().invoke(app, ["web", "--docs", str(tmp_path)])
 
